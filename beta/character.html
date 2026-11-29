@@ -485,6 +485,17 @@ html{scroll-behavior:smooth}
                 <div class="field" style="flex: 0 1 auto; min-width: 0"><label class="lbl" for="repCur" style="white-space: nowrap; letter-spacing: 0.04em; font-size: 10.5px">Rep. Current</label><input id="repCur" class="fld" type="number" min="0" value="{{s.repCur}}" onInput="{{on.repCur}}" style="width: 105px; max-width: 100%"></div>
                 <div class="field" style="align-self: flex-end; flex: 0 0 auto; min-width: 0; padding-bottom: 8px; white-space: nowrap; font-family: 'Chakra Petch', sans-serif; font-weight: 700; color: #8C88A6">{{repShow}}</div>
               </div>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12px; color: #A9A5C2">
+                <span>{{repSpentText}}</span>
+                <sc-if value="{{hasRepLog}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{toggleRepLog}}" aria-expanded="{{repLogOpen}}" style="min-height: 28px; padding: 0 8px; border: 1px solid #3A3655; background: transparent; color: #2EE6F0; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 11.5px">{{repLogBtn}}</button></sc-if>
+              </div>
+              <sc-if value="{{showRepLog}}" hint-placeholder-val="{{ false }}">
+                <ol style="margin: 0; padding: 8px 10px; list-style: none; max-height: 180px; overflow-y: auto; background: #0B0A12; border: 1px solid #2A2740; display: flex; flex-direction: column; gap: 4px">
+                  <sc-for list="{{repLogRows}}" as="rl" hint-placeholder-count="3">
+                    <li style="display: flex; gap: 10px; align-items: baseline; font-size: 12px"><span style="flex-shrink: 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #6E6A88">{{rl.when}}</span><span style="flex: 1; min-width: 0; color: #D8D6E8">{{rl.w}}</span><span style="flex-shrink: 0; font-family: 'JetBrains Mono', monospace; color: {{rl.color}}">{{rl.d}}</span></li>
+                  </sc-for>
+                </ol>
+              </sc-if>
                 <p style="margin: 0; font-size: 11.5px; line-height: 1.5; color: {{portraitNoteColor}}">{{portraitNote}}</p>
               </div>
             </div>
@@ -837,7 +848,7 @@ html{scroll-behavior:smooth}
 <script src="../assets/sp.js?v=a60a9d0f"></script>
 <script src="../assets/beta-common.js?v=b447606a"></script>
 <script src="../assets/bgm.js?v=a178f801"></script>
-<script src="../assets/dice.js?v=ff3776d0"></script>
+<script src="../assets/dice.js?v=aa7ffd29"></script>
 <script>
 function initialSheet() {
   return {
@@ -1368,6 +1379,14 @@ class Component extends DCLogic {
       document.addEventListener('pointercancel', up);
     });
   }
+  /* REP spent or given back by the sheet's own buttons goes in a log (newest last), so it can be checked later */
+  repLog(patch, w) {
+    const cur = this.state.s, n = (v) => parseInt(v, 10) || 0;
+    if (patch.repCur == null) return patch;
+    const d = n(patch.repCur) - n(cur.repCur);
+    if (d) patch.repLog = (Array.isArray(cur.repLog) ? cur.repLog : []).concat([{ t: Date.now(), d: d, w: String(w || '').slice(0, 80) }]).slice(-100);
+    return patch;
+  }
   upd(patch) {
     const n = Object.assign({}, this.state.s, patch);
     // a character who woke from COMA still at IP 0 / 5 Injuries isn't sent back into crisis until that clears
@@ -1501,12 +1520,12 @@ class Component extends DCLogic {
         if (u < p && cur.ba[k] < cap) { this.upd({ ba: Object.assign({}, cur.ba, { [k]: cur.ba[k] + 1 }) }); return; }
         const rc = num(cur.repCur);
         if (rc < 5) return;
-        this.upd({ baRep: Object.assign({}, br, { [k]: (num(br[k]) || 0) + 1 }), repCur: String(rc - 5) });
+        this.upd(this.repLog({ baRep: Object.assign({}, br, { [k]: (num(br[k]) || 0) + 1 }), repCur: String(rc - 5) }, (k.charAt(0).toUpperCase() + k.slice(1)) + ' +1'));
         return;
       }
       // lowering: free while the sheet is unlocked, or during a COMA re-stat of Basic Ability (REP points come back)
       if (this.statLocked() && cur.restat !== 'ba') return;
-      if ((num(br[k]) || 0) > 0) this.upd({ baRep: Object.assign({}, br, { [k]: num(br[k]) - 1 }), repCur: String(num(cur.repCur) + 5) });
+      if ((num(br[k]) || 0) > 0) this.upd(this.repLog({ baRep: Object.assign({}, br, { [k]: num(br[k]) - 1 }), repCur: String(num(cur.repCur) + 5) }, (k.charAt(0).toUpperCase() + k.slice(1)) + ' −1'));
       else if (cur.ba[k] > 0) this.upd({ ba: Object.assign({}, cur.ba, { [k]: cur.ba[k] - 1 }) });
     };
 
@@ -1735,6 +1754,17 @@ class Component extends DCLogic {
       jobType: cpd ? 'number' : 'text',
       jobPh: cpd ? '1–5' : '—',
       repShow: (s.repGain || 0) + ' / ' + (s.repCur || 0),
+      ...(() => {
+        const log = Array.isArray(s.repLog) ? s.repLog : [], net = -log.reduce((a, x) => a + (+x.d || 0), 0), open = !!this.state.repLogOpen && log.length > 0;
+        const pad = (x) => (x < 10 ? '0' : '') + x;
+        return {
+          repSpentText: log.length ? L('ใช้ REP ไปแล้ว ' + net + ' แต้ม (หักที่คืนแล้ว)', 'REP spent: ' + net + ' (net of refunds)') : L('ยังไม่ได้ใช้ REP ผ่านปุ่มในชีต', 'No REP spent through the sheet yet'),
+          hasRepLog: log.length > 0, showRepLog: open, repLogOpen: open ? 'true' : 'false',
+          repLogBtn: open ? L('ซ่อนประวัติ', 'Hide history') : L('ดูประวัติ (' + log.length + ')', 'History (' + log.length + ')'),
+          toggleRepLog: () => this.setState({ repLogOpen: !this.state.repLogOpen }),
+          repLogRows: log.slice().reverse().map((x) => { const t = new Date(x.t || 0); return { when: pad(t.getDate()) + '/' + pad(t.getMonth() + 1) + ' ' + pad(t.getHours()) + ':' + pad(t.getMinutes()), w: x.w || '', d: (x.d > 0 ? '+' : '−') + Math.abs(x.d) + ' REP', color: x.d > 0 ? '#4ADE80' : '#FF6B8E' }; })
+        };
+      })(),
       // name boxes (Trait, Bonded Item, General Skills) grow downward but stay one entry: Enter does not add a line
       oneLine: (e) => { if (e && e.key === 'Enter') e.preventDefault(); },
       // Traits pop-up
@@ -1765,7 +1795,7 @@ class Component extends DCLogic {
             if (at === -1) list.push(row); else list[at] = Object.assign({}, list[at], row);
             const patch = { skills: list };
             if (!free) patch.repCur = String(Math.max(0, num(cur.repCur) - cost));
-            this.upd(patch);
+            this.upd(this.repLog(patch, L('สกิล ', 'Skill ') + fam + ' Lv' + lv));
             setTimeout(() => { const d = document.getElementById('skills-dlg'); if (d && !d.contains(document.activeElement)) d.focus(); }, 30); // keep Esc working
           }
         };
@@ -1829,7 +1859,7 @@ class Component extends DCLogic {
           if (back) { patch.baRep = Object.assign({}, br, { [k]: num(br[k]) - back }); patch.repCur = String(num(cur.repCur) + back * 5); over -= back; }
           if (over > 0 || ba[k] > 1) patch.ba = Object.assign({}, ba, { [k]: Math.min(ba[k], 1) });
         }
-        this.upd(patch);
+        this.upd(this.repLog(patch, d + L(' · คืน Basic Ability', ' · Basic Ability back')));
       },
       divHint: this.factorLocked() ? L('ล็อก Division ไว้ระหว่างอยู่ใน session · ออกจาก session ก่อนถึงจะเปลี่ยนได้', 'Division is locked while this character is in a session. Leave the session to change it.') : DIVISIONS[s.traitName] ? L('ได้ +1 ' + DIVISIONS[s.traitName].charAt(0).toUpperCase() + DIVISIONS[s.traitName].slice(1) + ' ใน Basic Ability ทันที', '+1 ' + DIVISIONS[s.traitName].charAt(0).toUpperCase() + DIVISIONS[s.traitName].slice(1) + ' to Basic Ability right away') : L('แต่ละ Division ให้ +1 กับ Basic Ability หนึ่งค่า', 'Each Division adds +1 to one Basic Ability'),
       traitPh: cpd ? L('ชื่อหน่วยงานที่สังกัด (Division)', 'Your Division') : L('ชื่อ Trait', 'Trait name'),
@@ -1974,7 +2004,7 @@ class Component extends DCLogic {
           const back = this.statLocked() ? SKILLS.filter((x) => x[0].toLowerCase() === fam && x[1] <= lv && (x[1] > 1 || row.paid1)).reduce((a, x) => a + x[3], 0) : 0;
           const patch = { skills: cur.skills.filter((_, j) => j !== i) };
           if (back) patch.repCur = String(num(cur.repCur) + back);
-          this.upd(patch);
+          this.upd(this.repLog(patch, L('คืนสกิล ', 'Skill back ') + (row.name || '') + ' Lv' + lv));
         }
       })),
       skillLock: skillLock,
@@ -1999,7 +2029,7 @@ class Component extends DCLogic {
         const setCd = (v, rep) => {
           const cur = this.state.s, arr = cur.cosmic.slice();
           arr[i] = cosmicFill(arr[i], { cd: String(v) });
-          this.upd({ cosmic: arr, repCur: String(Math.max(0, num(cur.repCur) + rep)) });
+          this.upd(this.repLog({ cosmic: arr, repCur: String(Math.max(0, num(cur.repCur) + rep)) }, 'Cosmic Dice ' + (r.name || r.type || '') + ' → ' + v + ' CD'));
         };
         const cosLock = shifterCd && this.statLocked() && !!(r.type && r.name);
         return {

@@ -40,6 +40,7 @@
     '.spd-tray{position:relative;min-height:150px;padding:18px 10px;background:' + C.bg + ';border:1px solid ' + C.line + ';display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:14px 12px;overflow:hidden;' +
       'background-image:linear-gradient(rgba(46,230,240,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(46,230,240,.05) 1px,transparent 1px);background-size:24px 24px}' +
     '.spd-die{display:flex;flex-direction:column;align-items:center;gap:4px}' +
+    '.spd-neg{font-family:"IBM Plex Sans Thai",system-ui,sans-serif;font-size:11px;font-weight:600;color:#FF3D6E;line-height:1}' +
     '.spd-shape{position:relative;width:62px;height:62px}' +
     '.spd-shape svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}' +
     '.spd-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:22px;color:#fff;text-shadow:0 0 6px rgba(0,0,0,.8)}' +
@@ -153,7 +154,10 @@
   function why(dice, sc, th) {
     if (!dice.length) return '';
     if (sc.n1 && !sc.cut) return th ? 'ออก [1] ทุกลูก → 1' : 'All [1]s → 1';
-    var pre = sc.cut ? (th ? '[1] ×' + sc.n1 + ': ' : '[1] ×' + sc.n1 + ': ') + sc.cut.from + '→' + sc.cut.to + ' · ' : '';
+    // each [1] takes 1 off the highest die: "highest − n = result"
+    var pre = sc.cut ? sc.cut.from + ' − ' + sc.n1 + ' = ' + sc.cut.to : '';
+    if (sc.cut && !(sc.steps && sc.steps.length)) return pre + (sc.r !== sc.cut.to ? ' · ' + (th ? 'ลูกสูงสุด ' : 'Highest die ') + sc.r : '');
+    if (pre) pre += ' · ';
     if (sc.steps && sc.steps.length) return pre + (th ? 'เลขซ้ำ ' : 'Matching ') + sc.steps.map(function (x) { return x.v + '×' + x.k + '→' + x.r + (x.capped ? (th ? ' (เต็มหน้า)' : ' (top)') : ''); }).join(' · ');
     return pre + (th ? 'ลูกสูงสุด ' : 'Highest die ') + sc.r;
   }
@@ -184,6 +188,8 @@
     });
     var mark = function () {
       if (sc.cut && nodes[sc.cut.i]) { var cp = nodes[sc.cut.i].die.querySelector('.spd-cap'); cp.textContent += ' →' + sc.cut.to; cp.style.color = '#FF3D6E'; }
+      // a [1] that takes a point off the highest die says so under it
+      if (sc.cut) nodes.forEach(function (n) { if (n.d.v === 1 && !n.die.querySelector('.spd-neg')) n.die.appendChild(el('span', { class: 'spd-neg', text: opts.th === false ? '(−1)' : '(ติดลบ)' })); });
       nodes.forEach(function (n, i) {
         n.die.classList.toggle('is-best', sc.from.indexOf(i) !== -1 && sc.r > 0);
         n.die.classList.toggle('is-dim', sc.from.indexOf(i) === -1);
@@ -481,7 +487,7 @@
       anchor._spdPlace = function () {};
     } else feedBox.insertBefore(pop, feedBox.firstChild);
     var dice = p.dice.map(function (d) { return { s: d.s === 4 ? 4 : 8, v: Math.max(1, Math.min(d.s === 4 ? 4 : 8, d.v | 0)), c: d.c, m: d.m }; });
-    var drawn = drawDice(tr, dice, { rolling: !adj });
+    var drawn = drawDice(tr, dice, { rolling: !adj, th: th });
     if (anchor && anchor._spdPop === pop) anchor._spdPlace();
     drawn.then(function () {
       var sc = score(dice), dc = p.dc | 0;
