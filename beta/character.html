@@ -1496,6 +1496,8 @@ class Component extends DCLogic {
     const traitXAllowed = Math.floor(repCur / 8);
     const traitLock = this.statLocked() && s.restat !== 'trait', skillLock = this.statLocked() && s.restat !== 'skill';
     const skillCap = fk === 'outlaw' ? 4 : 2; // free level-1 skills; more skills or levels are bought with REP Current from All skills
+    // an empty row (added with "+ add skill" but not filled yet) doesn't use up a free slot
+    const skNamed = s.skills.filter((r) => String(r.name || '').trim()).length, skFree = Math.max(0, skillCap - skNamed);
     const cosCap = fk === 'shifter' ? 1 : 3; // a Shifter carries exactly one Cosmic Ability; Norms up to 3 Cosmic Gadgets
 
     // basic ability
@@ -1773,12 +1775,12 @@ class Component extends DCLogic {
       openSkills: () => { this.setState({ skillsOpen: true }); setTimeout(() => { const d = document.getElementById('skills-dlg'); if (d) d.focus(); }, 30); },
       closeSkills: () => this.setState({ skillsOpen: false }),
       skillsKey: (e) => { if (e && e.key === 'Escape') this.setState({ skillsOpen: false }); },
-      skillWallet: L('ช่องฟรี ', 'Free slots ') + Math.max(0, skillCap - s.skills.length) + ' · REP ' + repCur,
+      skillWallet: L('ช่องฟรี ', 'Free slots ') + skFree + ' · REP ' + repCur,
       skillList: SKILLS.map((x) => {
         const fam = x[0], lv = x[1], fx = x[2], cost = x[3];
         const at = s.skills.findIndex((r) => (r.name || '').trim().toLowerCase() === fam.toLowerCase());
         const have = at === -1 ? 0 : num(s.skills[at].lv == null ? 1 : s.skills[at].lv);
-        const owned = have >= lv, next = lv === have + 1, free = lv === 1 && at === -1 && s.skills.length < skillCap;
+        const owned = have >= lv, next = lv === have + 1, free = lv === 1 && at === -1 && skNamed < skillCap;
         const afford = free || repCur >= cost;
         let text, off = false;
         if (owned) { text = L('✓ มีแล้ว', '✓ Owned'); off = true; }
@@ -1793,7 +1795,10 @@ class Component extends DCLogic {
             if (off) return;
             const cur = this.state.s, list = cur.skills.slice(), row = { name: fam, lv: String(lv), fx: fx };
             if (lv === 1 && !free) row.paid1 = true; // a bought (not free) Lv1 is refunded on a re-stat
-            if (at === -1) list.push(row); else list[at] = Object.assign({}, list[at], row);
+            const blank = list.findIndex((r) => !String(r.name || '').trim());
+            if (at !== -1) list[at] = Object.assign({}, list[at], row);
+            else if (blank !== -1) list[blank] = row; // fill an empty row first
+            else list.push(row);
             const patch = { skills: list };
             if (!free) patch.repCur = String(Math.max(0, num(cur.repCur) - cost));
             this.upd(this.repLog(patch, L('สกิล ', 'Skill ') + fam + ' Lv' + lv));
@@ -2011,7 +2016,7 @@ class Component extends DCLogic {
       skillLock: skillLock,
       addSkill: skillLock ? () => {} : add('skills', { name: '', lv: '1', fx: '' }, skillCap),
       skillsFull: skillLock || s.skills.length >= skillCap,
-      skillsCap: s.skills.length + L(' สกิล · ช่องฟรี ', ' skills · free slots ') + Math.max(0, skillCap - s.skills.length) + ' / ' + skillCap + L(' · เพิ่มจาก All skills ใช้ REP', ' · buy more from All skills with REP'),
+      skillsCap: skNamed + L(' สกิล · ช่องฟรี ', ' skills · free slots ') + skFree + ' / ' + skillCap + L(' · เพิ่มจาก All skills ใช้ REP', ' · buy more from All skills with REP'),
       skillsCapColor: '#8C88A6',
       weapons: rows('weapons', ['name', 'range', 'dmg', 'fx'], { range: [1, 5] }),
       addWeap: add('weapons', { name: '', range: '', dmg: '', fx: '' }, 2),
