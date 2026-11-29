@@ -132,6 +132,11 @@
       if (want == null) { var so = b.querySelector('option[selected]'); if (so) want = so.getAttribute('value'); }
       if (want != null && a.value !== want) a.value = want;
     }
+    // a checkbox / radio the user has clicked ignores its "checked" attribute: follow the rendered state
+    if (a.tagName === 'INPUT' && (a.type === 'checkbox' || a.type === 'radio')) {
+      var on = b.hasAttribute('checked');
+      if (a.checked !== on) a.checked = on;
+    }
   }
   function morphKids(a, b) {
     var an = Array.prototype.slice.call(a.childNodes);

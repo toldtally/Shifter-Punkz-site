@@ -833,9 +833,9 @@ html{scroll-behavior:smooth}
 </div>
 </template>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="../assets/dc.js?v=cb5ce512"></script>
+<script src="../assets/dc.js?v=51416e09"></script>
 <script src="../assets/sp.js?v=a60a9d0f"></script>
-<script src="../assets/beta-common.js?v=cabc0b51"></script>
+<script src="../assets/beta-common.js?v=b447606a"></script>
 <script src="../assets/bgm.js?v=a178f801"></script>
 <script src="../assets/dice.js?v=ff3776d0"></script>
 <script>
@@ -963,14 +963,14 @@ const SKILLS = [
   ["Charismatic Eyes", 1, "การโน้มน้าวด้วยสายตา +1 Trick", 1],
   ["Awareness", 1, "การรับรู้ภยันตรายรอบตัว +1 Sense", 1],
   ["Dead Eyes", 1, "คุ้มกันสถานะ [Panic] 1 ครั้ง/session", 2],
-  ["Quick Draw", 1, "หากเริ่มการปะทะก่อน(melee) +1 Force", 2],
+  ["Quick Draw", 1, "หากเริ่มการปะทะก่อน +1 Force", 2],
   ["On track", 1, "การเดินสะกดรอย, ย่องเบา +1 Tactical", 2],
   ["Gun Slinger", 1, "เมื่อใช้อาวุธประเภทปืนพก +1 Tactical", 2],
   ["Robbery", 1, "Action เกี่ยวกับการฉกฉวยสิ่งของเล็กๆ +1 Tactical", 2],
   ["Body Shell", 1, "รับ DMG น้อยลง 1", 2],
   ["Bargaining", 1, "แอคชั่นเกี่ยวกับการเจรจา, ต่อรอง +1 Trick", 2],
   ["Safe Hands", 1, "แอคชั่นเกี่ยวกับการรักษา +1 Trick", 2],
-  ["Taunting", 1, "Trick>6 เพื่อยั่วยุเป้าหมาย และยกเลิกแอคชั่นที่เป้าหมายกำลังทำอยู่ และ +1BD ให้แก่เป้าหมายในแอคชั่นถัดไป(stack ได้)", 2],
+  ["Taunting", 1, "Trick>6 เพื่อยั่วยุเป้าหมาย และยกเลิกแอคชั่นที่เป้าหมายกำลังทำอยู่ และ +1 Basic Ability ให้แก่เป้าหมายในแอคชั่นถัดไป(stack ได้)", 2],
   ["Battle Roar", 1, "คำรามเพื่อข่มขู่ ทำให้เป้าหมายที่อยู่ข้างหน้า 2 เมตรติดสถานะ [สตัน]", 3],
   ["Inner Beast", 1, "เมื่อ IP เหลือ 3 หรือต่ำกว่า DMG+3", 3],
   ["Cunning Rolls", 1, "เลือกผู้เล่น 1 คน(รวมถึงตัวเอง) re-roll เต๋าในการทอยครั้งนั้นกี่ลูกก็ได้ 1 ครั้งต่อ sessions", 4],
@@ -1051,7 +1051,7 @@ const DIV_SKILLS = {
   'Division 2: Infiltrater Investigation Unit': [
     ['Lone Wolf Lv1', 1, 'เมื่ออยู่ตัวคนเดียว(ไม่มีพันธมิตรใน scene เดียวกัน) +1 Tactical'],
     ['Lone Wolf Lv2', 2, 'เมื่ออยู่ตัวคนเดียว(ไม่มีพันธมิตรใน scene เดียวกัน) +1 Force และ +1 Tactical'],
-    ['Lone Wolf Lv3', 3, 'เมื่ออยู่ตัวคนเดียว(ไม่มีพันธมิตรใน scene เดียวกัน) +1BD'],
+    ['Lone Wolf Lv3', 3, 'เมื่ออยู่ตัวคนเดียว(ไม่มีพันธมิตรใน scene เดียวกัน) +1 Basic Ability'],
     ['Cosmic Profiling Lv1', 1, 'หากตรวจพบพลังงานคอสมิค สามารถรู้ประเภทของพลังคอสมิคนั้นคร่าวๆได้'],
     ['Cosmic Profiling Lv2', 2, 'หากตรวจพบพลังงานคอสมิค สามารถรู้ประเภทของพลังคอสมิคนั้นคอสมิคได้ทันที'],
     ['Cosmic Profiling Lv3', 3, 'หากตรวจพบพลังงานคอสมิค สามารถรู้ประเภทของพลังคอสมิคนั้น รวมถึงนิสัยใจคอของเจ้าของพลังคอสมิคในบริเวณนั้นได้'],
@@ -1258,7 +1258,7 @@ class Component extends DCLogic {
     if (key) { const was = this.state.dirty; this.upd({ faintKey: key }); this.rollSaved({ faintKey: key }, was); }
     const br = Object.assign({ sense: 0 }, s.baRep || {});
     let v = Math.min(3, 1 + (s.ba[k] || 0) + (parseInt(br[k], 10) || 0) + (s.factor === 'cpd' && DIVISIONS[s.traitName] === k ? 1 : 0));
-    if (!s.inj['Cosmic Stigma'] && s.inj['Cosmic Infected']) v = Math.max(1, v - 1);
+    if (s.inj['Cosmic Stigma'] || s.inj['Cosmic Infected']) v = Math.max(1, v - 1);
     this.openRoll('Sense', v, s.baMod[k], {
       label: th ? 'Sense · Fainted (DC ' + dc + ')' : 'Sense · Fainted (DC ' + dc + ')',
       note: th ? 'เริ่มเทิร์น: ทอยให้ได้ ' + dc + ' ขึ้นไปเพื่อฟื้น · ไม่ถึง = DC −1 และข้ามเทิร์นนี้' : 'Start of turn: roll ' + dc + '+ to come to · below = DC −1 and this turn is skipped',
@@ -1275,7 +1275,7 @@ class Component extends DCLogic {
     const s = this.state.s, th = this.state.lang !== 'en', k = 'sense';
     const br = Object.assign({ sense: 0 }, s.baRep || {});
     let v = Math.min(3, 1 + (s.ba[k] || 0) + (parseInt(br[k], 10) || 0) + (s.factor === 'cpd' && DIVISIONS[s.traitName] === k ? 1 : 0));
-    if (s.inj && !s.inj['Cosmic Stigma'] && s.inj['Cosmic Infected']) v = Math.max(1, v - 1);
+    if (s.inj && (s.inj['Cosmic Stigma'] || s.inj['Cosmic Infected'])) v = Math.max(1, v - 1);
     this.openRoll('Sense', v, s.baMod[k], {
       label: th ? 'Sense · หลังใช้ 10 WM' : 'Sense · after 10 WM',
       note: th ? 'ทอยให้ได้ 8 · ต่ำกว่า 8 = Fainted' : 'Roll 8 · below 8 = Fainted',
@@ -1483,9 +1483,9 @@ class Component extends DCLogic {
     const used = s.ba.force + s.ba.tactical + s.ba.trick + s.ba.sense;
     const baRep = Object.assign({ force: 0, tactical: 0, trick: 0, sense: 0 }, s.baRep || {});
     const baDiv = (k) => (cpd && DIVISIONS[s.traitName] === k ? 1 : 0);
-    // Cosmic Infected: every Basic Ability −1 (never below 1); Cosmic Stigma leaves them as they are
+    // Cosmic Infected: every Basic Ability −1 (never below 1). Cosmic Stigma is the next stage: Infected's effects plus its own
     const stigma = !!(s.inj && s.inj['Cosmic Stigma']);
-    const infected = !stigma && !!(s.inj && s.inj['Cosmic Infected']);
+    const infected = stigma || !!(s.inj && s.inj['Cosmic Infected']);
     const baBase = (k) => Math.min(3, 1 + s.ba[k] + (num(baRep[k]) || 0) + baDiv(k));
     const baValue = (k) => (infected ? Math.max(1, baBase(k) - 1) : baBase(k));
     const restat = s.restat || null, locked = this.statLocked();
@@ -1520,7 +1520,7 @@ class Component extends DCLogic {
         { n: 'Fainted', tip: L('เมื่อเริ่มเทิร์น ทอยค่า Sense ให้มากกว่า Fainted DC เพื่อฟื้น', 'At the start of your turn, roll Sense over the Fainted DC to come to'), dc: true },
         { n: 'Hallucinated', tip: L('เห็นภาพหลอน เห็นศัตรูเป็นมิตร และมิตรเป็นศัตรู • DC+1', 'Hallucinations: foes look like friends and friends like foes • DC+1') }] },
       { group: 'Cosmic Overwhelm', items: [
-        { n: 'Cosmic Infected', tip: L('Cosmic Dice จะเป็นการแทนที่ D8 เหมือนค่า EX • −1 Basic Ability แต่ไม่ต่ำกว่า 1', 'Cosmic Dice replace D8s, like EX • −1 Basic Ability, min 1') }, { n: 'Cosmic Stigma', tip: L('Cosmic Dice จะเป็นการแทนที่ D8 เหมือนค่า EX • Hallucinated • ไม่สามารถใช้ MOD เต๋าได้', 'Cosmic Dice replace D8s, like EX • Hallucinated • the dice Mod can\'t be used') }, { n: 'Cosmic Outburst', tip: L('-2IP หากเทิร์นนั้นไม่ได้ใช้พลังคอสมิค • ทุกครั้งที่ใช้พลังคอสมิคจะเป็นการเพิ่มระดับ WM ขึ้นเรื่อยๆ', '-2 IP if you use no cosmic power that turn • every use of cosmic power keeps raising WM') }] }
+        { n: 'Cosmic Infected', tip: L('Cosmic Dice จะเป็นการแทนที่ D8 เหมือนค่า EX • −1 Basic Ability แต่ไม่ต่ำกว่า 1', 'Cosmic Dice replace D8s, like EX • −1 Basic Ability, min 1') }, { n: 'Cosmic Stigma', tip: L('ขั้นต่อจาก Cosmic Infected: ได้ผลของ Infected ทั้งหมด (Cosmic Dice แทนที่ D8 เหมือนค่า EX • −1 Basic Ability แต่ไม่ต่ำกว่า 1) • Hallucinated • ไม่สามารถใช้ MOD เต๋าได้', 'The stage after Cosmic Infected: all of Infected (Cosmic Dice replace D8s, like EX • −1 Basic Ability, min 1) • Hallucinated • the dice Mod can\'t be used') }, { n: 'Cosmic Outburst', tip: L('-2IP หากเทิร์นนั้นไม่ได้ใช้พลังคอสมิค • ทุกครั้งที่ใช้พลังคอสมิคจะเป็นการเพิ่มระดับ WM ขึ้นเรื่อยๆ', '-2 IP if you use no cosmic power that turn • every use of cosmic power keeps raising WM') }] }
     ];
 
     const tbl = this.state.tbl;
@@ -1725,7 +1725,7 @@ class Component extends DCLogic {
         pick: () => {
           if (k === this.state.s.factor || this.factorLocked()) return;
           const nf = F[k];
-          this.upd({ factor: k, spMax: String(nf.spMax), spCur: String(nf.spCur), spRgn: String(nf.spRgn), spPwr: k !== 'shifter' ? '0' : this.state.s.spPwr, slots: k === 'outlaw' ? '8' : '5', job: k === 'cpd' ? '' : this.state.s.job });
+          this.upd({ factor: k, spMax: String(nf.spMax), spCur: String(nf.spCur), spRgn: String(nf.spRgn), spPwr: k !== 'shifter' ? '0' : this.state.s.spPwr, slots: k === 'outlaw' ? '8' : '5', job: k === 'cpd' ? '1' : (this.state.s.factor === 'cpd' ? '' : this.state.s.job) });
         },
         style: (this.factorLocked() && k !== fk ? 'opacity: 0.4; cursor: not-allowed; ' : 'cursor: pointer; ') + 'min-height: 42px; padding: 0 6px; font-family: Chakra Petch, sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.05em; text-transform: uppercase; background: #1D1930; ' + (k === fk ? 'border: 1px solid ' + F[k].color + '; color: ' + F[k].color + '; box-shadow: inset 0 0 0 1px ' + F[k].color : 'border: 1px solid #2A2740; color: #A9A5C2')
       })),
@@ -1868,8 +1868,16 @@ class Component extends DCLogic {
             const patch = { inj: inj };
             // Insane: Force Mod +2 while ticked (taken back when unticked)
             if (it.n === 'Cosmic Outburst' && was) { patch.outN = 0; patch.cosUsed = false; }
-            if (it.n === 'Cosmic Stigma' && !was) { inj['Cosmic Infected'] = false; if (!inj.Hallucinated) { inj.Hallucinated = true; patch.stigHal = true; } }
-            if (it.n === 'Cosmic Stigma' && was && cur.stigHal) { inj.Hallucinated = false; patch.stigHal = false; }
+            if (it.n === 'Cosmic Infected' && was && inj['Cosmic Stigma']) { this.setState({}); return; } // Infected stays while Stigma is on
+            // Stigma builds on Infected: ticking it ticks Infected and Hallucinated too; unticking takes back only what it added
+            if (it.n === 'Cosmic Stigma' && !was) {
+              if (!inj['Cosmic Infected']) { inj['Cosmic Infected'] = true; patch.stigInf = true; }
+              if (!inj.Hallucinated) { inj.Hallucinated = true; patch.stigHal = true; }
+            }
+            if (it.n === 'Cosmic Stigma' && was) {
+              if (cur.stigHal) { inj.Hallucinated = false; patch.stigHal = false; }
+              if (cur.stigInf) { inj['Cosmic Infected'] = false; patch.stigInf = false; }
+            }
             if (it.n === 'Insane') patch.baMod = Object.assign({}, cur.baMod, { force: String(was ? (parseInt(cur.baMod.force, 10) || 0) - 2 : Math.max(2, (parseInt(cur.baMod.force, 10) || 0) + 2)) });
             this.upd(patch);
           }
@@ -1882,7 +1890,7 @@ class Component extends DCLogic {
         { k: 'sense', name: 'Sense', tip: L('สัญชาตญาณ, ความรู้สึก, สติสัมปชัญญะ', 'Instinct, feeling, awareness') }
       ].map((a) => Object.assign({}, a, {
         val: String(baValue(a.k)),
-        inf: infected && baBase(a.k) > 1, infTip: 'Cosmic Infected: −1', infText: '−1 INF',
+        inf: infected && baBase(a.k) > 1, infTip: stigma ? 'Cosmic Stigma: −1' : 'Cosmic Infected: −1', infText: stigma ? '−1 STG' : '−1 INF',
         decOff: (locked && restat !== 'ba') || (s.ba[a.k] <= 0 && !(num(baRep[a.k]) > 0)),
         incOff: baBase(a.k) >= 3 || (pool - used <= 0 || s.ba[a.k] >= 2 - baDiv(a.k) ? num(s.repCur) < 5 : false),
         incTip: pool - used > 0 && s.ba[a.k] < 2 - baDiv(a.k) ? '' : L('ใช้ 5 REP', 'Costs 5 REP'),
