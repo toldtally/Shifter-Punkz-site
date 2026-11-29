@@ -58,6 +58,8 @@
       var m = await sb.from('session_members').select('session_id, character_id, format, sessions(id, name, invite_code, status, bgm, format, scene, level, encounter, turn, round, turn_order, play_count, turn_based), characters(name)').eq('user_id', this.state.profile.id);
       var seats = (m.data || []).filter(function (x) { return x.sessions; });
       var seat = seats.find((x) => x.character_id === this.state.charId) || null;
+      // the stat lock follows the seat (the server sets it on join and clears it on leaving): mirror it without marking the sheet dirty
+      if (this.state.s && !!this.state.s.statLock !== !!seat) this.setState({ s: Object.assign({}, this.state.s, { statLock: !!seat }) });
       this.setState({ seats: seats, seat: seat, conflict: null, tbl: Object.assign({}, this.state.tbl, {
         joined: seat ? seat.sessions.invite_code : '', other: null, pending: '', leaving: false
       }) });

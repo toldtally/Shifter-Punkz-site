@@ -780,6 +780,7 @@ html{scroll-behavior:smooth}
 
         <div class="panel pk">
           <div class="ph"><h2>General Skills</h2><button type="button" class="btn sm" onClick="{{openSkills}}" aria-haspopup="dialog" style="border-color: #FF2E88; color: #FF2E88">All skills</button></div>
+          <sc-if value="{{skillLock}}" hint-placeholder-val="{{ false }}"><p class="hint" style="margin: 8px 0 0; color: #FFD400">{{t.skillLockNote}}</p></sc-if>
           <div class="pb">
             <div class="thead" style="grid-template-columns: .6fr 64px 1.4fr 28px"><div>Name</div><div>LV</div><div>Effect</div><div></div></div>
             <sc-for list="{{skills}}" as="r" hint-placeholder-count="0">
@@ -2161,6 +2162,7 @@ class Component extends DCLogic {
         rmBond: L('ลบ Bonded Item', 'Remove Bonded Item'),
         addBond: L('+ เพิ่ม Bonded Item', '+ Add Bonded Item'),
         divSkill: L('สกิลประจำหน่วย', 'Unit skill'),
+        skillLockNote: L('ล็อกระหว่างอยู่ใน session · ซื้อหรืออัปสกิลด้วย REP ได้ · ออกจาก session แล้วจะลบหรือเปลี่ยนสกิลได้', 'Locked while in a session · you can still buy or level up skills with REP · leave the session to remove or swap skills'),
         factorLock: L('ล็อก Faction' + (this.state.s.factor === 'cpd' ? ' และ Division' : '') + ' ไว้ระหว่างอยู่ใน session · ออกจาก session ก่อนถึงจะเปลี่ยนได้', 'Faction is locked while this character is in a session. Leave the session to change it.'),
         cpdNoWm: L('C.P.D. ไม่มีพลังคอสมิค — ไม่มี WM', 'C.P.D. has no cosmic power — no WM'),
         dcTip: L('DC ที่ต้องทอยให้ผ่าน', 'DC to beat'),
@@ -2185,6 +2187,6 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script src="../assets/beta-character.js?v=29b8e628"></script>
+<script src="../assets/beta-character.js?v=219853c6"></script>
 </body>
 </html>
