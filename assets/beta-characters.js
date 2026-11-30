@@ -80,7 +80,8 @@
         var portrait = row.portrait_path ? SP.imageUrl(row.portrait_path) : '';
         return {
           name: row.name, factor: c.F.label, color: c.F.color, initial: row.name.charAt(0).toUpperCase(),
-          sub: (s.job ? 'Job: ' + s.job : L('ยังไม่ได้ใส่อาชีพ', 'No job yet')),
+          // a C.P.D. has a RANK where others have a Job
+          sub: c.f === 'cpd' ? 'RANK ' + (s.job || 1) + (s.traitName ? ' · ' + String(s.traitName).split(':')[0] : '') : (s.job ? 'Job: ' + s.job : L('ยังไม่ได้ใส่อาชีพ', 'No job yet')),
           rep: 'REP ' + SP.num(s.repCur) + ' · ' + SP.timeAgo(row.updated_at, th),
           repTag: 'REP ' + SP.num(s.repCur), edited: SP.timeAgo(row.updated_at, th),
           portrait: portrait, hasPortrait: !!portrait, noPortrait: !portrait,
