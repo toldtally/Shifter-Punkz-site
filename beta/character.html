@@ -410,7 +410,7 @@ html{scroll-behavior:smooth}
             <li style="display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; background: #0B0A12; border: 1px solid {{sk.border}}">
               <span style="flex: 0 0 auto; min-width: 44px; height: 34px; display: flex; align-items: center; justify-content: center; background: #0B0A12; border: 1px solid #FF2E88; font-family: 'JetBrains Mono', monospace; font-weight: 500; font-size: 12px; color: #FF2E88">LV{{sk.lv}}</span>
               <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
-                <span style="font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 15px; color: #FFFFFF">{{sk.name}} <span style="font-family: 'JetBrains Mono', monospace; font-weight: 500; font-size: 12px; color: #FFD400">· {{sk.cost}} REP</span></span>
+                <span style="font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 15px; color: #FFFFFF">{{sk.show}} <span style="font-family: 'JetBrains Mono', monospace; font-weight: 500; font-size: 12px; color: #FFD400">· {{sk.cost}} REP</span></span>
                 <span style="font-size: 13.5px; line-height: 1.65; color: #D8D6E8">{{sk.fx}}</span>
               </div>
               <button type="button" class="btn sm" onClick="{{sk.pick}}" disabled="{{sk.off}}" aria-pressed="{{sk.pressed}}" style="flex: 0 0 auto; border-color: {{sk.pickBorder}}; background: {{sk.pickBg}}; color: {{sk.pickFg}}">{{sk.pickText}}</button>
@@ -1085,6 +1085,15 @@ const DIV_SKILLS = {
     ['Autopsy', 1, 'รับรู้ความผิดปกติทางกายของเป้าหมายได้ง่ายขึ้น(-1DC) (หากเป้าหมายแสดงอาการบางอย่างจะรับรู้ได้ทันที)']
   ]
 };
+const DIV_SHORT = { 'Division 1: Aegis Containment Unit': 'Aegis', 'Division 2: Infiltrater Investigation Unit': 'Infiltrater', 'Division 3: Black Iris Observations Unit': 'Black Iris', 'Division 4: Re-Genesis Research & Rehab': 'Re-Genesis' };
+/* a C.P.D. can also buy unit skills (any Division) in All skills, priced like General Skills: Lv1 2 · Lv2 2 · Lv3 3 REP.
+   Rows: [family, level, effect, REP, RANK needed, Division] */
+const UNIT_COST = [0, 2, 2, 3];
+const UNIT_SKILLS = [];
+Object.keys(DIV_SKILLS).forEach((d) => DIV_SKILLS[d].forEach((x) => {
+  const m = /^(.*) Lv(\d)$/.exec(x[0]), lv = m ? +m[2] : 1;
+  UNIT_SKILLS.push([m ? m[1] : x[0], lv, x[2], UNIT_COST[lv] || lv, x[1], d]);
+}));
 /* the 8 Cosmic Types from the rulebook: [name, the Basic Ability it runs on] */
 const COSMIC_TYPES = [['Shape', 'FORCE'], ['Heat', 'FORCE'], ['Energy', 'TACTICAL'], ['Velocity', 'TACTICAL'], ['Space', 'TRICK'], ['Impulse', 'TRICK'], ['Entropy', 'SENSE'], ['Density', 'SENSE']];
 /* the Cosmic Abilities of each type (8 per type; unnamed slots are still to come) */
@@ -1776,19 +1785,25 @@ class Component extends DCLogic {
       closeSkills: () => this.setState({ skillsOpen: false }),
       skillsKey: (e) => { if (e && e.key === 'Escape') this.setState({ skillsOpen: false }); },
       skillWallet: L('ช่องฟรี ', 'Free slots ') + skFree + ' · REP ' + repCur,
-      skillList: SKILLS.map((x) => {
-        const fam = x[0], lv = x[1], fx = x[2], cost = x[3];
+      skillList: (fk === 'cpd' ? SKILLS.concat(UNIT_SKILLS) : SKILLS).map((x) => {
+        const fam = x[0], lv = x[1], fx = x[2], cost = x[3], unit = !!x[5];
         const at = s.skills.findIndex((r) => (r.name || '').trim().toLowerCase() === fam.toLowerCase());
-        const have = at === -1 ? 0 : num(s.skills[at].lv == null ? 1 : s.skills[at].lv);
-        const owned = have >= lv, next = lv === have + 1, free = lv === 1 && at === -1 && skNamed < skillCap;
+        let have = at === -1 ? 0 : num(s.skills[at].lv == null ? 1 : s.skills[at].lv);
+        // the unit skill picked with the Division counts as owned too
+        const dm = /^(.*?)(?: Lv(\d))?$/.exec(String(s.divSkill || ''));
+        if (unit && dm && dm[1] && dm[1].toLowerCase() === fam.toLowerCase()) have = Math.max(have, +(dm[2] || 1));
+        const rank = Math.max(0, parseInt(s.job, 10) || 0), hasSk = (n) => s.skills.some((r) => (r.name || '').trim().toLowerCase() === n.toLowerCase()) || String(s.divSkill || '').toLowerCase() === n.toLowerCase();
+        const owned = have >= lv, next = lv === have + 1, free = !unit && lv === 1 && at === -1 && skNamed < skillCap;
         const afford = free || repCur >= cost;
         let text, off = false;
         if (owned) { text = L('✓ มีแล้ว', '✓ Owned'); off = true; }
         else if (!next) { text = L('ต้องมี LV' + (lv - 1) + ' ก่อน', 'Needs LV' + (lv - 1)); off = true; }
+        else if (unit && x[4] > rank) { text = L('ต้อง RANK ' + x[4], 'Needs RANK ' + x[4]); off = true; }
+        else if (unit && fam === 'Decryptor' && !hasSk('Hacking')) { text = L('ต้องมี Hacking ก่อน', 'Needs Hacking'); off = true; }
         else if (free) text = L('รับฟรี', 'Take free');
         else { text = (lv === 1 ? L('ซื้อ', 'Buy') : L('อัป LV' + lv, 'Up to LV' + lv)) + ' · ' + cost + ' REP'; off = !afford; }
         return {
-          name: fam, lv: lv, fx: fx, cost: cost, off: off, pressed: owned ? 'true' : 'false', pickText: text,
+          name: fam, show: unit ? fam + ' · ' + DIV_SHORT[x[5]] + ' · RANK ' + x[4] : fam, lv: lv, fx: fx, cost: cost, off: off, pressed: owned ? 'true' : 'false', pickText: text,
           border: owned ? '#FF2E88' : '#2A2740',
           pickBorder: owned ? '#FF2E88' : next && afford ? '#FFD400' : '#3A3655', pickBg: owned ? '#FF2E88' : '#1D1930', pickFg: owned ? '#0B0A12' : next && afford ? '#FFD400' : '#8C88A6',
           pick: () => {
@@ -2007,7 +2022,7 @@ class Component extends DCLogic {
           const cur = this.state.s;
           if (this.statLocked() && cur.restat !== 'skill') return;
           const row = cur.skills[i] || {}, fam = String(row.name || '').trim().toLowerCase(), lv = num(row.lv == null ? 1 : row.lv);
-          const back = this.statLocked() ? SKILLS.filter((x) => x[0].toLowerCase() === fam && x[1] <= lv && (x[1] > 1 || row.paid1)).reduce((a, x) => a + x[3], 0) : 0;
+          const back = this.statLocked() ? (fk === 'cpd' ? SKILLS.concat(UNIT_SKILLS) : SKILLS).filter((x) => x[0].toLowerCase() === fam && x[1] <= lv && (x[1] > 1 || row.paid1)).reduce((a, x) => a + x[3], 0) : 0;
           const patch = { skills: cur.skills.filter((_, j) => j !== i) };
           if (back) patch.repCur = String(num(cur.repCur) + back);
           this.upd(this.repLog(patch, L('คืนสกิล ', 'Skill back ') + (row.name || '') + ' Lv' + lv));
