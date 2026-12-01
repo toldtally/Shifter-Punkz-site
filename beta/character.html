@@ -651,8 +651,18 @@ html{scroll-behavior:smooth}
         </div>
 
         <div class="panel cy">
-          <div class="ph"><h2>Notes</h2></div>
-          <div class="pb"><textarea id="fNotes" class="fld" aria-label="Notes" placeholder="{{t.phNotes}}" style="min-height: 100px" value="{{s.notes}}" onInput="{{on.notes}}"></textarea></div>
+          <div class="ph"><h2>Items</h2></div>
+          <div class="pb">
+            <div class="thead" style="grid-template-columns: 1fr 1fr 28px"><div>Name</div><div>Effect</div><div></div></div>
+            <sc-for list="{{items}}" as="r" hint-placeholder-count="0">
+              <div class="rowline" style="grid-template-columns: 1fr 1fr 28px">
+                <input class="fld" type="text" aria-label="Item name" placeholder="{{t.phItem}}" value="{{r.name}}" onInput="{{r.on_name}}">
+                <input class="fld" type="text" aria-label="Item effect" placeholder="{{t.phFx}}" value="{{r.fx}}" onInput="{{r.on_fx}}">
+                <button type="button" class="rm" aria-label="{{t.rmItem}}" onClick="{{r.remove}}">×</button>
+              </div>
+            </sc-for>
+            <button type="button" class="add" onClick="{{addItem}}" disabled="{{itemFull}}">{{t.addItem}}</button>
+          </div>
         </div>
       </div>
 
@@ -860,7 +870,7 @@ function initialSheet() {
     spCur: '10', spMax: '10', spPwr: '0', spRgn: '1',
     coma: false, inj: {}, faintDc: '8', notes: '', portrait: '',
     ba: { force: 0, tactical: 0, trick: 0, sense: 0 }, baRep: { force: 0, tactical: 0, trick: 0, sense: 0 }, statLock: false, restat: null, baMod: { force: '0', tactical: '0', trick: '0', sense: '0' },
-    se: 0, ex: 0, adv: '5', skills: [], weapons: [], gears: [], cosmic: []
+    se: 0, ex: 0, adv: '5', skills: [], weapons: [], gears: [], items: [], cosmic: []
   };
 }
 /* demo scene pictures for the prototype (the live site uses the CM's uploads or links) */
@@ -2041,6 +2051,9 @@ class Component extends DCLogic {
       gears: rows('gears', ['name', 'fx']),
       addGear: add('gears', { name: '', fx: '' }, 2),
       gearFull: s.gears.length >= 2,
+      items: rows('items', ['name', 'fx']),
+      addItem: add('items', { name: '', fx: '' }, 30),
+      itemFull: s.items.length >= 30,
       cosmic: rows('cosmic', ['type', 'name', 'fx', 'passive', 'cd'], { cd: [0, 3] }).map((r, i) => Object.assign(r, (() => {
         // Shifters pick the name from the chosen type's list; Norms name their gadget freely
         const list = COSMIC_NAMES[r.type] || [];
@@ -2202,6 +2215,9 @@ class Component extends DCLogic {
         phGear: L('ชื่อชุด/เกราะ', 'Outfit / armor name'),
         rmGear: L('ลบชุด/เกราะ', 'Remove outfit / armor'),
         addGear: L('+ เพิ่มชุด/เกราะ', '+ Add outfit / armor'),
+        addItem: L('+ เพิ่มไอเทม', '+ Add item'),
+        phItem: L('ชื่อไอเทม', 'Item name'),
+        rmItem: L('ลบไอเทม', 'Remove item'),
         rmCos: s.factor === 'outlaw' ? L('ลบ Cosmic Gadget', 'Remove Cosmic Gadget') : L('ลบ Cosmic Ability', 'Remove Cosmic Ability'),
         importTip: L('นำเข้าไฟล์ตัวละคร (.json) ที่เคย Export ไว้ — จะแทนที่ใบตัวละครปัจจุบัน', 'Import a character file (.json) you exported before. It replaces the current sheet.')
       }
