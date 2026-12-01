@@ -653,15 +653,18 @@ html{scroll-behavior:smooth}
         <div class="panel cy">
           <div class="ph"><h2>Items</h2></div>
           <div class="pb">
-            <div class="thead" style="grid-template-columns: 1fr 1fr 28px"><div>Name</div><div>Effect</div><div></div></div>
+            <div class="thead" style="grid-template-columns: 1fr 52px 52px 1.2fr 28px"><div>Name</div><div>{{t.itemQty}}</div><div>Slot</div><div>Effect</div><div></div></div>
             <sc-for list="{{items}}" as="r" hint-placeholder-count="0">
-              <div class="rowline" style="grid-template-columns: 1fr 1fr 28px">
+              <div class="rowline" style="grid-template-columns: 1fr 52px 52px 1.2fr 28px">
                 <input class="fld" type="text" aria-label="Item name" placeholder="{{t.phItem}}" value="{{r.name}}" onInput="{{r.on_name}}">
+                <input class="fld" type="number" min="0" max="99" aria-label="{{t.itemQtyAria}}" value="{{r.qty}}" onInput="{{r.on_qty}}" style="padding-left: 6px; padding-right: 4px">
+                <input class="fld" type="number" min="0" max="20" aria-label="{{t.itemSlotAria}}" value="{{r.slot}}" onInput="{{r.on_slot}}" style="padding-left: 6px; padding-right: 4px">
                 <input class="fld" type="text" aria-label="Item effect" placeholder="{{t.phFx}}" value="{{r.fx}}" onInput="{{r.on_fx}}">
                 <button type="button" class="rm" aria-label="{{t.rmItem}}" onClick="{{r.remove}}">×</button>
               </div>
             </sc-for>
             <button type="button" class="add" onClick="{{addItem}}" disabled="{{itemFull}}">{{t.addItem}}</button>
+            <p class="hint" style="color: {{itemSlotColor}}">{{itemSlotText}}</p>
           </div>
         </div>
       </div>
@@ -2051,8 +2054,13 @@ class Component extends DCLogic {
       gears: rows('gears', ['name', 'fx']),
       addGear: add('gears', { name: '', fx: '' }, 2),
       gearFull: s.gears.length >= 2,
-      items: rows('items', ['name', 'fx']),
-      addItem: add('items', { name: '', fx: '' }, 30),
+      items: rows('items', ['name', 'qty', 'slot', 'fx'], { qty: [0, 99], slot: [0, 20] }).map((r) => Object.assign(r, { qty: r.qty == null ? '1' : r.qty, slot: r.slot == null ? '' : r.slot })),
+      ...(() => {
+        // slots used: each row's Slot cost × its amount, against the Slots in Supplies
+        const used = s.items.reduce((a, r) => a + (parseInt(r.slot, 10) || 0) * (r.qty == null || r.qty === '' ? 1 : parseInt(r.qty, 10) || 0), 0), cap = parseInt(s.slots, 10) || 0;
+        return { itemSlotText: L('ใช้ไป ' + used + ' / ' + cap + ' Slot (Slot × จำนวน)', 'Using ' + used + ' / ' + cap + ' Slots (Slot × amount)'), itemSlotColor: used > cap ? '#FF6B8E' : '#8C88A6' };
+      })(),
+      addItem: add('items', { name: '', qty: '1', slot: '', fx: '' }, 30),
       itemFull: s.items.length >= 30,
       cosmic: rows('cosmic', ['type', 'name', 'fx', 'passive', 'cd'], { cd: [0, 3] }).map((r, i) => Object.assign(r, (() => {
         // Shifters pick the name from the chosen type's list; Norms name their gadget freely
@@ -2216,6 +2224,7 @@ class Component extends DCLogic {
         rmGear: L('ลบชุด/เกราะ', 'Remove outfit / armor'),
         addGear: L('+ เพิ่มชุด/เกราะ', '+ Add outfit / armor'),
         addItem: L('+ เพิ่มไอเทม', '+ Add item'),
+        itemQty: L('จำนวน', 'Qty'), itemQtyAria: L('จำนวนไอเทม', 'Item amount'), itemSlotAria: L('Slot ที่ใช้ต่อชิ้น', 'Slot cost per item'),
         phItem: L('ชื่อไอเทม', 'Item name'),
         rmItem: L('ลบไอเทม', 'Remove item'),
         rmCos: s.factor === 'outlaw' ? L('ลบ Cosmic Gadget', 'Remove Cosmic Gadget') : L('ลบ Cosmic Ability', 'Remove Cosmic Ability'),
