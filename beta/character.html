@@ -1137,7 +1137,7 @@ class Component extends DCLogic {
     // Cosmic Outburst: −2 IP when this turn used no cosmic power
     if (inj['Cosmic Outburst'] && !s.cosUsed) patch.hpCur = String(Math.max(0, (parseInt(patch.hpCur != null ? patch.hpCur : s.hpCur, 10) || 0) - 2));
     if (s.cosUsed) patch.cosUsed = false;
-    // RGN+: current IP / WM come back by their RGN+ (after Fever / Bleeding), never past MAX
+    // RGN+: current IP / WM come back by their RGN+ (after Fever / Bleeding), never past MAX; then each RGN+ drops by 1, down to 0
     if (!s.dead && !s.coma) {
       const n = (v) => parseInt(v, 10) || 0;
       const ipR = n(s.hpRgn), wmR = s.factor === 'shifter' ? n(s.spRgn) : 0;
@@ -1145,6 +1145,8 @@ class Component extends DCLogic {
       if (wmR > 0 && s.spCur !== '') patch.spCur = String(Math.min(n(s.spMax), n(s.spCur) + wmR));
       if (patch.hpCur === s.hpCur) delete patch.hpCur;
       if (patch.spCur === s.spCur) delete patch.spCur;
+      if (ipR > 0) patch.hpRgn = String(ipR - 1);
+      if (wmR > 0) patch.spRgn = String(wmR - 1);
     }
     if (patch.hpCur != null && (parseInt(patch.hpCur, 10) || 0) <= 0 && s.outN) patch.outN = 0;
     if (!Object.keys(patch).length) return;
