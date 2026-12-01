@@ -2056,9 +2056,16 @@ class Component extends DCLogic {
       gearFull: s.gears.length >= 2,
       items: rows('items', ['name', 'qty', 'slot', 'fx'], { qty: [0, 99], slot: [0, 20] }).map((r) => Object.assign(r, { qty: r.qty == null ? '1' : r.qty, slot: r.slot == null ? '' : r.slot })),
       ...(() => {
-        // slots used: each row's Slot cost × its amount, against the Slots in Supplies
-        const used = s.items.reduce((a, r) => a + (parseInt(r.slot, 10) || 0) * (r.qty == null || r.qty === '' ? 1 : parseInt(r.qty, 10) || 0), 0), cap = parseInt(s.slots, 10) || 0;
-        return { itemSlotText: L('ใช้ไป ' + used + ' / ' + cap + ' Slot (Slot × จำนวน)', 'Using ' + used + ' / ' + cap + ' Slots (Slot × amount)'), itemSlotColor: used > cap ? '#FF6B8E' : '#8C88A6' };
+        // slots used: each row's Slot cost per piece × its amount, against the Slots in Supplies
+        // plus any item whose effect says "Slot +N" (e.g. a Backpack), N per piece
+        const amt = (r) => (r.qty == null || r.qty === '' ? 1 : parseInt(r.qty, 10) || 0);
+        const used = s.items.reduce((a, r) => a + (parseInt(r.slot, 10) || 0) * amt(r), 0);
+        const extra = s.items.reduce((a, r) => { const m = /slot\s*\+\s*(\d+)/i.exec(String(r.fx || '')); return a + (m ? +m[1] * amt(r) : 0); }, 0);
+        const cap = (parseInt(s.slots, 10) || 0) + extra;
+        return {
+          itemSlotText: L('ใช้ไป ' + used + ' / ' + cap + ' Slot (Slot ต่อชิ้น × จำนวน)' + (extra ? ' · รวม Slot +' + extra + ' จากไอเทม' : ''), 'Using ' + used + ' / ' + cap + ' Slots (Slot per piece × amount)' + (extra ? ' · includes Slot +' + extra + ' from items' : '')),
+          itemSlotColor: used > cap ? '#FF6B8E' : '#8C88A6'
+        };
       })(),
       addItem: add('items', { name: '', qty: '1', slot: '', fx: '' }, 30),
       itemFull: s.items.length >= 30,
