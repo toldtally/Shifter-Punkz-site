@@ -15,7 +15,7 @@
     constructor(props) {
       super(props);
       var id = new URLSearchParams(location.search).get('id');
-      Object.assign(this.state, { charId: id || null, row: null, seat: null, loading: !!id,
+      Object.assign(this.state, { charId: id || null, row: null, seat: null, loading: !!id, whisperOn: false, wTargets: [], whispers: [],
         tbl: { joined: '', code: '', err: '', leaving: false, pending: '', other: null } });
     }
 
@@ -61,6 +61,7 @@
       // the stat lock follows the seat (the server sets it on join and clears it on leaving): mirror it without marking the sheet dirty
       if (this.state.s && !!this.state.s.statLock !== !!seat) this.setState({ s: Object.assign({}, this.state.s, { statLock: !!seat }) });
       if (!seat && (this.state.clues || []).length) this.setState({ clues: [], clueOpen: false, clueAt: null });
+      if (!seat) this.setState({ whisperOn: false, wOpen: false, whispers: [], wTargets: [] });
       this.setState({ seats: seats, seat: seat, conflict: null, tbl: Object.assign({}, this.state.tbl, {
         joined: seat ? seat.sessions.invite_code : '', other: null, pending: '', leaving: false
       }) });
@@ -68,6 +69,42 @@
       if (seat) this.subscribe(seat.sessions);
     }
 
+    /* private messages between tablemates: both directions, oldest first */
+    wRow(w) {
+      var mine = w.from_user === this.state.profile.id;
+      return { id: w.id, mine: mine, who: (mine ? w.to_name : w.from_name) || '?', body: w.body, at: new Date(w.created_at).getTime(), seen: true };
+    }
+    async loadWhispers(sid) {
+      this.loadWhisperTargets(sid);
+      var r = await sb.from('session_whispers').select('id, from_user, to_user, from_name, to_name, from_char, body, created_at').eq('session_id', sid).order('created_at', { ascending: true }).limit(200);
+      if (r.error) return;
+      this.setState({ whisperOn: true, whispers: (r.data || []).map((w) => this.wRow(w)) });
+    }
+    async loadWhisperTargets(sid) {
+      var r = await sb.rpc('whisper_targets', { p_session: sid });
+      if (r.error) return;
+      this.setState({ wTargets: (r.data || []).filter((x) => x.character_id !== this.state.charId).map((x) => ({ id: x.character_id, name: x.name })) });
+    }
+    wOpened() { if (this.state.seat) this.loadWhisperTargets(this.state.seat.session_id); }
+    async sendWhisper(toId, toName, body) {
+      var th = this.state.lang !== 'en', seat = this.state.seat;
+      if (!seat || this.state.wBusy) return;
+      this.setState({ wBusy: true, wErr: '' });
+      var r = await sb.rpc('send_whisper', { p_session: seat.session_id, p_to_character: toId, p_body: body });
+      if (r.error) {
+        var m = r.error.message || '';
+        var msg = /TARGET_NOT_SEATED/.test(m) ? (th ? 'ผู้เล่นคนนี้ไม่ได้อยู่ใน session แล้ว' : 'That player has left the session')
+          : /SESSION_ENDED/.test(m) ? (th ? 'session นี้จบแล้ว' : 'This session has ended')
+          : /TOO_FAST/.test(m) ? (th ? 'ส่งถี่เกินไป รอสักครู่แล้วลองใหม่' : 'Too many messages; wait a moment')
+          : SP.err(r.error, th);
+        this.setState({ wBusy: false, wErr: msg });
+        if (/TARGET_NOT_SEATED/.test(m)) this.loadWhisperTargets(seat.session_id);
+        return;
+      }
+      var row = { id: r.data, mine: true, who: toName, body: body, at: Date.now(), seen: true };
+      this.setState({ wBusy: false, wText: '', wTo: toId, whispers: (this.state.whispers || []).filter((x) => x.id !== r.data).concat([row]) });
+      this.wScroll();
+    }
     /* clues already sent to this player in this session (seen before) */
     async loadClues(sid) {
       var r = await sb.from('session_clues').select('id, body, image_url, created_at').eq('session_id', sid).eq('to_user', this.state.profile.id).order('created_at', { ascending: true }).limit(100);
@@ -81,7 +118,17 @@
       // opened the sheet during this character's turn: a Fainted check not yet rolled for this turn comes up now
       if (this._turnWho && this._turnWho === this.state.charId && sess.turn_based !== false) setTimeout(() => this.turnStart(sess.id + ':' + this._turnKey), 1200);
       this.loadClues(sess.id);
+      this.loadWhispers(sess.id);
       this._ch = sb.channel('sheet-' + sess.id)
+        // a private message from a tablemate: a dot on the button, or straight into the open thread
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'session_whispers', filter: 'to_user=eq.' + this.state.profile.id }, (p) => {
+          var w = p.new;
+          if (!w || w.session_id !== sess.id) return;
+          if ((this.state.whispers || []).some((x) => x.id === w.id)) return;
+          this.setState({ whispers: (this.state.whispers || []).concat([Object.assign(this.wRow(w), { seen: !!this.state.wOpen })]), wTo: this.state.wText ? this.state.wTo : w.from_char });
+          if (this.state.wOpen) this.wScroll();
+          this.loadWhisperTargets(sess.id);
+        })
         // a clue the CM sent to this player alone: it opens straight away
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'session_clues', filter: 'to_user=eq.' + this.state.profile.id }, (p) => {
           var c = p.new;

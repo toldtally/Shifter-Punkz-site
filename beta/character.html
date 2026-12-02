@@ -309,8 +309,46 @@ html{scroll-behavior:smooth}
     </section>
 
     <!-- Clues: what the CM sent to this player alone (text and/or a picture) -->
+    <div style="position: fixed; z-index: 60; left: calc(16px + env(safe-area-inset-left, 0px)); bottom: calc(88px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 8px">
     <sc-if value="{{hasClues}}" hint-placeholder-val="{{ false }}">
-      <button type="button" onClick="{{clueToggle}}" aria-expanded="{{clueOpenAttr}}" style="position: fixed; z-index: 60; left: calc(16px + env(safe-area-inset-left, 0px)); bottom: calc(88px + env(safe-area-inset-bottom, 0px)); min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #FFD400; background: #151225; color: #FFD400; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.06em; box-shadow: 0 6px 24px rgba(0,0,0,0.5)">CLUE {{clueCount}}<sc-if value="{{clueUnseen}}" hint-placeholder-val="{{ false }}"><span aria-label="{{t.clueNew}}" style="width: 8px; height: 8px; border-radius: 50%; background: #FF2E88"></span></sc-if></button>
+      <button type="button" onClick="{{clueToggle}}" aria-expanded="{{clueOpenAttr}}" style="min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #FFD400; background: #151225; color: #FFD400; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.06em; box-shadow: 0 6px 24px rgba(0,0,0,0.5)">CLUE {{clueCount}}<sc-if value="{{clueUnseen}}" hint-placeholder-val="{{ false }}"><span aria-label="{{t.clueNew}}" style="width: 8px; height: 8px; border-radius: 50%; background: #FF2E88"></span></sc-if></button>
+    </sc-if>
+    <sc-if value="{{wOn}}" hint-placeholder-val="{{ true }}">
+      <button type="button" onClick="{{wToggle}}" aria-expanded="{{wOpenAttr}}" style="min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #2EE6F0; background: #151225; color: #2EE6F0; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.04em; box-shadow: 0 6px 24px rgba(0,0,0,0.5)"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 3h12v8H6l-3 3v-3H2z"></path></svg>{{t.wBtn}}<sc-if value="{{wUnseen}}" hint-placeholder-val="{{ false }}"><span aria-label="{{t.wNew}}" style="width: 8px; height: 8px; border-radius: 50%; background: #FF2E88"></span></sc-if></button>
+    </sc-if>
+    </div>
+    <sc-if value="{{wShow}}" hint-placeholder-val="{{ false }}">
+      <div role="dialog" aria-modal="false" aria-label="{{t.wTitle}}" style="position: fixed; z-index: 61; left: calc(16px + env(safe-area-inset-left, 0px)); bottom: calc(144px + env(safe-area-inset-bottom, 0px)); width: min(420px, calc(100vw - 32px)); max-height: min(70vh, 640px); display: flex; flex-direction: column; background: #151225; border: 1px solid #2EE6F0; box-shadow: 0 12px 40px rgba(0,0,0,0.6)">
+        <div style="display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; border-bottom: 1px solid #2A2740">
+          <span style="flex: 1; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: #2EE6F0">{{t.wHead}}</span>
+          <button type="button" onClick="{{wToggle}}" aria-label="{{t.wClose}}" style="width: 36px; height: 36px; border: 1px solid #3A3655; background: transparent; color: #D8D6E8; cursor: pointer">×</button>
+        </div>
+        <div data-w-log style="flex: 1; min-height: 80px; padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px">
+          <sc-if value="{{wEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; color: #8C88A6">{{t.wEmpty}}</p></sc-if>
+          <sc-for list="{{wList}}" as="w" hint-placeholder-count="2">
+            <div style="align-self: {{w.align}}; max-width: 85%; padding: 8px 10px; background: {{w.bg}}; border: 1px solid {{w.bd}}">
+              <p style="margin: 0 0 4px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.06em; color: {{w.fg}}">{{w.head}}</p>
+              <p style="margin: 0; white-space: pre-wrap; font-size: 14px; line-height: 1.6; color: #FFFFFF">{{w.body}}</p>
+            </div>
+          </sc-for>
+        </div>
+        <form onSubmit="{{wSubmit}}" style="display: flex; flex-direction: column; gap: 8px; padding: 10px 14px 14px; border-top: 1px solid #2A2740">
+          <sc-if value="{{wNoTargets}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 12.5px; color: #8C88A6">{{t.wNoOne}}</p></sc-if>
+          <sc-if value="{{wHasTargets}}" hint-placeholder-val="{{ true }}">
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #A9A5C2">{{t.wTo}}
+              <select class="fld" onChange="{{wOnTo}}" style="flex: 1">
+                <sc-for list="{{wTargetOpts}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option></sc-for>
+              </select>
+            </label>
+            <textarea class="fld" rows="2" maxlength="1000" aria-label="{{t.wText}}" placeholder="{{t.wText}}" onInput="{{wOnText}}">{{wText}}</textarea>
+            <sc-if value="{{wErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 12.5px; color: #FF6B8E">{{wErr}}</p></sc-if>
+            <div style="display: flex; align-items: center; gap: 10px">
+              <button type="submit" disabled="{{wBusy}}" style="min-height: 36px; padding: 0 16px; border: 0; background: #2EE6F0; color: #0B0A12; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 13px">{{t.wSend}}</button>
+              <span style="font-size: 11.5px; color: #8C88A6">{{t.wPrivate}}</span>
+            </div>
+          </sc-if>
+        </form>
+      </div>
     </sc-if>
     <sc-if value="{{clueShow}}" hint-placeholder-val="{{ false }}">
       <div role="dialog" aria-modal="false" aria-label="{{t.clueTitle}}" style="position: fixed; z-index: 61; left: calc(16px + env(safe-area-inset-left, 0px)); bottom: calc(144px + env(safe-area-inset-bottom, 0px)); width: min(420px, calc(100vw - 32px)); max-height: min(70vh, 640px); display: flex; flex-direction: column; background: #151225; border: 1px solid #FFD400; box-shadow: 0 12px 40px rgba(0,0,0,0.6)">
@@ -831,12 +869,13 @@ html{scroll-behavior:smooth}
         <div class="panel cy">
           <div class="ph"><h2>Weapons</h2></div>
           <div class="pb">
-            <div class="thead" style="grid-template-columns: 1fr 52px 52px 1fr 28px"><div>Name</div><div>Range</div><div>DMG</div><div>Effect</div><div></div></div>
+            <div class="thead" style="grid-template-columns: 1fr 52px 52px 60px 1fr 28px"><div>Name</div><div>Range</div><div>DMG</div><div>Ammo</div><div>Effect</div><div></div></div>
             <sc-for list="{{weapons}}" as="r" hint-placeholder-count="0">
-              <div class="rowline" style="grid-template-columns: 1fr 52px 52px 1fr 28px">
+              <div class="rowline" style="grid-template-columns: 1fr 52px 52px 60px 1fr 28px">
                 <input class="fld" type="text" aria-label="Weapon name" placeholder="{{t.phWeap}}" value="{{r.name}}" onInput="{{r.on_name}}">
                 <input class="fld" type="number" min="1" max="5" aria-label="Range" placeholder="1-5" value="{{r.range}}" onInput="{{r.on_range}}">
                 <input class="fld" type="text" aria-label="Damage" placeholder="DMG" value="{{r.dmg}}" onInput="{{r.on_dmg}}">
+                <input class="fld" type="number" min="0" max="999" aria-label="{{t.ammoAria}}" placeholder="—" value="{{r.ammo}}" onInput="{{r.on_ammo}}" style="padding-left: 6px; padding-right: 4px">
                 <input class="fld" type="text" aria-label="Weapon effect" placeholder="{{t.phFx}}" value="{{r.fx}}" onInput="{{r.on_fx}}">
                 <button type="button" class="rm" aria-label="{{t.rmWeap}}" onClick="{{r.remove}}">×</button>
               </div>
@@ -1234,6 +1273,13 @@ class Component extends DCLogic {
   /* live site: the server rolls the faces (null here: the canvas rolls in the browser) */
   diceRoller() { return null; }
   dicePost(roll) { if (this._bc) { try { this._bc.postMessage({ type: 'dice', roll: roll }); } catch (e) {} } }
+  /* the live site sends it with send_whisper; here it only adds it to the thread */
+  sendWhisper(toId, toName, body) {
+    const ws = (this.state.whispers || []).concat([{ id: 'w' + Date.now(), mine: true, who: toName, body: body, at: Date.now(), seen: true }]);
+    this.setState({ whispers: ws, wText: '', wErr: '', wTo: toId });
+    this.wScroll();
+  }
+  wScroll() { setTimeout(() => { const el = document.querySelector('[data-w-log]'); if (el) el.scrollTop = el.scrollHeight; }, 30); }
   openRoll(name, val, mod, extra) {
     if (!window.SPDice) return;
     const s = this.state.s, th = this.state.lang !== 'en';
@@ -1725,7 +1771,33 @@ class Component extends DCLogic {
           clueImg: cur ? cur.img || '' : '', clueHasImg: !!(cur && cur.img), clueText: cur ? cur.text || '' : '', clueHasText: !!(cur && cur.text),
           clueNoPrev: at <= 0, clueNoNext: at >= n - 1,
           cluePrev: () => this.setState({ clueAt: at - 1 }), clueNext: () => this.setState({ clueAt: at + 1 }),
-          clueToggle: () => this.setState({ clueOpen: !this.state.clueOpen, clues: cl.map((x) => (x.seen ? x : Object.assign({}, x, { seen: true }))) })
+          clueToggle: () => this.setState({ wOpen: false, clueOpen: !this.state.clueOpen, clues: cl.map((x) => (x.seen ? x : Object.assign({}, x, { seen: true }))) })
+        };
+      })(),
+      ...(() => {
+        // private notes between players in the same session (the CM doesn't see them)
+        const DEMO_T = [{ id: 'demo-kaew', name: 'Kaew' }, { id: 'demo-bai', name: 'Bai Long' }];
+        const tg = this.state.wTargets || DEMO_T, ws = this.state.whispers || [], pad = (x) => (x < 10 ? '0' : '') + x;
+        const to = tg.some((x) => x.id === this.state.wTo) ? this.state.wTo : (tg[0] ? tg[0].id : '');
+        return {
+          wOn: this.state.whisperOn !== false, wShow: this.state.whisperOn !== false && !!this.state.wOpen, wOpenAttr: this.state.wOpen ? 'true' : 'false',
+          wUnseen: ws.some((x) => !x.mine && !x.seen), wEmpty: !ws.length,
+          wList: ws.map((x) => { const d = new Date(x.at || 0), tm = pad(d.getHours()) + ':' + pad(d.getMinutes()); return {
+            body: x.body, align: x.mine ? 'flex-end' : 'flex-start', bg: x.mine ? 'rgba(46,230,240,0.08)' : '#0B0A12', bd: x.mine ? 'rgba(46,230,240,0.4)' : '#3A3655', fg: x.mine ? '#2EE6F0' : '#FFD400',
+            head: (x.mine ? L('ถึง ', 'TO ') : L('จาก ', 'FROM ')) + (x.who || '?') + ' · ' + tm }; }),
+          wHasTargets: tg.length > 0, wNoTargets: !tg.length,
+          wTargetOpts: tg.map((x) => ({ v: x.id, label: x.name, sel: x.id === to })),
+          wText: this.state.wText || '', wErr: this.state.wErr || '', wBusy: !!this.state.wBusy,
+          wToggle: () => { if (!this.state.wOpen && this.wOpened) this.wOpened(); this.setState({ clueOpen: false, wOpen: !this.state.wOpen, wErr: '', whispers: ws.map((x) => (x.mine || x.seen ? x : Object.assign({}, x, { seen: true }))) }); this.wScroll(); },
+          wOnTo: (e) => this.setState({ wTo: e.target.value, wErr: '' }),
+          wOnText: (e) => this.setState({ wText: e.target.value, wErr: '' }),
+          wSubmit: (e) => {
+            if (e && e.preventDefault) e.preventDefault();
+            const body = String(this.state.wText || '').trim();
+            if (!body) return this.setState({ wErr: L('พิมพ์ข้อความก่อน', 'Type a message first') });
+            if (!to) return;
+            this.sendWhisper(to, (tg.find((x) => x.id === to) || {}).name || '', body);
+          }
         };
       })(),
       sceneWins: [0, 1, 2, 3].map((i) => {
@@ -2080,8 +2152,8 @@ class Component extends DCLogic {
       skillsFull: skillLock || s.skills.length >= skillCap,
       skillsCap: skNamed + L(' สกิล · ช่องฟรี ', ' skills · free slots ') + skFree + ' / ' + skillCap + L(' · เพิ่มจาก All skills ใช้ REP', ' · buy more from All skills with REP'),
       skillsCapColor: '#8C88A6',
-      weapons: rows('weapons', ['name', 'range', 'dmg', 'fx'], { range: [1, 5] }),
-      addWeap: add('weapons', { name: '', range: '', dmg: '', fx: '' }, 2),
+      weapons: rows('weapons', ['name', 'range', 'dmg', 'ammo', 'fx'], { range: [1, 5], ammo: [0, 999] }).map((r) => Object.assign(r, { ammo: r.ammo == null ? '' : r.ammo })),
+      addWeap: add('weapons', { name: '', range: '', dmg: '', ammo: '', fx: '' }, 2),
       weapFull: s.weapons.length >= 2,
       gears: rows('gears', ['name', 'fx']),
       addGear: add('gears', { name: '', fx: '' }, 2),
@@ -2244,6 +2316,10 @@ class Component extends DCLogic {
         rmBond: L('ลบ Bonded Item', 'Remove Bonded Item'),
         addBond: L('+ เพิ่ม Bonded Item', '+ Add Bonded Item'),
         divSkill: L('สกิลประจำหน่วย', 'Unit skill'),
+        wBtn: L('ข้อความ', 'Messages'), wNew: L('มีข้อความใหม่', 'New message'), wTitle: L('ข้อความส่วนตัว', 'Private messages'), wHead: L('ข้อความส่วนตัว // ผู้เล่นในโต๊ะ', 'PRIVATE // TABLEMATES'),
+        wClose: L('ปิดข้อความ', 'Close messages'), wEmpty: L('ยังไม่มีข้อความ ส่งหาเพื่อนร่วมโต๊ะได้แบบส่วนตัว', 'No messages yet. Send one privately to a tablemate.'),
+        wNoOne: L('ยังไม่มีผู้เล่นคนอื่นใน session นี้', 'No other players in this session yet'), wTo: L('ถึง', 'To'), wText: L('ข้อความ', 'Message'), wSend: L('ส่ง', 'SEND'),
+        wPrivate: L('เห็นแค่คุณกับผู้รับ (CM ไม่เห็น)', 'Only you and them (not the CM)'),
         clueTitle: 'Clue', clueNew: L('มี Clue ใหม่', 'New clue'), clueOlder: L('Clue ก่อนหน้า', 'Older clue'), clueNewer: L('Clue ถัดไป', 'Newer clue'), clueClose: L('ปิด Clue', 'Close clue'),
         clueOnly: L('CM ส่ง Clue นี้ถึงคุณคนเดียว ผู้เล่นคนอื่นไม่เห็น', 'The CM sent this clue to you alone; other players can\'t see it'),
         skillLockNote: L('ล็อกระหว่างอยู่ใน session · ซื้อหรืออัปสกิลด้วย REP ได้ · ออกจาก session แล้วจะลบหรือเปลี่ยนสกิลได้', 'Locked while in a session · you can still buy or level up skills with REP · leave the session to remove or swap skills'),
@@ -2258,7 +2334,7 @@ class Component extends DCLogic {
         phFx: L('เอฟเฟกต์', 'Effect'),
         rmSkill: L('ลบสกิล', 'Remove skill'),
         addSkill: L('+ เพิ่มสกิล', '+ Add skill'),
-        phWeap: L('ชื่ออาวุธ', 'Weapon name'),
+        phWeap: L('ชื่ออาวุธ', 'Weapon name'), ammoAria: L('จำนวนกระสุน', 'Ammo'),
         rmWeap: L('ลบอาวุธ', 'Remove weapon'),
         addWeap: L('+ เพิ่มอาวุธ', '+ Add weapon'),
         phGear: L('ชื่อชุด/เกราะ', 'Outfit / armor name'),
@@ -2275,6 +2351,6 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script src="../assets/beta-character.js?v=60a3bae5"></script>
+<script src="../assets/beta-character.js?v=3fb0fa23"></script>
 </body>
 </html>
