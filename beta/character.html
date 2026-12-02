@@ -920,7 +920,7 @@ html{scroll-behavior:smooth}
 <script src="../assets/sp.js?v=a60a9d0f"></script>
 <script src="../assets/beta-common.js?v=b447606a"></script>
 <script src="../assets/bgm.js?v=a178f801"></script>
-<script src="../assets/dice.js?v=aa7ffd29"></script>
+<script src="../assets/dice.js?v=e0eef1cb"></script>
 <script>
 function initialSheet() {
   return {
@@ -988,8 +988,8 @@ const COSMIC_INFO = {
   'Space/Image': { fx: 'สร้างสถานที่จำลองทับโลกจริงจากความทรงจำ', passive: '' },
   'Space/Fold': { fx: 'เปิดรูหนอนจากที่หนึ่งไปยังอีกที่หนึ่ง', passive: '' },
   'Space/Point': { fx: 'สร้างจุดวาร์ป 1 ที่สำหรับเป็นจุดวาร์ปกลับไปยังจุดนั้น', passive: '' },
-  'Heat/Burner': { fx: 'ปรับความร้อนของวัตถุ หรือเรียกไฟออกมาจากตัว', passive: 'ตัวร้อนกว่าปกติ หาก Outburst ร่างจะติดไฟ' },
-  'Heat/Glacier': { fx: 'ปรับความเย็นของวัตถุ หรือสร้างน้ำแข็งออกมาจากตัว', passive: 'ตัวเย็นกว่าปกติ หาก Outburst ทุกอย่างที่สัมผัสจะเป็นน้ำแข็ง' },
+  'Heat/Burner': { fx: 'ปรับความร้อนของวัตถุ หรือเรียกไฟออกมาจากตัว', passive: 'ตัวร้อนกว่าปกติ หากรังสีปะทุ ร่างจะติดไฟ' },
+  'Heat/Glacier': { fx: 'ปรับความเย็นของวัตถุ หรือสร้างน้ำแข็งออกมาจากตัว', passive: 'ตัวเย็นกว่าปกติ หากรังสีปะทุ ทุกอย่างที่สัมผัสจะเป็นน้ำแข็ง' },
   'Heat/Burst': { fx: ['เปลี่ยนวัตถุ 1 อย่างเป็นระเบิดเวลานาน 30 วินาที (1 รอบเทิร์น) ความรุนแรงอยู่ที่ปริมาตรของวัตถุนั้นๆ', 'เปลี่ยนวัตถุ 1 อย่างเป็นระเบิดเวลา 3-30 วินาที (กำหนดให้ระเบิดได้ใน 1 เทิร์น ถึง 1 รอบเทิร์น) ความรุนแรงอยู่ที่ปริมาตรของวัตถุนั้นๆ', 'เปลี่ยนวัตถุ 1 อย่างเป็นระเบิดที่กำหนดเวลาระเบิดได้ทันที ความรุนแรงอยู่ที่ปริมาตรของวัตถุนั้นๆ'], passive: '' },
   'Shape/Vapor': { fx: 'เปลี่ยนร่างตัวเองเป็นไอคอสมิค สามารถแทรกผ่านรูเล็กๆและที่ๆไปได้ยากได้ / ลอยผ่านเป้าหมายเพื่อให้เป้าหมายมีโอกาสติด Cosmic Overwhelm ได้', passive: '' },
   'Shape/Shadow': { fx: 'คุมเงาตัวเองเป็นอีก 1 ร่าง สามารถใช้เงานั้น interact กับวัตถุที่มีเงาทอดถึง', passive: '' },
@@ -1294,7 +1294,7 @@ class Component extends DCLogic {
       baseNote: '(' + name + ' ' + val + (m ? (m > 0 ? ' + Mod ' : ' − Mod ') + Math.abs(m) : '') + (noMod && (parseInt(mod, 10) || 0) ? (th ? ' · Stigma: ใช้ Mod ไม่ได้' : ' · Stigma: no Mod') : '') + ')',
       enervated: !!(s.inj && s.inj.Enervated),
       cosmic: s.factor === 'cpd' ? [] : (s.cosmic || []).map((r) => ({ name: r.name || r.type || 'Cosmic', n: Math.max(0, Math.min(3, parseInt(r.cd, 10) || 0)) })),
-      ex: s.ex || 0, dc: s.inj && s.inj.Hallucinated ? [{ n: 'Hallucinated', v: 1 }] : [], adv: Math.max(0, parseInt(s.adv, 10) || 0), source: this.diceRoller(),
+      ex: s.ex || 0, dc: s.inj && s.inj.Hallucinated ? [{ n: this.state.lang !== 'en' ? 'ภาพหลอน' : 'Hallucinated', v: 1 }] : [], adv: Math.max(0, parseInt(s.adv, 10) || 0), source: this.diceRoller(),
       cosReplace: !!(s.inj && (s.inj['Cosmic Infected'] || s.inj['Cosmic Stigma'])),
       whelm: s.factor === 'shifter' ? { rows: WHELM.map(whelmRow), outburst: !!(s.inj && s.inj['Cosmic Outburst']), add: s.inj && s.inj['Cosmic Outburst'] ? (parseInt(s.outN, 10) || 0) : 0, wm: parseInt(s.spCur, 10) || 0 } : null,
       se: s.se || 0, seLock: !!(s.boost && s.boost.kind && s.boost.kind !== 'dice'),
@@ -1361,7 +1361,7 @@ class Component extends DCLogic {
     let v = Math.min(3, 1 + (s.ba[k] || 0) + (parseInt(br[k], 10) || 0) + (s.factor === 'cpd' && DIVISIONS[s.traitName] === k ? 1 : 0));
     if (s.inj['Cosmic Stigma'] || s.inj['Cosmic Infected']) v = Math.max(1, v - 1);
     this.openRoll('Sense', v, s.baMod[k], {
-      label: th ? 'Sense · Fainted (DC ' + dc + ')' : 'Sense · Fainted (DC ' + dc + ')',
+      label: th ? 'Sense · หมดสติ (DC ' + dc + ')' : 'Sense · Fainted (DC ' + dc + ')',
       note: th ? 'เริ่มเทิร์น: ทอยให้ได้ ' + dc + ' ขึ้นไปเพื่อฟื้น · ไม่ถึง = DC −1 และข้ามเทิร์นนี้' : 'Start of turn: roll ' + dc + '+ to come to · below = DC −1 and this turn is skipped',
       onFinal: (p) => {
         const cur = this.state.s, was = this.state.dirty, ok = ((p && p.r) || 0) >= dc;
@@ -1379,7 +1379,7 @@ class Component extends DCLogic {
     if (s.inj && (s.inj['Cosmic Stigma'] || s.inj['Cosmic Infected'])) v = Math.max(1, v - 1);
     this.openRoll('Sense', v, s.baMod[k], {
       label: th ? 'Sense · หลังใช้ 10 WM' : 'Sense · after 10 WM',
-      note: th ? 'ทอยให้ได้ 8 · ต่ำกว่า 8 = Fainted' : 'Roll 8 · below 8 = Fainted',
+      note: th ? 'ทอยให้ได้ 8 · ต่ำกว่า 8 = หมดสติ' : 'Roll 8 · below 8 = Fainted',
       onFinal: (p) => {
         if ((p && p.r) >= 8) return;
         const cur = this.state.s, was = this.state.dirty, patch = { inj: Object.assign({}, cur.inj, { Fainted: true }) };
@@ -1621,6 +1621,8 @@ class Component extends DCLogic {
       else if (cur.ba[k] > 0) this.upd({ ba: Object.assign({}, cur.ba, { [k]: cur.ba[k] - 1 }) });
     };
 
+    // injury names shown in Thai; the keys stay English in sheets and code
+    const INJ_TH = { Fever: 'เป็นไข้', Bleeding: 'เลือดออก', Enervated: 'อ่อนแรง', Insane: 'คุ้มคลั่ง', Fainted: 'หมดสติ', Hallucinated: 'ภาพหลอน', 'Cosmic Infected': 'ไข้รังสี', 'Cosmic Stigma': 'รอยรังสี', 'Cosmic Outburst': 'รังสีปะทุ' }, injName = (n) => (this.state.lang !== 'en' && INJ_TH[n]) || n;
     const injDefs = [
       { group: 'Physical', items: [
         { n: 'Fever', old: 'Poisoned', tip: L('ได้รับ +1 Exhaustion (EX) เมื่อจบเทิร์น', 'Gain +1 Exhaustion (EX) at end of turn') },
@@ -1628,10 +1630,10 @@ class Component extends DCLogic {
         { n: 'Enervated', tip: L('ทุกแอคชั่นจะทอยได้เพียง 1D8 เท่านั้น', 'Every action rolls only 1D8') }] },
       { group: 'Mental', items: [
         { n: 'Insane', tip: L('เมื่อเริ่มเทิร์น ทอย Sense หากไม่ผ่าน โจมตีเป้าหมายที่ใกล้ที่สุด • +2 Force', 'At the start of your turn, roll Sense; if it fails, attack the nearest target • +2 Force') },
-        { n: 'Fainted', tip: L('เมื่อเริ่มเทิร์น ทอยค่า Sense ให้มากกว่า Fainted DC เพื่อฟื้น', 'At the start of your turn, roll Sense over the Fainted DC to come to'), dc: true },
+        { n: 'Fainted', tip: L('เมื่อเริ่มเทิร์น ทอยค่า Sense ให้มากกว่า DC ของหมดสติ เพื่อฟื้น', 'At the start of your turn, roll Sense over the Fainted DC to come to'), dc: true },
         { n: 'Hallucinated', tip: L('เห็นภาพหลอน เห็นศัตรูเป็นมิตร และมิตรเป็นศัตรู • DC+1', 'Hallucinations: foes look like friends and friends like foes • DC+1') }] },
       { group: 'Cosmic Overwhelm', items: [
-        { n: 'Cosmic Infected', tip: L('Cosmic Dice จะเป็นการแทนที่ D8 เหมือนค่า EX • −1 Basic Ability แต่ไม่ต่ำกว่า 1', 'Cosmic Dice replace D8s, like EX • −1 Basic Ability, min 1') }, { n: 'Cosmic Stigma', tip: L('ขั้นต่อจาก Cosmic Infected: ได้ผลของ Infected ทั้งหมด (Cosmic Dice แทนที่ D8 เหมือนค่า EX • −1 Basic Ability แต่ไม่ต่ำกว่า 1) • Hallucinated • ไม่สามารถใช้ MOD เต๋าได้', 'The stage after Cosmic Infected: all of Infected (Cosmic Dice replace D8s, like EX • −1 Basic Ability, min 1) • Hallucinated • the dice Mod can\'t be used') }, { n: 'Cosmic Outburst', tip: L('-2IP หากเทิร์นนั้นไม่ได้ใช้พลังคอสมิค • ทุกครั้งที่ใช้พลังคอสมิคจะเป็นการเพิ่มระดับ WM ขึ้นเรื่อยๆ', '-2 IP if you use no cosmic power that turn • every use of cosmic power keeps raising WM') }] }
+        { n: 'Cosmic Infected', tip: L('Cosmic Dice จะเป็นการแทนที่ D8 เหมือนค่า EX • −1 Basic Ability แต่ไม่ต่ำกว่า 1', 'Cosmic Dice replace D8s, like EX • −1 Basic Ability, min 1') }, { n: 'Cosmic Stigma', tip: L('ขั้นต่อจากไข้รังสี: ได้ผลของไข้รังสีทั้งหมด (Cosmic Dice แทนที่ D8 เหมือนค่า EX • −1 Basic Ability แต่ไม่ต่ำกว่า 1) • ภาพหลอน • ไม่สามารถใช้ MOD เต๋าได้', 'The stage after Cosmic Infected: all of Infected (Cosmic Dice replace D8s, like EX • −1 Basic Ability, min 1) • Hallucinated • the dice Mod can\'t be used') }, { n: 'Cosmic Outburst', tip: L('-2IP หากเทิร์นนั้นไม่ได้ใช้พลังคอสมิค • ทุกครั้งที่ใช้พลังคอสมิคจะเป็นการเพิ่มระดับ WM ขึ้นเรื่อยๆ', '-2 IP if you use no cosmic power that turn • every use of cosmic power keeps raising WM') }] }
     ];
 
     const tbl = this.state.tbl;
@@ -2030,7 +2032,7 @@ class Component extends DCLogic {
         group: g.group,
         items: g.items.map((it) => ({
           // a renamed injury (Poisoned → Fever) still reads the old key from older sheets and JSON imports
-          n: it.n + (it.n === 'Cosmic Outburst' && s.inj && s.inj[it.n] && num(s.outN) ? ' · Tier +' + num(s.outN) : ''), tip: it.tip, hasDc: !!it.dc, checked: !!(s.inj[it.n] || (it.old && s.inj[it.old])),
+          n: injName(it.n) + (it.n === 'Cosmic Outburst' && s.inj && s.inj[it.n] && num(s.outN) ? ' · Tier +' + num(s.outN) : ''), tip: it.tip, hasDc: !!it.dc, checked: !!(s.inj[it.n] || (it.old && s.inj[it.old])),
           toggle: () => {
             const cur = this.state.s, inj = Object.assign({}, cur.inj), was = !!(inj[it.n] || (it.old && inj[it.old]));
             if (it.old) delete inj[it.old];

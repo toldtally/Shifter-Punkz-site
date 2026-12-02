@@ -294,7 +294,7 @@
             el('button', { type: 'button', class: 'spd-chip', 'aria-pressed': st.secret ? 'true' : 'false', onclick: function () { st.secret = !st.secret; render(); } }, [st.secret ? L('เห็นแค่ CM', 'CM only') : L('ทุกคนเห็น', 'Everyone sees')])]));
         } else {
           b.appendChild(el('p', { class: 'spd-note' }, [L('เต๋าพื้นฐาน ', 'Base dice ') , el('b', { style: 'color:#fff', text: String(o.base || 0) + 'D8' }), ' ' + (o.baseNote || '')]));
-          if (o.enervated) b.appendChild(el('p', { class: 'spd-warn', text: L('Enervated: ทอยได้เพียง 1D8', 'Enervated: you roll only 1D8') }));
+          if (o.enervated) b.appendChild(el('p', { class: 'spd-warn', text: L('อ่อนแรง: ทอยได้เพียง 1D8', 'Enervated: you roll only 1D8') }));
           else {
             b.appendChild(el('div', { class: 'spd-row' }, [el('span', { class: 'spd-lbl', text: L('เต๋า +/−', 'Dice +/−') }),
               stepper(st.extra, -(o.base || 0), 6, function (v) { st.extra = v; render(); })]));
@@ -310,7 +310,7 @@
                 if (!(c.n > 0)) return;
                 row.appendChild(el('button', { type: 'button', class: 'spd-chip', 'aria-pressed': st.cos === i ? 'true' : 'false', onclick: function () { st.cos = st.cos === i ? -1 : i; render(); } }, [(c.name || 'Cosmic') + (o.cosReplace ? ' · ' + L('แทน D8 ×', 'replaces D8 ×') + c.n : ' +' + c.n + 'D4')]));
               });
-              if (o.cosReplace) row.appendChild(el('span', { class: 'spd-note', text: L('Cosmic Infected: Cosmic Dice แทนที่ D8', 'Cosmic Infected: Cosmic Dice replace D8s') }));
+              if (o.cosReplace) row.appendChild(el('span', { class: 'spd-note', text: L('ไข้รังสี: Cosmic Dice แทนที่ D8', 'Cosmic Infected: Cosmic Dice replace D8s') }));
               b.appendChild(row);
             }
           }
@@ -321,13 +321,13 @@
               stepper(st.tier, 0, 10, function (v) { st.tier = v; st.overOk = false; render(); }),
               el('span', { class: 'spd-note', text: (o.whelm.outburst ? L('ระดับ ' + eff + ' · Outburst ไม่ใช้ WM', 'Tier ' + eff + ' · Outburst costs no WM') + (add ? ' (+' + add + ')' : '') : L('ใช้ ' + eff + ' WM', 'Costs ' + eff + ' WM')) +
                 (exG ? L(' · ได้ ' + exG + ' EX', ' · +' + exG + ' EX') : '') + (whelmOver() ? L(' · WM ไม่พอ (มี ' + (o.whelm.wm || 0) + ')', ' · not enough WM (' + (o.whelm.wm || 0) + ')') : '') +
-                (o.whelm.outburst && eff >= 10 ? L(' · Outburst จบหลังใช้ครั้งนี้ → ติด Fainted', ' · Outburst ends after this → Fainted') : '') +
-                (st.tier >= 10 && !o.whelm.outburst ? L(' · MAX WM −1 แล้วทอย Sense ให้ได้ 8 (ไม่ถึง = Fainted)', ' · MAX WM −1, then roll Sense for 8 (below = Fainted)') : '') })]));
+                (o.whelm.outburst && eff >= 10 ? L(' · รังสีปะทุ จบหลังใช้ครั้งนี้ → ติดสถานะหมดสติ', ' · Outburst ends after this → Fainted') : '') +
+                (st.tier >= 10 && !o.whelm.outburst ? L(' · MAX WM −1 แล้วทอย Sense ให้ได้ 8 (ไม่ถึง = หมดสติ)', ' · MAX WM −1, then roll Sense for 8 (below = Fainted)') : '') })]));
             if (info) b.appendChild(el('div', { class: 'spd-row' }, [el('span', { class: 'spd-lbl', text: '' }), el('span', { class: 'spd-note', text: info })]));
             // spending past the WM left needs a confirmation: WM drops to 0 and the character gets Cosmic Outburst
             if (whelmOver()) b.appendChild(el('div', { class: 'spd-row' }, [el('span', { class: 'spd-lbl', text: '' }),
               el('button', { type: 'button', class: 'spd-chip', 'aria-pressed': st.overOk ? 'true' : 'false', onclick: function () { st.overOk = !st.overOk; render(); } },
-                [L('ยืนยันใช้เกิน WM → ติด Cosmic Outburst', 'Use past my WM → Cosmic Outburst')])]));
+                [L('ยืนยันใช้เกิน WM → ติดสถานะรังสีปะทุ', 'Use past my WM → Cosmic Outburst')])]));
           }
           if ((o.ex || 0) > 0) {
             b.appendChild(el('div', { class: 'spd-row' }, [el('span', { class: 'spd-lbl', text: 'Exhaustion' }),
