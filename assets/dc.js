@@ -115,7 +115,8 @@
     if (a.nodeType === 3) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
     var i, at;
     var olds = Array.prototype.slice.call(a.attributes);
-    for (i = 0; i < olds.length; i++) if (!b.hasAttribute(olds[i].name)) a.removeAttribute(olds[i].name);
+    // a <details> the user opened keeps "open" unless the template sets it itself
+    for (i = 0; i < olds.length; i++) if (!b.hasAttribute(olds[i].name) && !(olds[i].name === 'open' && a.tagName === 'DETAILS')) a.removeAttribute(olds[i].name);
     for (i = 0; i < b.attributes.length; i++) {
       at = b.attributes[i];
       if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value);
