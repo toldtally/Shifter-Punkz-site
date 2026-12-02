@@ -308,6 +308,25 @@ html{scroll-behavior:smooth}
       </sc-if>
     </section>
 
+    <!-- Clues: what the CM sent to this player alone (text and/or a picture) -->
+    <sc-if value="{{hasClues}}" hint-placeholder-val="{{ false }}">
+      <button type="button" onClick="{{clueToggle}}" aria-expanded="{{clueOpenAttr}}" style="position: fixed; z-index: 60; left: calc(16px + env(safe-area-inset-left, 0px)); bottom: calc(88px + env(safe-area-inset-bottom, 0px)); min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #FFD400; background: #151225; color: #FFD400; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.06em; box-shadow: 0 6px 24px rgba(0,0,0,0.5)">CLUE {{clueCount}}<sc-if value="{{clueUnseen}}" hint-placeholder-val="{{ false }}"><span aria-label="{{t.clueNew}}" style="width: 8px; height: 8px; border-radius: 50%; background: #FF2E88"></span></sc-if></button>
+    </sc-if>
+    <sc-if value="{{clueShow}}" hint-placeholder-val="{{ false }}">
+      <div role="dialog" aria-modal="false" aria-label="{{t.clueTitle}}" style="position: fixed; z-index: 61; left: calc(16px + env(safe-area-inset-left, 0px)); bottom: calc(144px + env(safe-area-inset-bottom, 0px)); width: min(420px, calc(100vw - 32px)); max-height: min(70vh, 640px); display: flex; flex-direction: column; background: #151225; border: 1px solid #FFD400; box-shadow: 0 12px 40px rgba(0,0,0,0.6)">
+        <div style="display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; border-bottom: 1px solid #2A2740">
+          <span style="flex: 1; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: #FFD400">{{clueHead}}</span>
+          <button type="button" onClick="{{cluePrev}}" disabled="{{clueNoPrev}}" aria-label="{{t.clueOlder}}" style="width: 36px; height: 36px; border: 1px solid #3A3655; background: transparent; color: #D8D6E8; cursor: pointer">‹</button>
+          <button type="button" onClick="{{clueNext}}" disabled="{{clueNoNext}}" aria-label="{{t.clueNewer}}" style="width: 36px; height: 36px; border: 1px solid #3A3655; background: transparent; color: #D8D6E8; cursor: pointer">›</button>
+          <button type="button" onClick="{{clueToggle}}" aria-label="{{t.clueClose}}" style="width: 36px; height: 36px; border: 1px solid #3A3655; background: transparent; color: #D8D6E8; cursor: pointer">×</button>
+        </div>
+        <div style="padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px">
+          <sc-if value="{{clueHasImg}}" hint-placeholder-val="{{ false }}"><a href="{{clueImg}}" target="_blank" rel="noopener"><img src="{{clueImg}}" alt="{{t.clueTitle}}" style="display: block; width: 100%; max-height: 360px; object-fit: contain; background: #0B0A12"></a></sc-if>
+          <sc-if value="{{clueHasText}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; white-space: pre-wrap; font-size: 15px; line-height: 1.7; color: #FFFFFF">{{clueText}}</p></sc-if>
+          <p style="margin: 0; font-size: 12px; color: #8C88A6">{{t.clueOnly}}</p>
+        </div>
+      </div>
+    </sc-if>
     <!-- Scene windows: up to 2 pictures the CM is showing; players drag a header to move it and its corner to resize -->
     <sc-for list="{{sceneWins}}" as="sw" hint-placeholder-count="1">
     <sc-if value="{{sw.on}}" hint-placeholder-val="{{ true }}">
@@ -1696,6 +1715,19 @@ class Component extends DCLogic {
         noStatus: !(x.status || []).length,
         status: (x.status || []).map((n) => ({ n: n, tip: tipOf[n] || '' }))
       })),
+      ...(() => {
+        // clues (newest last); the live site fills state.clues from session_clues
+        const cl = this.state.clues || [], n = cl.length, at = Math.min(Math.max(this.state.clueAt == null ? n - 1 : this.state.clueAt, 0), Math.max(0, n - 1)), cur = cl[at];
+        const pad = (x) => (x < 10 ? '0' : '') + x, tm = cur ? new Date(cur.at || 0) : null;
+        return {
+          hasClues: n > 0, clueCount: n, clueUnseen: cl.some((x) => !x.seen), clueShow: n > 0 && !!this.state.clueOpen, clueOpenAttr: this.state.clueOpen ? 'true' : 'false',
+          clueHead: 'CLUE ' + (at + 1) + ' / ' + n + (tm ? ' · ' + pad(tm.getHours()) + ':' + pad(tm.getMinutes()) : ''),
+          clueImg: cur ? cur.img || '' : '', clueHasImg: !!(cur && cur.img), clueText: cur ? cur.text || '' : '', clueHasText: !!(cur && cur.text),
+          clueNoPrev: at <= 0, clueNoNext: at >= n - 1,
+          cluePrev: () => this.setState({ clueAt: at - 1 }), clueNext: () => this.setState({ clueAt: at + 1 }),
+          clueToggle: () => this.setState({ clueOpen: !this.state.clueOpen, clues: cl.map((x) => (x.seen ? x : Object.assign({}, x, { seen: true }))) })
+        };
+      })(),
       sceneWins: [0, 1, 2, 3].map((i) => {
         const cur = slots[i], sc = cur || this._scGhost[i];
         const isMin = !!(cur && scMin[i] === cur.at);
@@ -2212,6 +2244,8 @@ class Component extends DCLogic {
         rmBond: L('ลบ Bonded Item', 'Remove Bonded Item'),
         addBond: L('+ เพิ่ม Bonded Item', '+ Add Bonded Item'),
         divSkill: L('สกิลประจำหน่วย', 'Unit skill'),
+        clueTitle: 'Clue', clueNew: L('มี Clue ใหม่', 'New clue'), clueOlder: L('Clue ก่อนหน้า', 'Older clue'), clueNewer: L('Clue ถัดไป', 'Newer clue'), clueClose: L('ปิด Clue', 'Close clue'),
+        clueOnly: L('CM ส่ง Clue นี้ถึงคุณคนเดียว ผู้เล่นคนอื่นไม่เห็น', 'The CM sent this clue to you alone; other players can\'t see it'),
         skillLockNote: L('ล็อกระหว่างอยู่ใน session · ซื้อหรืออัปสกิลด้วย REP ได้ · ออกจาก session แล้วจะลบหรือเปลี่ยนสกิลได้', 'Locked while in a session · you can still buy or level up skills with REP · leave the session to remove or swap skills'),
         factorLock: L('ล็อก Faction' + (this.state.s.factor === 'cpd' ? ' และ Division' : '') + ' ไว้ระหว่างอยู่ใน session · ออกจาก session ก่อนถึงจะเปลี่ยนได้', 'Faction is locked while this character is in a session. Leave the session to change it.'),
         cpdNoWm: L('C.P.D. ไม่มีพลังคอสมิค — ไม่มี WM', 'C.P.D. has no cosmic power — no WM'),
@@ -2241,6 +2275,6 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script src="../assets/beta-character.js?v=219853c6"></script>
+<script src="../assets/beta-character.js?v=60a3bae5"></script>
 </body>
 </html>

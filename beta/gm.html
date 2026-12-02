@@ -366,6 +366,27 @@ html{scroll-behavior:smooth}
                   </div>
                 </details>
                 <textarea class="fld" rows="2" aria-label="{{t.gmNote}} {{p.name}}" placeholder="{{t.gmNote}}" onInput="{{p.onNote}}">{{p.note}}</textarea>
+                <sc-if value="{{p.clueClosed}}" hint-placeholder-val="{{ true }}">
+                  <button type="button" onClick="{{p.clueOpen}}" style="align-self: flex-start; min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #FFD400; background: transparent; color: #FFD400; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 13px"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5L14 14"></path></svg>{{t.clueSend}}</button>
+                  <sc-if value="{{p.clueDone}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 12px; color: #4ADE80">{{p.clueDoneText}}</span></sc-if>
+                </sc-if>
+                <sc-if value="{{p.clueIsOpen}}" hint-placeholder-val="{{ false }}">
+                  <form onSubmit="{{p.clueSubmit}}" aria-label="{{p.clueTitle}}" style="display: flex; flex-direction: column; gap: 8px; padding: 12px; background: #0B0A12; border: 1px solid #FFD400">
+                    <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #FFD400">{{p.clueTitle}}</p>
+                    <textarea class="fld" rows="3" maxlength="1000" aria-label="{{t.clueText}}" placeholder="{{t.clueText}}" onInput="{{p.clueOnText}}">{{p.clueText}}</textarea>
+                    <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #A9A5C2">{{t.clueImg}}
+                      <select class="fld" onChange="{{p.clueOnImg}}">
+                        <sc-for list="{{p.clueImgs}}" as="ci" hint-placeholder-count="2"><option value="{{ci.v}}" selected="{{ci.sel}}">{{ci.label}}</option></sc-for>
+                      </select>
+                    </label>
+                    <sc-if value="{{p.clueHasImg}}" hint-placeholder-val="{{ false }}"><img src="{{p.clueImg}}" alt="" style="display: block; max-width: 100%; max-height: 140px; object-fit: contain; align-self: flex-start; border: 1px solid #2A2740"></sc-if>
+                    <sc-if value="{{p.clueErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 12.5px; color: #FF6B8E">{{p.clueErr}}</p></sc-if>
+                    <div style="display: flex; gap: 8px">
+                      <button type="submit" style="min-height: 36px; padding: 0 14px; border: 0; background: #FFD400; color: #0B0A12; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 13px">{{t.clueGo}}</button>
+                      <button type="button" onClick="{{p.clueCancel}}" style="min-height: 36px; padding: 0 14px; border: 1px solid #3A3655; background: transparent; color: #D8D6E8; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 13px">{{t.clueCancel}}</button>
+                    </div>
+                  </form>
+                </sc-if>
                 <sc-if value="{{p.notConfirm}}" hint-placeholder-val="{{ true }}">
                   <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid #2A2740">
                     <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: {{p.agoColor}}">{{p.ago}}</span>
@@ -926,6 +947,11 @@ class Component extends DCLogic {
   }
   npcStatSave() {}
   /* an NPC's status from the NPC page as CM-only lines plus current IP / WM counters */
+  /* the live site sends it with send_clue; here it just confirms */
+  sendClue(c, text, img) {
+    const L = (a, b) => (this.state.lang !== 'en' ? a : b);
+    this.setState({ clue: null, clueSent: Object.assign({}, this.state.clueSent || {}, { [c.id]: Date.now() }) });
+  }
   npcStatView(n, copy) {
     const L = (a, b) => (this.state.lang !== 'en' ? a : b);
     const st0 = n.stat || {};
@@ -1431,6 +1457,28 @@ class Component extends DCLogic {
       }),
       party: list.map((c) => ({
         cardId: 'pc-' + c.id,
+        ...(() => {
+          // a clue only this player sees: text and/or a picture from the session's library
+          const cf = this.state.clue && this.state.clue.id === c.id ? this.state.clue : null;
+          const imgs = [{ v: '', label: L('— ไม่มีรูป —', '— No picture —'), sel: !cf || !cf.img }].concat((this.state.scenes || []).filter((x) => /^https?:/.test(x.url || '')).map((x) => ({ v: x.url, label: x.title || L('ภาพไม่มีชื่อ', 'Untitled picture'), sel: !!cf && cf.img === x.url })));
+          return {
+            clueIsOpen: !!cf, clueClosed: !cf,
+            clueDone: !cf && !!(this.state.clueSent || {})[c.id],
+            clueDoneText: (() => { const t = new Date((this.state.clueSent || {})[c.id] || 0), pad = (x) => (x < 10 ? '0' : '') + x; return L('ส่ง Clue ล่าสุด ', 'Last clue sent ') + pad(t.getHours()) + ':' + pad(t.getMinutes()); })(),
+            clueTitle: L('CLUE ถึง ' + (c.name || '') + ' เท่านั้น', 'CLUE FOR ' + (c.name || '').toUpperCase() + ' ONLY'),
+            clueText: cf ? cf.text : '', clueImg: cf ? cf.img : '', clueHasImg: !!(cf && cf.img), clueImgs: imgs, clueErr: cf ? cf.err || '' : '',
+            clueOpen: () => this.setState({ clue: { id: c.id, text: '', img: '', err: '' } }),
+            clueCancel: () => this.setState({ clue: null }),
+            clueOnText: (e) => this.setState({ clue: Object.assign({}, this.state.clue, { text: e.target.value, err: '' }) }),
+            clueOnImg: (e) => this.setState({ clue: Object.assign({}, this.state.clue, { img: e.target.value, err: '' }) }),
+            clueSubmit: (e) => {
+              if (e && e.preventDefault) e.preventDefault();
+              const q = this.state.clue; if (!q) return;
+              if (!String(q.text || '').trim() && !q.img) return this.setState({ clue: Object.assign({}, q, { err: L('ใส่ข้อความหรือเลือกรูปก่อน', 'Add some text or pick a picture') }) });
+              this.sendClue(c, String(q.text || '').trim(), q.img || '');
+            }
+          };
+        })(),
         name: c.name, factor: FN[c.f], color: C[c.f], initial: c.name.charAt(0), portrait: c.portrait || '', hasPortrait: !!c.portrait, noPortrait: !c.portrait,
         sub: L('ผู้เล่น: ', 'Player: ') + c.player + ' · ' + c.sub,
         onlineColor: c.online ? '#4ADE80' : '#3A3655',
@@ -1519,6 +1567,8 @@ class Component extends DCLogic {
         tableCode: L('รหัสเชิญผู้เล่น', 'PLAYER INVITE CODE'),
         details: L('รายละเอียดเต็ม', 'Full details'),
         gmNote: L('โน้ต CM (ผู้เล่นไม่เห็น)', 'CM note (hidden from players)'),
+        clueSend: L('ส่ง Clue', 'Send a clue'), clueText: L('ข้อความ Clue (ผู้เล่นคนนี้เห็นคนเดียว)', 'Clue text (only this player sees it)'),
+        clueImg: L('รูปจากคลังภาพของ session (ไม่บังคับ)', 'A picture from the session library (optional)'), clueGo: L('ส่ง', 'SEND'), clueCancel: L('ยกเลิก', 'CANCEL'),
         remove: L('เอาออกจาก session', 'Remove from session'),
         cancel: L('ยกเลิก', 'Cancel'),
         sceneSub: L('ภาพที่ผู้เล่นเห็นพร้อมกัน', 'WHAT EVERY PLAYER SEES'),
@@ -1563,6 +1613,6 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script src="../assets/beta-gm.js?v=922d99b9"></script>
+<script src="../assets/beta-gm.js?v=7253b305"></script>
 </body>
 </html>

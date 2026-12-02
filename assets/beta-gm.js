@@ -194,6 +194,13 @@
       this.apply({ npcLib: (r.data || []).map(function (n) { return { id: n.id, name: n.name, role: (n.data && n.data.role) || '', pic: n.portrait_url || '', factor: (n.data && n.data.factor) || '', stat: (n.data && n.data.stat) || null }; }) });
     }
     /* an encounter NPC's current IP / WM: merge into npcs.data.stat (debounced per NPC) */
+    /* a clue for one seated player: send_clue checks the session is the CM's and the character is seated */
+    async sendClue(c, text, img) {
+      var th = this.state.lang !== 'en';
+      var r = await sb.rpc('send_clue', { p_session: this.state.sid, p_character: c.id, p_body: text, p_image: img || null });
+      if (r.error) return this.setState({ clue: Object.assign({}, this.state.clue, { err: /NOT_SEATED/.test(r.error.message) ? (th ? 'ผู้เล่นคนนี้ไม่ได้นั่งอยู่ใน session แล้ว' : 'This player is no longer seated') : SP.err(r.error, th) }) });
+      this.setState({ clue: null, clueSent: Object.assign({}, this.state.clueSent || {}, { [c.id]: Date.now() }) });
+    }
     npcStatSave(id, stat) {
       this._npcT = this._npcT || {};
       clearTimeout(this._npcT[id]);

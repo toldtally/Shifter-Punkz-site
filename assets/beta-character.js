@@ -60,6 +60,7 @@
       var seat = seats.find((x) => x.character_id === this.state.charId) || null;
       // the stat lock follows the seat (the server sets it on join and clears it on leaving): mirror it without marking the sheet dirty
       if (this.state.s && !!this.state.s.statLock !== !!seat) this.setState({ s: Object.assign({}, this.state.s, { statLock: !!seat }) });
+      if (!seat && (this.state.clues || []).length) this.setState({ clues: [], clueOpen: false, clueAt: null });
       this.setState({ seats: seats, seat: seat, conflict: null, tbl: Object.assign({}, this.state.tbl, {
         joined: seat ? seat.sessions.invite_code : '', other: null, pending: '', leaving: false
       }) });
@@ -67,13 +68,27 @@
       if (seat) this.subscribe(seat.sessions);
     }
 
+    /* clues already sent to this player in this session (seen before) */
+    async loadClues(sid) {
+      var r = await sb.from('session_clues').select('id, body, image_url, created_at').eq('session_id', sid).eq('to_user', this.state.profile.id).order('created_at', { ascending: true }).limit(100);
+      if (r.error) return;
+      this.setState({ clues: (r.data || []).map((c) => ({ id: c.id, text: c.body || '', img: c.image_url || '', at: new Date(c.created_at).getTime(), seen: true })), clueAt: null });
+    }
     subscribe(sess) {
       if (sess.bgm) this.onBgm(Object.assign({ type: 'state' }, sess.bgm));
       this._turnKey = sess.turn + ':' + sess.round;
       this._turnWho = ((sess.turn_order || [])[sess.turn || 0] || {}).id || null;
       // opened the sheet during this character's turn: a Fainted check not yet rolled for this turn comes up now
       if (this._turnWho && this._turnWho === this.state.charId && sess.turn_based !== false) setTimeout(() => this.turnStart(sess.id + ':' + this._turnKey), 1200);
+      this.loadClues(sess.id);
       this._ch = sb.channel('sheet-' + sess.id)
+        // a clue the CM sent to this player alone: it opens straight away
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'session_clues', filter: 'to_user=eq.' + this.state.profile.id }, (p) => {
+          var c = p.new;
+          if (!c || c.session_id !== sess.id) return;
+          var list = (this.state.clues || []).filter((x) => x.id !== c.id).concat([{ id: c.id, text: c.body || '', img: c.image_url || '', at: new Date(c.created_at).getTime(), seen: false }]);
+          this.setState({ clues: list, clueOpen: true, clueAt: list.length - 1 });
+        })
         .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'sessions', filter: 'id=eq.' + sess.id }, (p) => {
           var row = p.new || {};
           this.setState({ seat: Object.assign({}, this.state.seat, { sessions: Object.assign({}, this.state.seat.sessions, row) }) });
