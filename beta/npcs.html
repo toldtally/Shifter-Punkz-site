@@ -184,7 +184,7 @@ html{scroll-behavior:smooth}
             <button type="button" onClick="{{zoomFit}}" style="min-height: 32px; padding: 0 10px; border: 0; border-left: 1px solid #3A3655; background: transparent; color: #2EE6F0; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 12px">{{t.fit}}</button>
           </div>
         </div>
-        <div id="mm-scroll" style="position: relative; height: 700px; overflow: auto; cursor: grab; background-color: #0B0A12; background-image: radial-gradient(rgba(46,230,240,0.13) 1px, transparent 1.4px); background-size: 24px 24px">
+        <div id="mm-scroll" style="position: relative; height: 700px; overflow: auto; background-color: #0B0A12; background-image: radial-gradient(rgba(46,230,240,0.13) 1px, transparent 1.4px); background-size: 24px 24px">
           <div style="position: relative; width: {{boardW}}px; height: {{boardH}}px">
             <div id="mm-board" style="position: absolute; left: 0; top: 0; width: 2400px; height: 1600px; transform: scale({{zoom}}); transform-origin: 0 0">
               <sc-for list="{{gangs}}" as="g" hint-placeholder-count="2">
@@ -900,7 +900,7 @@ class Component extends DCLogic {
   }
 
   /* ---- dragging nodes, gang frames and frame corners ---- */
-  /* middle button, or left button on empty map space: grab the map and pan it */
+  /* middle button, or Shift + left button on empty map space: grab the map and pan it */
   panStart(e) {
     const sc = document.getElementById('mm-scroll');
     if (!sc || !e.target || !sc.contains(e.target)) return;
@@ -914,7 +914,7 @@ class Component extends DCLogic {
     if (e.button === 1) return this.panStart(e);
     if (e.button !== 0 || !e.target || !e.target.closest) return;
     const h = e.target.closest('[data-mm-drag],[data-mm-resize]');
-    if (!h) return e.shiftKey ? this.boxStart(e) : this.panStart(e); // Shift + drag draws a selection box
+    if (!h) return e.shiftKey ? this.panStart(e) : this.boxStart(e); // Shift + drag on empty space pans
     const key = h.getAttribute('data-mm-drag') || 'resize:' + h.getAttribute('data-mm-resize');
     if (this.state.linkMode && key.indexOf('gang:') !== 0 && key.indexOf('resize:') !== 0) return;
     const gid = key.indexOf('resize:') === 0 ? key.slice(7) : null;
@@ -941,7 +941,7 @@ class Component extends DCLogic {
     const b = board.getBoundingClientRect(), z = this.state.zoom;
     const x = (e.clientX - b.left) / z, y = (e.clientY - b.top) / z;
     if (e.cancelable) e.preventDefault();
-    this._box = { x0: x, y0: y, x1: x, y1: y, add: e.shiftKey, base: e.shiftKey ? (this.state.multi || []).slice() : [] };
+    this._box = { x0: x, y0: y, x1: x, y1: y, add: e.ctrlKey || e.metaKey, base: e.ctrlKey || e.metaKey ? (this.state.multi || []).slice() : [] };
   }
   boxMove(e) {
     const bx = this._box, board = document.getElementById('mm-board');
@@ -1438,7 +1438,7 @@ class Component extends DCLogic {
         addGang: L('+ แก๊ง / กลุ่ม', '+ Gang'),
         addPc: L('เพิ่ม PC ลงแผนผัง', 'Add a PC to the map'),
         mapLabel: L('แผนผังความสัมพันธ์ NPC', 'NPC relationship map'),
-        mapTip: L('ลากการ์ดเพื่อย้าย · ลากที่ว่าง (คลิกซ้ายหรือเมาส์กลาง) เพื่อเลื่อนแผนผัง · Shift+ลากที่ว่างเพื่อคลุมหลายการ์ด · Shift+คลิกเพื่อเลือกเพิ่ม · ลาก NPC เข้ากรอบแก๊งเพื่อให้สังกัด', 'Drag cards to move · drag empty space (left or middle button) to pan · Shift+drag empty space to box-select · Shift+click to add · drop an NPC in a gang frame to join it'),
+        mapTip: L('ลากการ์ดเพื่อย้าย · ลากที่ว่างเพื่อคลุมหลายการ์ด (Ctrl+ลากเพื่อคลุมเพิ่ม) · Shift+ลากที่ว่างหรือกดเมาส์กลางค้างเพื่อเลื่อนแผนผัง · Shift+คลิกเพื่อเลือกเพิ่ม · ลาก NPC เข้ากรอบแก๊งเพื่อให้สังกัด', 'Drag cards to move · drag empty space to box-select (Ctrl+drag to add) · Shift+drag empty space or hold the middle button to pan · Shift+click to add · drop an NPC in a gang frame to join it'),
         multiTip: L('ลากการ์ดหรือป้ายแก๊งที่เลือกไว้ เพื่อย้ายทั้งหมดพร้อมกัน (แก๊งพา NPC ข้างในไปด้วย) · ลากคลุมแก๊งทั้งกรอบหรือ Shift+คลิกป้ายแก๊งเพื่อเลือกเพิ่ม · กด Esc หรือคลิกที่ว่างเพื่อยกเลิก', 'Drag any selected card or gang label to move them all together (gangs bring the NPCs inside). Box a whole gang frame or Shift+click its label to add it. Esc or a click on empty space clears the selection.'),
         clearSel: L('ยกเลิกการเลือก', 'Clear selection'),
         zoomIn: L('ขยาย', 'Zoom in'), zoomOut: L('ย่อ', 'Zoom out'), fit: L('พอดีจอ', 'FIT'),
