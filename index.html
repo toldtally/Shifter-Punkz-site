@@ -97,6 +97,12 @@ a{color:#2EE6F0}a:hover{color:#FF2E88}
 95%{transform:translateX(2px);text-shadow:-1px 0 rgba(255,46,136,.6),1px 0 rgba(46,230,240,.6)}
 96%{transform:none;text-shadow:none}}
 @media (prefers-reduced-motion: reduce){.tv::before,.tv::after,.tv-in,.tv-txt{animation:none}}
+/* Ko-fi neon cup: an old tube that buzzes and drops out now and then (glow and tube go together) */
+@keyframes kf-flick{0%,100%{opacity:1}7%{opacity:1}7.5%{opacity:.25}8.5%{opacity:1}9%{opacity:.4}9.6%{opacity:1}41%{opacity:1}41.4%{opacity:.15}43%{opacity:.15}43.5%{opacity:.85}44%{opacity:.3}45%{opacity:1}72%{opacity:.92}73%{opacity:1}88%{opacity:1}88.3%{opacity:.5}88.8%{opacity:1}}
+@keyframes kf-flick-z{0%,100%{opacity:1}23%{opacity:1}23.3%{opacity:.2}24.5%{opacity:.2}25%{opacity:1}61%{opacity:1}61.5%{opacity:.35}62%{opacity:1}}
+.kf-tube{animation:kf-flick 7.3s step-end infinite}
+.kf-z{animation:kf-flick-z 5.1s step-end infinite}
+@media (prefers-reduced-motion: reduce){.kf-tube,.kf-z{animation:none}}
 
 [data-soon]{opacity:.5;cursor:not-allowed!important;pointer-events:auto}
 [data-soon] .soon-chip{margin-left:6px;padding:1px 6px;border:1px solid currentColor;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.08em}
@@ -390,12 +396,14 @@ html{scroll-behavior:smooth}
               <rect width="480" height="320" fill="url(#kf-sky)"></rect>
               <g fill="#151225"><rect x="0" y="120" width="54" height="200"></rect><rect x="58" y="80" width="40" height="240"></rect><rect x="102" y="140" width="62" height="180"></rect><rect x="330" y="96" width="46" height="224"></rect><rect x="380" y="60" width="38" height="260"></rect><rect x="422" y="130" width="58" height="190"></rect></g>
               <g fill="#2EE6F0" opacity="0.35"><rect x="66" y="96" width="6" height="4"></rect><rect x="80" y="112" width="6" height="4"></rect><rect x="66" y="150" width="6" height="4"></rect><rect x="388" y="80" width="6" height="4"></rect><rect x="402" y="104" width="6" height="4"></rect><rect x="388" y="170" width="6" height="4"></rect><rect x="12" y="140" width="6" height="4"></rect><rect x="436" y="150" width="6" height="4"></rect></g>
-              <circle cx="240" cy="150" r="130" fill="url(#kf-glow)"></circle>
+              <circle class="kf-tube" cx="240" cy="150" r="130" fill="url(#kf-glow)"></circle>
               <g filter="url(#kf-neon)" fill="none" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M212 92c-8-12 8-18 0-30M240 88c-8-12 8-18 0-30M268 92c-8-12 8-18 0-30" stroke="#2EE6F0" stroke-width="3"><animate attributeName="opacity" values="1;0.45;1" dur="2.4s" repeatCount="indefinite"></animate></path>
-                <path d="M186 110h108l-12 104a14 14 0 0 1-14 12h-56a14 14 0 0 1-14-12z" stroke="#FF2E88" stroke-width="4"></path>
-                <path d="M294 130h14a20 20 0 0 1 0 40h-20" stroke="#FF2E88" stroke-width="4"></path>
-                <path d="M218 146h44l-36 52h40" stroke="#FFD400" stroke-width="5"></path>
+                <g class="kf-tube">
+                  <path d="M186 110h108l-12 104a14 14 0 0 1-14 12h-56a14 14 0 0 1-14-12z" stroke="#FF2E88" stroke-width="4"></path>
+                  <path d="M294 130h14a20 20 0 0 1 0 40h-20" stroke="#FF2E88" stroke-width="4"></path>
+                </g>
+                <path class="kf-z" d="M218 146h44l-36 52h40" stroke="#FFD400" stroke-width="5"></path>
               </g>
               <rect x="0" y="262" width="480" height="58" fill="#0B0A12"></rect>
               <path d="M0 262h480" stroke="#FFD400" stroke-width="2" stroke-dasharray="14 10"></path>
@@ -417,6 +425,7 @@ html{scroll-behavior:smooth}
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; margin-top: 4px">
           <a href="https://www.facebook.com/shifterpunkz.official" target="_blank" rel="noopener" aria-label="Shifter Punkz on Facebook" style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: #D8D6E8; text-decoration: none; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: 0.08em"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAAEpUlEQVR42u2bzYscZRDGf/V0z8ZojJdIAl6CiV6MiDHiwQgBUc96EswhKAgqXrzpZU/+CYYQPEhiBHP0ZoiwFwMBNXiVYBZBjcQcDDEku9NVHrZ60xlnd2fna2dGC4bp6X575n26vp6q9x0DiAiZmefxi8Axdw4C24EiXwKMyZAAXKJyp5K47c4PEqfN7Ot7MM3Ph/LEzog45R7TLqciYifA/HzIIkLADnfOSTznjucTEtMlDpiE3Lko8TJw01J7nwNvuLNkxhxTLBEsScy5c6Yo7Kilz513pzKjYAYkgkqiAF6QO2+nSc6cuPOOJJ7O6KgZwlZjOSR3SmZXWmXa6iT4zT1uYjZ4zpUoSncKaexgvA7rgMww6V5AEavjrF+w7hTlOH0vteRpNWqCcacCqgRdSMgM1df7VWI5LvoVgUsIKNxZBL6SuAD8YsYNM+4Aywm8BTwAPOjOxxKH+0xjVo4zL7lzTeJDiS/N7GYv91ZVXAEO95vKyjFprgB+lHjVzK4keyobk4415la5D8asyjGAM3cuS7xkZtciogW0zay9/r3hZlZVVcTEAqyDmcSxGpyZLY8zYpcj1F5bogS+MLNvI6LcCFxEFI2gV0YE7oMFwXLUdGkZjkeErRck6uLUzKrG6XYGmTsTB7BOCe781hKXzCwiwtcAZ41uwrPAPmAHcF9VEcATHfxyIjRYa+snM7vVbIl001xEHHA4ATzfvF4Ud4lAnfQnKshI/F0n3G6aW3mL3e6cl9jd6CY0zbkYhJeWI67HfJ3LhZm12+14qyjYPapuwqh5aLXRgKLg8VH2gDRKH5Q2BjjqdqS20ERrP5sbR2k/qiDTiwZtoplM1njRpUfpWf6sBcJSy0vSyvgscOmo7LWlALMS7wQwl5Pv1V8lrW2qg9Btq6r4XWKPO7GZfNPoPZ4FTub6RZUTXk4N/mpmi8lWoguDiYjYCzyS7vKvDoM7JyT2u+O9ajOCyCrmajkEtnLZzL5Z9yl2gGueM7NFYHEd8v3QIL46jES/LSdS1gS5OcduFK2TrnWZvNICDko8vFnrGjbAMLMqTa7atI9056iW37mvEbSKSWQyg8qBdVoaUw0wUm1P5iebWoARYVlZNM22St98LMPLllYT0fAT+vDBtcxvD87eVIFtRR4MMyyCP4E/pLuJXaINlO6cKwr7oFvBGxFFauoj4DV3kNjW6MFsl3i0nyQ/lDxYPwyJXcCuPO6Un3ugak9JPFPf2/yOiAngou5duWjdUbu91n0LC6uHy4C7r2h9mDx0KABTk50rQ9qozjtyZLVmbOVYDQPQJKYJm9p6sEcTn22AjGmx/n+A0wwwZhhfqF+KNSXi6qU5O8VS/ScALs8wwDsCLtU7aGfJ95IGfi93Pp2grcrD7gocV6tl54EzEkUESzOwV3Qp9+ScMbMLZbYG3nVnf25prs1VAz696DHHro7t3JDXh1kqd/telHjv7Nkoymwb3IiIV4BPgNeHsAOxtYlyrMy91q0Bf7NIkKcl3k9MVuYauZnZX8DRiDgJvAkccuf+Pv9WUBe813sYex242q3g3ehvBZniKolbwHfAZ2a20Fz//wcV4P4l3F0DdQAAAABJRU5ErkJggg==" width="24" height="24" alt="" style="display: block">FACEBOOK</a>
           <a href="contact.html" style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: #D8D6E8; text-decoration: none; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: 0.04em"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0"><rect x="3" y="5" width="18" height="14"/><path d="M3 6l9 7 9-7"/></svg>{{t.contact}}</a>
+          <a href="https://ko-fi.com/shifterpunkz" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: #D8D6E8; text-decoration: none; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: 0.04em"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0"><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/></svg>{{t.support}}</a>
         </div>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 4px 24px; font-family: 'Chakra Petch', sans-serif; font-size: 14px; font-weight: 600">
@@ -521,7 +530,7 @@ class Component extends DCLogic {
         kofiP1: L('Shifter Punkz เป็นโปรเจกต์อิสระของ Rollaholic Games ทุกแก้วกาแฟที่เลี้ยงเราผ่าน Ko-fi ช่วยให้แอนิเมชัน TRPG บอร์ดเกม และเครื่องมือออนไลน์บนเว็บนี้เดินหน้าต่อได้', 'Shifter Punkz is an independent project by Rollaholic Games. Every coffee you buy us on Ko-fi keeps the animation, the TRPG, the board game and the online tools on this site moving.'),
         kofiP2: L('ในเมืองที่พลังงานคือทุกอย่าง กาแฟของคุณคือเชื้อเพลิงของเรา', 'In a city where energy is everything, your coffee is our fuel.'),
         kofiBtn: L('เลี้ยงกาแฟเราที่ Ko-fi', 'Buy us a coffee on Ko-fi'), kofiArt: L('ป้ายนีออนรูปแก้วกาแฟ กลางเมืองกรุงเทพฯ ยามค่ำคืน', 'A neon coffee-cup sign in night-time Bangkok'),
-        contact: L('ติดต่อเรา', 'CONTACT US')
+        contact: L('ติดต่อเรา', 'CONTACT US'), support: L('สนับสนุนเรา', 'SUPPORT US')
       },
       media: [
         { kind: 'ANIMATION', accent: '#FF2E88', status: L('เร็วๆ นี้', 'COMING SOON'), statusColor: soon, thumb: '[ CLASSIFIED ]', title: L('[ ซีรีส์แอนิเมชัน ]', '[ Animated series ]'), desc: L('ซีรีส์แอนิเมชันเรื่องแรกของจักรวาล Shifter Punkz รายละเอียดจะประกาศเร็วๆ นี้', 'The first animated series in the Shifter Punkz universe. Details coming soon.'), cta: L('ติดตาม', 'FOLLOW'), href: '#hub' },
