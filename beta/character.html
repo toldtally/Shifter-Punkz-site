@@ -920,7 +920,7 @@ html{scroll-behavior:smooth}
 <script src="../assets/sp.js?v=a60a9d0f"></script>
 <script src="../assets/beta-common.js?v=b447606a"></script>
 <script src="../assets/bgm.js?v=a178f801"></script>
-<script src="../assets/dice.js?v=e0eef1cb"></script>
+<script src="../assets/dice.js?v=e2c37ad7"></script>
 <script>
 function initialSheet() {
   return {
@@ -1314,14 +1314,10 @@ class Component extends DCLogic {
           // spent past the WM left (confirmed in the tray): WM hits 0 and Cosmic Outburst starts now
           else if (sp.over) { patch.inj = Object.assign({}, cur.inj, { 'Cosmic Outburst': true }); patch.outN = 0; }
           // EX comes from the picked tier only (Outburst's stacked tiers don't count)
-          const tb = sp.whelmBase != null ? sp.whelmBase : sp.whelm, g = tb >= 7 ? 3 : tb >= 4 ? 1 : 0;
-          // 10 WM in one use: MAX WM −1, then a Sense roll for 8 (below 8 = Fainted) once this roll is done
-          if (tb >= 10 && !outb) {
-            const mx = Math.max(1, (parseInt(cur.spMax, 10) || 10) - 1);
-            patch.spMax = String(mx);
-            patch.spCur = String(Math.min(mx, parseInt(patch.spCur != null ? patch.spCur : cur.spCur, 10) || 0));
-            this._senseCheck = true;
-          }
+          const tb = sp.whelmBase != null ? sp.whelmBase : sp.whelm, big = tb >= 10 && !outb && !sp.over;
+          // 10 WM in one use: a Sense roll for 8 once this roll is done decides it (pass: 3 EX, MAX WM −1, Fainted · fail: Cosmic Outburst)
+          const g = big ? 0 : tb >= 7 ? 3 : tb >= 4 ? 1 : 0;
+          if (big) this._senseCheck = true;
           if (g) patch = Object.assign(patch, this.exGain(g, Object.assign({}, cur, patch)));
         }
         // SE spent on extra dice becomes EX; a pair of [8] gives SE back
@@ -1379,10 +1375,15 @@ class Component extends DCLogic {
     if (s.inj && (s.inj['Cosmic Stigma'] || s.inj['Cosmic Infected'])) v = Math.max(1, v - 1);
     this.openRoll('Sense', v, s.baMod[k], {
       label: th ? 'Sense · หลังใช้ 10 WM' : 'Sense · after 10 WM',
-      note: th ? 'ทอยให้ได้ 8 · ต่ำกว่า 8 = หมดสติ' : 'Roll 8 · below 8 = Fainted',
+      note: th ? 'ทอยให้ได้ 8 · ผ่าน = ได้ 3 EX, MAX WM −1 และหมดสติ · ไม่ผ่าน = เข้าสู่ภาวะรังสีปะทุทันที' : 'Roll 8 · pass = 3 EX, MAX WM −1 and Fainted · fail = Cosmic Outburst now',
       onFinal: (p) => {
-        if ((p && p.r) >= 8) return;
-        const cur = this.state.s, was = this.state.dirty, patch = { inj: Object.assign({}, cur.inj, { Fainted: true }) };
+        const cur = this.state.s, was = this.state.dirty;
+        let patch;
+        if ((p && p.r) >= 8) {
+          const mx = Math.max(1, (parseInt(cur.spMax, 10) || 10) - 1);
+          patch = { spMax: String(mx), spCur: String(Math.min(mx, parseInt(cur.spCur, 10) || 0)), inj: Object.assign({}, cur.inj, { Fainted: true }) };
+          patch = Object.assign(patch, this.exGain(3, Object.assign({}, cur, patch)));
+        } else patch = { inj: Object.assign({}, cur.inj, { 'Cosmic Outburst': true }), outN: 0 };
         this.upd(patch); this.rollSaved(patch, was);
       }
     });
