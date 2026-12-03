@@ -712,12 +712,15 @@ html{scroll-behavior:smooth}
           <div class="pb">
             <div class="thead" style="grid-template-columns: 1fr 52px 52px 1.2fr 28px"><div>Name</div><div>{{t.itemQty}}</div><div>Slot</div><div>Effect</div><div></div></div>
             <sc-for list="{{items}}" as="r" hint-placeholder-count="0">
-              <div class="rowline" style="grid-template-columns: 1fr 52px 52px 1.2fr 28px">
+              <div style="margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px dashed #2A2740">
+              <div class="rowline" style="grid-template-columns: 1fr 52px 52px 1.2fr 28px; margin-bottom: 4px">
                 <input class="fld" type="text" aria-label="Item name" placeholder="{{t.phItem}}" value="{{r.name}}" onInput="{{r.on_name}}">
                 <input class="fld" type="number" min="0" max="99" aria-label="{{t.itemQtyAria}}" value="{{r.qty}}" onInput="{{r.on_qty}}" style="padding-left: 6px; padding-right: 4px">
                 <input class="fld" type="number" min="0" max="20" aria-label="{{t.itemSlotAria}}" value="{{r.slot}}" onInput="{{r.on_slot}}" style="padding-left: 6px; padding-right: 4px">
                 <input class="fld" type="text" aria-label="Item effect" placeholder="{{t.phFx}}" value="{{r.fx}}" onInput="{{r.on_fx}}">
                 <button type="button" class="rm" aria-label="{{t.rmItem}}" onClick="{{r.remove}}">×</button>
+              </div>
+              <textarea class="fld grow" rows="1" maxlength="500" aria-label="{{t.itemDescAria}}" placeholder="{{t.phItemDesc}}" value="{{r.desc}}" onInput="{{r.on_desc}}" style="width: 100%; box-sizing: border-box; font-size: 13px; color: #D8D6E8"></textarea>
               </div>
             </sc-for>
             <button type="button" class="add" onClick="{{addItem}}" disabled="{{itemFull}}">{{t.addItem}}</button>
@@ -2163,7 +2166,7 @@ class Component extends DCLogic {
       gears: rows('gears', ['name', 'fx']),
       addGear: add('gears', { name: '', fx: '' }, 2),
       gearFull: s.gears.length >= 2,
-      items: rows('items', ['name', 'qty', 'slot', 'fx'], { qty: [0, 99], slot: [0, 20] }).map((r) => Object.assign(r, { qty: r.qty == null ? '1' : r.qty, slot: r.slot == null ? '' : r.slot })),
+      items: rows('items', ['name', 'qty', 'slot', 'fx', 'desc'], { qty: [0, 99], slot: [0, 20] }).map((r) => Object.assign(r, { qty: r.qty == null ? '1' : r.qty, slot: r.slot == null ? '' : r.slot, desc: r.desc == null ? '' : r.desc })),
       ...(() => {
         // slots used: each row's Slot cost per piece × its amount, against the Slots in Supplies
         // plus any item whose effect says "Slot +N" (e.g. a Backpack), N per piece
@@ -2176,7 +2179,7 @@ class Component extends DCLogic {
           itemSlotColor: used > cap ? '#FF6B8E' : '#8C88A6'
         };
       })(),
-      addItem: add('items', { name: '', qty: '1', slot: '', fx: '' }, 30),
+      addItem: add('items', { name: '', qty: '1', slot: '', fx: '', desc: '' }, 30),
       itemFull: s.items.length >= 30,
       cosmic: rows('cosmic', ['type', 'name', 'fx', 'passive', 'cd'], { cd: [0, 3] }).map((r, i) => Object.assign(r, (() => {
         // everyone picks the name from the chosen type's list (a Norms gadget too: it carries that ability's Active text)
@@ -2347,7 +2350,7 @@ class Component extends DCLogic {
         addGear: L('+ เพิ่มชุด/เกราะ', '+ Add outfit / armor'),
         addItem: L('+ เพิ่มไอเทม', '+ Add item'),
         itemQty: L('จำนวน', 'Qty'), itemQtyAria: L('จำนวนไอเทม', 'Item amount'), itemSlotAria: L('Slot ที่ใช้ต่อชิ้น', 'Slot cost per item'),
-        phItem: L('ชื่อไอเทม', 'Item name'),
+        phItem: L('ชื่อไอเทม', 'Item name'), phItemDesc: L('รายละเอียดไอเทม (ไม่บังคับ)', 'Item details (optional)'), itemDescAria: L('รายละเอียดไอเทม', 'Item details'),
         rmItem: L('ลบไอเทม', 'Remove item'),
         rmCos: s.factor === 'outlaw' ? L('ลบ Cosmic Gadget', 'Remove Cosmic Gadget') : L('ลบ Cosmic Ability', 'Remove Cosmic Ability'),
         importTip: L('นำเข้าไฟล์ตัวละคร (.json) ที่เคย Export ไว้ — จะแทนที่ใบตัวละครปัจจุบัน', 'Import a character file (.json) you exported before. It replaces the current sheet.')
