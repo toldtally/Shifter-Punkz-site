@@ -2176,9 +2176,9 @@ class Component extends DCLogic {
       addItem: add('items', { name: '', qty: '1', slot: '', fx: '' }, 30),
       itemFull: s.items.length >= 30,
       cosmic: rows('cosmic', ['type', 'name', 'fx', 'passive', 'cd'], { cd: [0, 3] }).map((r, i) => Object.assign(r, (() => {
-        // Shifters pick the name from the chosen type's list; Norms name their gadget freely
+        // everyone picks the name from the chosen type's list (a Norms gadget too: it carries that ability's Active text)
         const list = COSMIC_NAMES[r.type] || [];
-        const pick = fk !== 'outlaw';
+        const pick = true, gadget = fk === 'outlaw', firstCd = gadget ? '3' : '1';
         const names = r.name && list.indexOf(r.name) < 0 ? list.concat([r.name]) : list;
         // Shifter: Cosmic Dice go up with REP (to Lv2 5, to Lv3 12); a picked ability can't be swapped once the sheet is locked
         const cdN = Math.max(0, Math.min(3, parseInt(r.cd, 10) || 0)), shifterCd = pick && fk === 'shifter';
@@ -2197,19 +2197,19 @@ class Component extends DCLogic {
           cdDownShow: !!s.restat && cdN > 1, cdDownOff: !s.restat || cdN <= 1,
           cdDownText: L('ลดเป็น ' + (cdN - 1) + ' CD · คืน ' + downBack + ' REP', 'Down to ' + (cdN - 1) + ' CD · ' + downBack + ' REP back'),
           cdDown: () => { if (!this.state.s.restat) return; const c = Math.max(0, Math.min(3, parseInt(this.state.s.cosmic[i].cd, 10) || 0)), back = c === 3 ? 12 : c === 2 ? 5 : 0; if (!back) return; setCd(c - 1, back); },
-          namePick: pick, nameFree: !pick, nameOff: (pick && !r.type) || cosLock, hasPassive: pick,
+          namePick: pick, nameFree: !pick, nameOff: (pick && !r.type) || cosLock, hasPassive: !gadget,
           nameColor: r.name ? '#FFFFFF' : '#6E6A88',
           nameOpts: [{ v: '', label: r.type ? L('— Name —', '— Name —') : L('เลือก Type ก่อน', 'Pick a Type first'), sel: !r.name }].concat(names.map((n) => ({ v: n, label: n + (COSMIC_TAGS[r.type + '/' + n] ? ' (' + COSMIC_TAGS[r.type + '/' + n] + ')' : ''), sel: r.name === n }))),
           on_type: (e) => {
             const t = e && e.target ? e.target.value : '';
             const arr = this.state.s.cosmic.slice();
             const keep = pick ? (COSMIC_NAMES[t] || []).indexOf(arr[i].name) >= 0 : true;
-            arr[i] = cosmicFill(arr[i], { type: t, name: keep ? arr[i].name : '' }, pick ? '1' : '3');
+            arr[i] = cosmicFill(arr[i], { type: t, name: keep ? arr[i].name : '' }, firstCd);
             this.upd({ cosmic: arr });
           },
           on_name: (e) => {
             const arr = this.state.s.cosmic.slice();
-            arr[i] = cosmicFill(arr[i], { name: e && e.target ? e.target.value : '' }, pick ? '1' : '3');
+            arr[i] = cosmicFill(arr[i], { name: e && e.target ? e.target.value : '' }, firstCd);
             this.upd({ cosmic: arr });
           },
           // levelling the dice swaps in that level's Active text (for abilities that have one per level)
