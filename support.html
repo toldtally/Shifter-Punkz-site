@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>สนับสนุนเรา · Shifter Punkz</title>
+<meta name="description" content="สนับสนุน Shifter Punkz ผ่าน Ko-fi — กาแฟของคุณคือเชื้อเพลิงของเมืองนี้">
+<meta property="og:title" content="สนับสนุนเรา · Shifter Punkz">
+<meta property="og:description" content="สนับสนุน Shifter Punkz ผ่าน Ko-fi — กาแฟของคุณคือเชื้อเพลิงของเมืองนี้">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0B0A12">
+<link rel="icon" href="assets/icons/favicon.ico?v=63be0f36" sizes="48x48">
+<link rel="icon" href="assets/icons/favicon.svg?v=86c95924" type="image/svg+xml">
+<link rel="icon" href="assets/icons/favicon-32.png?v=b49e2f50" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/icons/favicon-16.png?v=b942ad05" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=8f9a1321">
+<link rel="manifest" href="assets/icons/site.webmanifest?v=bcd47d89">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&amp;family=Orbitron:wght@500;600;700&amp;family=IBM+Plex+Sans+Thai:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0;background:#0B0A12}
+a{color:#2EE6F0}a:hover{color:#FF2E88}
+.kf-skyline{position:absolute;inset:auto 0 0 0;height:62%;pointer-events:none}
+.kf-frame iframe{display:block;width:100%;border:0;background:#f9f9f9}
+@keyframes sp-flick{0%,100%{opacity:1}31%{opacity:1}31.4%{opacity:.35}32.5%{opacity:1}77%{opacity:1}77.3%{opacity:.5}77.8%{opacity:1}}
+.sp-flick{animation:sp-flick 6.1s step-end infinite}
+@media (prefers-reduced-motion: reduce){.sp-flick{animation:none}}
+.tier{flex:1 1 240px;min-width:0;padding:22px;background:rgba(21,18,37,0.86);border:1px solid #2A2740;display:flex;flex-direction:column;gap:8px}
+
+[data-soon]{opacity:.5;cursor:not-allowed!important;pointer-events:auto}
+[data-soon] .soon-chip{margin-left:6px;padding:1px 6px;border:1px solid currentColor;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.08em}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+@media (max-width: 720px){
+  p.hero-gl{width:auto!important;height:auto!important;max-width:100%!important}
+  .hero-bg{justify-content:center!important;align-items:flex-end!important;padding:0 16px 20px!important;font-size:10px}
+  .hero-bg > *{opacity:.45}
+}
+[aria-busy="true"]{opacity:.6;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="dc-tpl">
+<div style="background: #0B0A12; color: #D8D6E8; font-family: 'IBM Plex Sans Thai', system-ui, sans-serif; min-height: 100vh">
+
+  <!-- Nav -->
+  <header style="position: relative; z-index: 2; border-bottom: 1px solid #2A2740; background: rgba(11,10,18,0.85)">
+    <nav style="max-width: 1360px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px">
+      <a href="index.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFFFFF">
+        <img src="assets/logo-z.png?v=7eb004a4" alt="Shifter Punkz" width="40" height="40" style="display: block; width: 40px; height: 40px">
+      </a>
+      <div style="display: flex; flex-wrap: wrap; gap: 4px 24px; flex: 1; font-family: 'Chakra Petch', sans-serif; font-size: 15px; font-weight: 600; letter-spacing: 0.06em">
+        <a href="index.html" style="color: #D8D6E8; text-decoration: none; padding: 12px 0">{{t.navHome}}</a>
+        <a href="trpg.html" style="color: #D8D6E8; text-decoration: none; padding: 12px 0">TRPG</a>
+        <a href="contact.html" style="color: #D8D6E8; text-decoration: none; padding: 12px 0">{{t.navContact}}</a>
+        <a href="support.html" aria-current="page" style="color: #FF2E88; text-decoration: none; padding: 12px 0; border-bottom: 2px solid #FF2E88">{{t.navSupport}}</a>
+      </div>
+      <div role="group" aria-label="Language" style="display: flex; border: 1px solid #2EE6F0">
+        <button type="button" onClick="{{setTh}}" aria-pressed="{{thPressed}}" style="{{thStyle}}">TH</button>
+        <button type="button" onClick="{{setEn}}" aria-pressed="{{enPressed}}" style="{{enStyle}}">EN</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Hero: SUPPORT US + Ko-fi panel -->
+  <section style="position: relative; overflow: hidden; border-bottom: 1px solid #2A2740; background: radial-gradient(ellipse 70% 60% at 30% 70%, rgba(255,46,136,0.16), transparent 70%), radial-gradient(ellipse 50% 50% at 85% 20%, rgba(46,230,240,0.10), transparent 70%), linear-gradient(180deg, #120F20 0%, #0B0A12 100%)">
+    <svg class="kf-skyline" viewBox="0 0 1440 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g fill="#151225"><rect x="0" y="260" width="90" height="300"></rect><rect x="96" y="180" width="70" height="380"></rect><rect x="172" y="300" width="120" height="260"></rect><rect x="300" y="120" width="64" height="440"></rect><rect x="370" y="230" width="110" height="330"></rect><rect x="486" y="320" width="90" height="240"></rect><rect x="900" y="210" width="80" height="350"></rect><rect x="986" y="90" width="60" height="470"></rect><rect x="1052" y="250" width="130" height="310"></rect><rect x="1188" y="160" width="76" height="400"></rect><rect x="1270" y="290" width="170" height="270"></rect></g>
+      <g fill="#100D1C"><rect x="40" y="380" width="160" height="180"></rect><rect x="240" y="410" width="200" height="150"></rect><rect x="600" y="360" width="140" height="200"></rect><rect x="760" y="420" width="180" height="140"></rect><rect x="1100" y="400" width="220" height="160"></rect></g>
+      <g fill="#2EE6F0" opacity="0.28"><rect x="110" y="200" width="8" height="5"></rect><rect x="130" y="240" width="8" height="5"></rect><rect x="314" y="150" width="8" height="5"></rect><rect x="330" y="210" width="8" height="5"></rect><rect x="1000" y="120" width="8" height="5"></rect><rect x="1016" y="180" width="8" height="5"></rect><rect x="1200" y="190" width="8" height="5"></rect><rect x="1222" y="260" width="8" height="5"></rect></g>
+      <g fill="#FF2E88" opacity="0.35"><rect x="390" y="250" width="8" height="5"></rect><rect x="1070" y="280" width="8" height="5"></rect><rect x="200" y="330" width="8" height="5"></rect></g>
+      <g class="sp-flick"><rect x="604" y="330" width="96" height="24" fill="none" stroke="#FF2E88" stroke-width="2.5"></rect><text x="652" y="347" text-anchor="middle" fill="#FF2E88" font-family="Chakra Petch, sans-serif" font-size="13" font-weight="700" letter-spacing="2">กาแฟ 24H</text></g>
+      <rect x="0" y="540" width="1440" height="20" fill="#0B0A12"></rect>
+    </svg>
+    <div style="position: relative; max-width: 1360px; margin: 0 auto; padding: 72px 24px 96px; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 48px">
+      <div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 28px; padding-top: 8px">
+        <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.16em; color: #FF2E88">SUPPLY DROP // BKK 26XX</p>
+        <h1 style="margin: 0; font-family: 'Orbitron', 'Chakra Petch', sans-serif; font-weight: 500; font-size: clamp(64px, 10.5vw, 168px); line-height: 0.92; letter-spacing: 0.01em; color: #FFFFFF">SUPPORT<br>US</h1>
+        <p style="margin: 0; max-width: 560px; font-size: 17px; line-height: 1.85; color: #D8D6E8">{{t.lead1}}<span style="color: #FF2E88">{{t.leadFree}}</span>{{t.lead2}}</p>
+        <p style="margin: 0; max-width: 560px; font-size: 15px; line-height: 1.8; color: #9A97B0">{{t.lead3}}</p>
+      </div>
+
+      <aside aria-labelledby="kf-h" style="flex: 0 1 460px; width: 100%; max-width: 460px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #3A3655">
+          <h2 id="kf-h" style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 0.08em; color: #FFFFFF">{{t.choose}}</h2>
+          <span style="display: inline-flex; align-items: center; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #9A97B0"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="10" height="7"></rect><path d="M5 7V5a3 3 0 0 1 6 0v2"></path></svg>{{t.secure}}</span>
+        </div>
+        <p style="margin: 0; font-size: 13.5px; line-height: 1.7; color: #A9A5C2">{{t.howto}}</p>
+        <div class="kf-frame" style="border: 1px solid #FF2E88; padding: 6px; background: #151225; box-shadow: 0 0 0 1px rgba(255,46,136,0.15), 0 18px 48px rgba(0,0,0,0.55)">
+          <iframe id="kofiframe" src="https://ko-fi.com/shifterpunkz/?hidefeed=true&amp;widget=true&amp;embed=true&amp;preview=true" height="712" title="{{t.frameTitle}}" loading="lazy"></iframe>
+        </div>
+        <p style="margin: 0; font-size: 12.5px; line-height: 1.6; color: #6E6A88">{{t.fallback}} <a href="https://ko-fi.com/shifterpunkz" target="_blank" rel="noopener">ko-fi.com/shifterpunkz</a></p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Where it goes -->
+  <section style="max-width: 1360px; margin: 0 auto; padding: 80px 24px 96px; display: flex; flex-direction: column; gap: 32px">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.16em; color: #FFD400">{{t.goesKicker}}</p>
+      <h2 style="margin: 0; font-family: 'Orbitron', 'Chakra Petch', sans-serif; font-weight: 500; font-size: 36px; color: #FFFFFF; text-wrap: balance">{{t.goesTitle}}</h2>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 16px">
+      <sc-for list="{{tiers}}" as="tr" hint-placeholder-count="3">
+        <div class="tier" style="border-top: 3px solid {{tr.c}}">
+          <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.12em; color: {{tr.c}}">{{tr.cups}}</p>
+          <h3 style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 19px; color: #FFFFFF">{{tr.lore}}</h3>
+          <p style="margin: 0; font-size: 14.5px; line-height: 1.7; color: #A9A5C2">{{tr.real}}</p>
+        </div>
+      </sc-for>
+    </div>
+    <p style="margin: 0; font-size: 13px; color: #6E6A88">{{t.tierNote}}</p>
+  </section>
+
+  <footer style="border-top: 1px solid #2A2740">
+    <div style="height: 8px; background: repeating-linear-gradient(45deg, #FFD400 0 12px, #0B0A12 12px 24px)" aria-hidden="true"></div>
+    <div style="max-width: 1280px; margin: 0 auto; padding: 48px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <p style="margin: 0"><img src="assets/logo-shifterpunkz.png?v=a99b9355" alt="Shifter Punkz" width="204" height="35" style="display: block; height: 35px; width: auto; max-width: 100%"></p>
+        <p style="margin: 0; font-size: 14px; color: #9A97B0">Published by Rollaholic Games · Game Designer: Jittrapa K. (Prim)</p>
+        <p style="margin: 0; font-size: 12.5px; color: #6E6A88">Copyright © 2026 Rollaholic Games. All rights reserved.</p>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 4px 24px; font-family: 'Chakra Petch', sans-serif; font-size: 14px; font-weight: 600">
+        <a href="index.html" style="padding: 12px 0">{{t.navHome}}</a>
+        <a href="trpg.html" style="padding: 12px 0">TRPG</a>
+        <a href="contact.html" style="padding: 12px 0">{{t.navContact}}</a>
+        <a href="support.html" style="padding: 12px 0">{{t.navSupport}}</a>
+      </div>
+    </div>
+  </footer>
+</div>
+</template>
+<script src="assets/dc.js?v=2a80bde2"></script>
+<script>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { lang: 'th' };
+  }
+  renderVals() {
+    const th = this.state.lang !== 'en';
+    const L = (a, b) => (th ? a : b);
+    const on = 'min-width: 48px; min-height: 40px; border: 0; cursor: pointer; font-family: JetBrains Mono, monospace; font-size: 13px; font-weight: 500; background: #2EE6F0; color: #0B0A12';
+    const off = 'min-width: 48px; min-height: 40px; border: 0; cursor: pointer; font-family: JetBrains Mono, monospace; font-size: 13px; font-weight: 500; background: transparent; color: #2EE6F0';
+    return {
+      setTh: () => this.setState({ lang: 'th' }),
+      setEn: () => this.setState({ lang: 'en' }),
+      thPressed: th ? 'true' : 'false', enPressed: th ? 'false' : 'true', thStyle: th ? on : off, enStyle: th ? off : on,
+      // what a coffee does, in the city and for real (amounts are set on Ko-fi)
+      tiers: [
+        { c: '#2EE6F0', cups: L('1 แก้ว', '1 COFFEE'), lore: L('เปิดไฟนีออนให้ซอยเปลี่ยวอีกคืน', 'Keep one back-alley neon lit tonight'), real: L('ช่วยค่าเซิร์ฟเวอร์และฐานข้อมูลที่ทำให้ชีตตัวละคร ห้อง session และเครื่องมือ CM ใช้งานได้ฟรี', 'Helps pay for the servers and database behind the free character sheets, sessions and CM tools.') },
+        { c: '#FFD400', cups: L('3 แก้ว', '3 COFFEES'), lore: L('ซื้อเวลาให้ Shifter หลบสายตา C.P.D. ได้อีกวัน', 'Buy a Shifter one more day out of C.P.D. sight'), real: L('ช่วยงานอาร์ต แผนที่ และหนังสือกฎของ Shifter Punkz TRPG', 'Funds art, maps and the Shifter Punkz TRPG rulebooks.') },
+        { c: '#FF2E88', cups: L('5 แก้วขึ้นไป', '5+ COFFEES'), lore: L('ส่งเสบียงข้ามแนวเข้า Extincted Zone', 'Run supplies across the line into the Extincted Zone'), real: L('ช่วยผลักดันการผลิตซีรีส์แอนิเมชันและบอร์ดเกมให้เดินหน้าต่อ', 'Pushes the animated series and the board game forward.') }
+      ],
+      t: {
+        navHome: L('หน้าแรก', 'HOME'), navContact: L('ติดต่อเรา', 'CONTACT'), navSupport: L('สนับสนุนเรา', 'SUPPORT US'),
+        lead1: L('Shifter Punkz สร้างขึ้นโดยทีมเล็กๆ ที่ตั้งใจจริง เพื่อให้เมืองนี้มีชีวิตต่อไป และมี', 'Shifter Punkz is made by a small, committed team. To keep the city alive and bring you more '),
+        leadFree: L('เนื้อหาฟรี', 'free content'),
+        lead2: L('ออกมาอีกในอนาคต เราต้องการแรงสนับสนุนจากทุกคน', ' in the future, we rely on the support of our fans.'),
+        lead3: L('ในเมืองที่พลังงานคือทุกอย่าง กาแฟของคุณคือเชื้อเพลิงของเรา', 'In a city where energy is everything, your coffee is our fuel.'),
+        choose: L('เลือกจำนวน', 'CHOOSE AMOUNT'), secure: L('ชำระผ่าน KO-FI', 'PAID VIA KO-FI'),
+        howto: L('เลือกจำนวนกาแฟหรือใส่จำนวนเอง แล้วชำระเงินได้ในกล่องนี้เลย โดยไม่ต้องออกจากเว็บ', 'Pick a number of coffees or your own amount and pay right here, without leaving the site.'),
+        frameTitle: L('สนับสนุน Shifter Punkz ผ่าน Ko-fi', 'Support Shifter Punkz on Ko-fi'),
+        fallback: L('กล่องไม่ขึ้น? เปิดที่', 'Panel not showing? Open'),
+        goesKicker: L('WHERE YOUR COFFEE GOES', 'WHERE YOUR COFFEE GOES'), goesTitle: L('กาแฟของคุณไปไหน', 'What your coffee does'),
+        tierNote: L('ราคาต่อแก้วและช่องทางชำระเงินเป็นไปตามหน้า Ko-fi ของเรา', 'Price per coffee and payment options follow our Ko-fi page.')
+      }
+    };
+  }
+}
+DC.mount(Component, document.getElementById('app'));
+</script>
+</body>
+</html>
