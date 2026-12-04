@@ -81,7 +81,7 @@ html{scroll-behavior:smooth}
         <p style="margin: 0; max-width: 560px; font-size: 15px; line-height: 1.8; color: #9A97B0">{{t.lead3}}</p>
         <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 12px; max-width: 620px">
           <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.16em; color: #FFD400">{{t.goesKicker}}</p>
-          <sc-for list="{{tiers}}" as="tr" hint-placeholder-count="3">
+          <sc-for list="{{tiers}}" as="tr" hint-placeholder-count="4">
             <div style="display: flex; gap: 16px; padding: 16px 18px; background: rgba(21,18,37,0.86); border: 1px solid #2A2740; border-left: 3px solid {{tr.c}}">
               <p style="margin: 0; flex: 0 0 86px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.08em; line-height: 1.6; color: {{tr.c}}">{{tr.cups}}</p>
               <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
@@ -144,9 +144,10 @@ class Component extends DCLogic {
       thPressed: th ? 'true' : 'false', enPressed: th ? 'false' : 'true', thStyle: th ? on : off, enStyle: th ? off : on,
       // what a coffee does, in the city and for real (amounts are set on Ko-fi)
       tiers: [
-        { c: '#2EE6F0', cups: L('1 แก้ว', '1 COFFEE'), lore: L('เปิดไฟนีออนให้ซอยเปลี่ยวอีกคืน', 'Keep one back-alley neon lit tonight'), real: L('ช่วยค่าเซิร์ฟเวอร์และฐานข้อมูลที่ทำให้ชีตตัวละคร ห้อง session และเครื่องมือ CM ใช้งานได้ฟรี', 'Helps pay for the servers and database behind the free character sheets, sessions and CM tools.') },
-        { c: '#FFD400', cups: L('3 แก้ว', '3 COFFEES'), lore: L('ซื้อเวลาให้ Shifter หลบสายตา C.P.D. ได้อีกวัน', 'Buy a Shifter one more day out of C.P.D. sight'), real: L('ช่วยงานอาร์ต แผนที่ และหนังสือกฎของ Shifter Punkz TRPG', 'Funds art, maps and the Shifter Punkz TRPG rulebooks.') },
-        { c: '#FF2E88', cups: L('5 แก้วขึ้นไป', '5+ COFFEES'), lore: L('ส่งเสบียงข้ามแนวเข้า Extincted Zone', 'Run supplies across the line into the Extincted Zone'), real: L('ช่วยผลักดันการผลิตซีรีส์แอนิเมชันและบอร์ดเกมให้เดินหน้าต่อ', 'Pushes the animated series and the board game forward.') }
+        { c: '#A9A5C2', cups: L('ทุกจำนวน', 'ANY AMOUNT'), lore: L('แค่อยากเลี้ยงกาแฟ', 'Just a coffee'), real: L('ไม่ต้องรับอะไรก็ได้ ทุกแก้วช่วยให้ชีตตัวละคร ห้อง session และเครื่องมือ CM เปิดให้ใช้ฟรีต่อไป ขอบคุณจากใจ', 'No strings attached. Every cup keeps the character sheets, sessions and CM tools free. Thank you.') },
+        { c: '#2EE6F0', cups: L('3 แก้วขึ้นไป', '3+ COFFEES'), lore: L('ชื่อคุณในหน้า Supporters', 'Your name on the Supporters page'), real: L('เราจะใส่ชื่อ (หรือนามแฝง) ที่คุณใช้ตอน donate ไว้ในรายชื่อผู้สนับสนุนของ Shifter Punkz', 'We list the name (or handle) you donate under among the Shifter Punkz supporters.') },
+        { c: '#FFD400', cups: L('5 แก้วขึ้นไป', '5+ COFFEES'), lore: L('ได้เห็นงานก่อนใคร + ส่วนลดหนังสือ', 'See it first + a book discount'), real: L('ได้ดูอาร์ต ตัวอย่างแอนิเมชัน และกฎ TRPG ใหม่ก่อนเปิดสาธารณะ ได้ส่วนลดเมื่อสั่งซื้อหนังสือ Shifter Punkz พร้อมชื่อในหน้า Supporters', 'Early looks at art, animation previews and new TRPG rules before they go public, a discount on Shifter Punkz books, plus your name on the Supporters page.') },
+        { c: '#FF2E88', cups: L('10 แก้วขึ้นไป', '10+ COFFEES'), lore: L('ทิ้งร่องรอยไว้ในเมือง', 'Leave your mark on the city'), real: L('ได้ของในเกม เช่น NPC หรือไอเทมที่ตั้งชื่อตามคุณ ใน Shifter Punkz TRPG พร้อมสิทธิ์ทุกอย่างข้างบน', 'Something in the game, like an NPC or an item named after you in Shifter Punkz TRPG, plus everything above.') }
       ],
       t: {
         navHome: L('หน้าแรก', 'HOME'), navContact: L('ติดต่อเรา', 'CONTACT'), navSupport: L('สนับสนุนเรา', 'SUPPORT US'),
@@ -158,8 +159,8 @@ class Component extends DCLogic {
         howto: L('เลือกจำนวนกาแฟหรือใส่จำนวนเอง แล้วชำระเงินได้ในกล่องนี้เลย โดยไม่ต้องออกจากเว็บ', 'Pick a number of coffees or your own amount and pay right here, without leaving the site.'),
         frameTitle: L('สนับสนุน Shifter Punkz ผ่าน Ko-fi', 'Support Shifter Punkz on Ko-fi'),
         fallback: L('กล่องไม่ขึ้น? เปิดที่', 'Panel not showing? Open'),
-        goesKicker: L('WHERE YOUR COFFEE GOES', 'WHERE YOUR COFFEE GOES'), goesTitle: L('กาแฟของคุณไปไหน', 'What your coffee does'),
-        tierNote: L('ราคาต่อแก้วและช่องทางชำระเงินเป็นไปตามหน้า Ko-fi ของเรา', 'Price per coffee and payment options follow our Ko-fi page.')
+        goesKicker: L('WHAT YOU GET // ของตอบแทน', 'WHAT YOU GET'), goesTitle: L('กาแฟของคุณไปไหน', 'What your coffee does'),
+        tierNote: L('นับจากยอดรวมที่สนับสนุน ทีมจะติดต่อกลับผ่าน Ko-fi เพื่อส่งของตอบแทน · ราคาต่อแก้วเป็นไปตามหน้า Ko-fi ของเรา', 'Counted from your total support. The team gets in touch through Ko-fi to deliver your thanks. Price per coffee follows our Ko-fi page.')
       }
     };
   }
