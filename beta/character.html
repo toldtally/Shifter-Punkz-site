@@ -1048,16 +1048,16 @@ function cosmicFill(row, patch, cosmicDice) {
 const SKILLS = [
   ["Charismatic Eyes", 1, "การโน้มน้าวด้วยสายตา +1 Trick", 1],
   ["Awareness", 1, "การรับรู้ภยันตรายรอบตัว +1 Sense", 1],
-  ["Dead Eyes", 1, "คุ้มกันสถานะผิดปกติทางจิตใจ 1 ครั้ง/session", 2],
-  ["Quick Draw", 1, "หากเริ่มการปะทะก่อน +1 Force", 2],
-  ["On track", 1, "การเดินสะกดรอย, ย่องเบา +1 Tactical", 2],
-  ["Bullseye", 1, "การยิงด้วยปืนพก +1 Tactical", 2],
+  ["Dead Eyes", 1, "คุ้มกันสถานะผิดปกติทางจิตใจ 1 ครั้ง/session", 1],
+  ["Quick Draw", 1, "หากเริ่มการปะทะก่อน +1 Force", 1],
+  ["On track", 1, "การเดินสะกดรอย, ย่องเบา +1 Tactical", 1],
+  ["Bullseye", 1, "การยิงด้วยปืนพก +1 Tactical", 1],
+  ["Robbery", 1, "Action เกี่ยวกับการฉกฉวยสิ่งของเล็กๆ +1 Tactical", 1],
+  ["Bargaining", 1, "แอคชั่นเกี่ยวกับการเจรจา, ต่อรอง +1 Trick", 1],
+  ["Safe Hands", 1, "แอคชั่นเกี่ยวกับการรักษา +1 Trick", 1],
   ["Head Shot", 1, "+1DMG ให้กับการยิงด้วยสไนเปอร์หากทอยได้ 8", 2],
   ["Quick-handed", 1, "สามารถสับเปลี่ยนอาวุธประเภทมือเดียวได้โดยไม่เสียเทิร์น", 2],
-  ["Robbery", 1, "Action เกี่ยวกับการฉกฉวยสิ่งของเล็กๆ +1 Tactical", 2],
   ["Body Shell", 1, "รับ DMG น้อยลง 1", 2],
-  ["Bargaining", 1, "แอคชั่นเกี่ยวกับการเจรจา, ต่อรอง +1 Trick", 2],
-  ["Safe Hands", 1, "แอคชั่นเกี่ยวกับการรักษา +1 Trick", 2],
   ["Taunting", 1, "Trick>6 เพื่อยั่วยุเป้าหมาย และยกเลิกแอคชั่นที่เป้าหมายกำลังทำอยู่ และ +1 Basic Ability ให้แก่เป้าหมายในแอคชั่นถัดไป(stack ได้)", 2],
   ["Battle Roar", 1, "คำรามเพื่อข่มขู่ ทำให้เป้าหมายที่อยู่ข้างหน้า 2 เมตรมีโอกาสติดสถานะ [อ่อนแรง]", 3],
   ["Inner Beast", 1, "เมื่อ IP เหลือ 3 หรือต่ำกว่า DMG+3", 3],
@@ -1912,7 +1912,7 @@ class Component extends DCLogic {
       openSkills: () => { this.setState({ skillsOpen: true }); setTimeout(() => { const d = document.getElementById('skills-dlg'); if (d) d.focus(); }, 30); },
       closeSkills: () => this.setState({ skillsOpen: false }),
       skillsKey: (e) => { if (e && e.key === 'Escape') this.setState({ skillsOpen: false }); },
-      skillWallet: L('ช่องฟรี ', 'Free slots ') + skFree + ' · REP ' + repCur,
+      skillWallet: L('ช่องฟรี ', 'Free slots ') + skFree + L(' (รับฟรีได้เฉพาะสกิลที่ใช้ต่ำกว่า 3 REP)', ' (free only for skills under 3 REP)') + ' · REP ' + repCur,
       skillList: (fk === 'cpd' ? SKILLS.concat(UNIT_SKILLS) : SKILLS).map((x) => {
         const fam = x[0], lv = x[1], fx = x[2], cost = x[3], unit = !!x[5];
         const at = s.skills.findIndex((r) => (r.name || '').trim().toLowerCase() === fam.toLowerCase());
@@ -1921,7 +1921,7 @@ class Component extends DCLogic {
         const dm = /^(.*?)(?: Lv(\d))?$/.exec(String(s.divSkill || ''));
         if (unit && dm && dm[1] && dm[1].toLowerCase() === fam.toLowerCase()) have = Math.max(have, +(dm[2] || 1));
         const rank = Math.max(0, parseInt(s.job, 10) || 0), hasSk = (n) => s.skills.some((r) => (r.name || '').trim().toLowerCase() === n.toLowerCase()) || String(s.divSkill || '').toLowerCase() === n.toLowerCase();
-        const owned = have >= lv, next = lv === have + 1, free = !unit && lv === 1 && at === -1 && skNamed < skillCap;
+        const owned = have >= lv, next = lv === have + 1, free = !unit && lv === 1 && at === -1 && skNamed < skillCap && cost < 3; // a free starting slot only takes a skill under 3 REP
         const afford = free || repCur >= cost;
         let text, off = false;
         if (owned) { text = L('✓ มีแล้ว', '✓ Owned'); off = true; }
