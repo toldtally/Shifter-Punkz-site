@@ -774,7 +774,7 @@ html{scroll-behavior:smooth}
                       <div style="font-size: 28px; font-weight: 700; font-family: 'Chakra Petch', sans-serif; color: #FFFFFF">{{pl.val}}</div>
                       <div style="display: flex; justify-content: center; gap: 8px; margin-top: 6px"><button type="button" class="step" aria-label="{{pl.name}} −" onClick="{{pl.dec}}">−</button><button type="button" class="step" aria-label="{{pl.name}} +" onClick="{{pl.inc}}">+</button></div>
                     </div>
-                    <!-- Surge Energy: spend points for a boost that lasts until the turn ends; points spent become EX -->
+                    <!-- Surge Energy: spend points for a boost that lasts until the turn ends -->
                     <sc-if value="{{pl.isSe}}" hint-placeholder-val="{{ false }}">
                       <div title="{{t.seNote}}" style="flex: 0 1 100px; min-width: 0; max-width: 100px; padding-left: 8px; border-left: 1px dashed #3A3655; display: flex; flex-direction: column; gap: 3px">
                         <select class="fld" aria-label="{{t.seSkillPick}}" onChange="{{onSeSkill}}" disabled="{{seNoSkills}}" style="width: 100%; min-width: 0; height: 22px; padding: 0 4px; font-size: 11px">
@@ -923,7 +923,7 @@ html{scroll-behavior:smooth}
 <script src="../assets/sp.js?v=a60a9d0f"></script>
 <script src="../assets/beta-common.js?v=b447606a"></script>
 <script src="../assets/bgm.js?v=a178f801"></script>
-<script src="../assets/dice.js?v=e2c37ad7"></script>
+<script src="../assets/dice.js?v=d4f3c3f4"></script>
 <script>
 function initialSheet() {
   return {
@@ -1230,12 +1230,12 @@ class Component extends DCLogic {
     const was = this.state.dirty;
     this.upd(patch); this.rollSaved(patch, was);
   }
-  /* spend 1 SE on a boost of one kind; the point becomes EX */
+  /* spend 1 SE on a boost of one kind (no EX involved) */
   seUse(kind, sk) {
     const cur = this.state.s, b = cur.boost && cur.boost.kind ? cur.boost : null;
     if (!(cur.se > 0) || (b && b.kind !== kind) || (b && kind === 'skill' && b.sk !== sk)) return;
     const was = this.state.dirty;
-    const patch = Object.assign({ se: cur.se - 1 }, this.exGain(1, cur), { boost: { kind: kind, n: (b ? b.n : 0) + 1, sk: kind === 'skill' ? sk : -1 } });
+    const patch = { se: cur.se - 1, boost: { kind: kind, n: (b ? b.n : 0) + 1, sk: kind === 'skill' ? sk : -1 } };
     this.upd(patch); this.rollSaved(patch, was);
   }
   /* Crisis: IP 0 or 5 Injuries. Roll Force or Sense; a result of 8 means COMA (EX filled to 3), anything less means the character dies */
@@ -1326,10 +1326,9 @@ class Component extends DCLogic {
           if (big) this._senseCheck = true;
           if (g) patch = Object.assign(patch, this.exGain(g, Object.assign({}, cur, patch)));
         }
-        // SE spent on extra dice becomes EX; a pair of [8] gives SE back
+        // SE spent on extra dice (no EX); a pair of [8] gives SE back
         if (sp.se || sp.seUse) patch.se = Math.min(3, Math.max(0, cur.se - (sp.seUse || 0)) + (sp.se || 0));
         if (sp.seUse) {
-          patch = Object.assign(patch, this.exGain(sp.seUse, Object.assign({}, cur, patch)));
           const b = cur.boost && cur.boost.kind === 'dice' ? cur.boost.n : 0;
           patch.boost = { kind: 'dice', n: b + sp.seUse, sk: -1 };
         }
@@ -2140,7 +2139,7 @@ class Component extends DCLogic {
       turnColor: turn.mine ? '#FFD400' : '#8C88A6',
       boostClear: () => { const was = this.state.dirty; this.upd({ boost: null }); this.rollSaved({ boost: null }, was); },
       pools: [
-        { name: 'Surge Energy', flex: '2 1 200px', isEx: false, isSe: true, ls: '.08em', hj: boost.kind ? 'space-between' : 'center', boostOn: !!boost.kind, color: '#C084FC', tip: L('เลือกเพิ่มค่า 1 อย่าง: เพิ่มเต๋า • เพิ่ม PWR+ • อัพสกิล จากนั้นแต้มที่ใช้จะถูกแปลงเป็น EX', 'Pick one upgrade: add a die • PWR+ up • skill up, then the points spent turn into EX'), val: String(s.se), inc: () => this.upd({ se: Math.min(3, this.state.s.se + 1) }), dec: () => this.upd({ se: Math.max(0, this.state.s.se - 1) }) },
+        { name: 'Surge Energy', flex: '2 1 200px', isEx: false, isSe: true, ls: '.08em', hj: boost.kind ? 'space-between' : 'center', boostOn: !!boost.kind, color: '#C084FC', tip: L('เลือกเพิ่มค่า 1 อย่าง: เพิ่มเต๋า • เพิ่ม PWR+ • อัพสกิล', 'Pick one upgrade: add a die • PWR+ up • skill up'), val: String(s.se), inc: () => this.upd({ se: Math.min(3, this.state.s.se + 1) }), dec: () => this.upd({ se: Math.max(0, this.state.s.se - 1) }) },
         { name: 'Exhaustion', flex: '1 1 96px', isSe: false, isEx: true, ls: '.08em', hj: 'center', boostOn: false, color: '#A9A5C2', tip: L('+DC • ใช้แต้มเปลี่ยนเต๋า D8 เป็น D4', '+DC • Spend a point to turn a D8 into a D4'), val: String(s.ex), inc: () => this.upd(this.exGain(1)), dec: () => this.upd({ ex: Math.max(0, this.state.s.ex - 1) }) }
       ],
       skills: rows('skills', ['name', 'lv', 'fx'], { lv: [0, 10] }).map((r, i) => Object.assign(r, {
@@ -2287,7 +2286,7 @@ class Component extends DCLogic {
         seSkillPick: L('เลือกสกิลที่จะเพิ่มเลเวล', 'Skill to level up'),
         seSkillBtn: L('สกิล +1 LV', 'Skill +1 LV'),
         boostClear: L('ล้าง', 'Clear'),
-        seNote: L('เลือกเพิ่มได้อย่างเดียวต่อเทิร์น: เต๋า (ตอนทอย) · PWR+ (รวมไม่เกิน 2) · เลเวลสกิล — แต้ม SE ที่ใช้กลายเป็น EX และบัฟหายเมื่อ CM เลื่อนเทิร์น', 'One boost per turn: dice (when rolling) · PWR+ (max 2 total) · skill level — SE spent becomes EX; the boost ends when the CM moves the turn on'),
+        seNote: L('เลือกเพิ่มได้อย่างเดียวต่อเทิร์น: เต๋า (ตอนทอย) · PWR+ (รวมไม่เกิน 2) · เลเวลสกิล — บัฟหายเมื่อ CM เลื่อนเทิร์น', 'One boost per turn: dice (when rolling) · PWR+ (max 2 total) · skill level — the boost ends when the CM moves the turn on'),
         menuChars: L('ตัวละครของฉัน', 'My Characters'),
         menuSessions: L('Session ของฉัน', 'My Sessions'),
         menuSwitchRole: L('เปลี่ยนเป็น CM', 'Switch to CM'),

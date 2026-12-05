@@ -301,7 +301,7 @@
             if ((o.se || 0) > 0 || st.se) {
               b.appendChild(el('div', { class: 'spd-row' }, [el('span', { class: 'spd-lbl', style: 'color:' + C.purple, text: L('SE → เต๋า', 'SE → dice') }),
                 stepper(st.se, 0, o.seLock ? 0 : (o.se || 0), function (v) { st.se = v; render(); }),
-                el('span', { class: 'spd-note', text: o.seLock ? L('เทิร์นนี้ใช้ SE เพิ่มอย่างอื่นไปแล้ว', 'SE already boosts something else this turn') : L('ใช้ SE เพิ่ม D8 (มี ' + o.se + ') · แต้มที่ใช้กลายเป็น EX', 'Spend SE for extra D8s (' + o.se + ' left) · spent points become EX') })]));
+                el('span', { class: 'spd-note', text: o.seLock ? L('เทิร์นนี้ใช้ SE เพิ่มอย่างอื่นไปแล้ว', 'SE already boosts something else this turn') : L('ใช้ SE เพิ่ม D8 (มี ' + o.se + ')', 'Spend SE for extra D8s (' + o.se + ' left)') })]));
             }
             var cos = (o.cosmic || []).filter(function (c) { return c.n > 0; });
             if (cos.length) {
