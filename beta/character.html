@@ -678,7 +678,7 @@ html{scroll-behavior:smooth}
           <div class="pb">
             <div class="row">
               <div class="field narrow"><label class="lbl" for="spCur">Current</label><input id="spCur" class="fld" type="number" min="0" max="{{s.spMax}}" value="{{s.spCur}}" onInput="{{on.spCur}}" disabled="{{noWm}}"></div>
-              <div class="field narrow"><label class="lbl" for="spMax">Max WM</label><input id="spMax" class="fld" type="number" min="1" max="10" value="{{s.spMax}}" onInput="{{on.spMax}}" disabled="{{noWm}}"></div>
+              <div class="field narrow"><label class="lbl" for="spMax">Max WM</label><input id="spMax" class="fld" type="number" min="1" max="20" value="{{s.spMax}}" onInput="{{on.spMax}}" disabled="{{noWm}}"></div>
               <div class="field narrow"><label class="lbl" for="spPwr">PWR+ <span style="color: #C084FC">{{pwrBoost}}</span></label><input id="spPwr" class="fld" type="number" min="0" max="2" value="{{s.spPwr}}" onInput="{{on.spPwr}}" disabled="{{noWm}}"></div>
               <div class="field narrow"><label class="lbl" for="spRgn">RGN+</label><input id="spRgn" class="fld" type="number" min="0" max="2" value="{{s.spRgn}}" onInput="{{on.spRgn}}" disabled="{{noWm}}"></div>
             </div>
@@ -1543,7 +1543,9 @@ class Component extends DCLogic {
       spPwr: set('spPwr', (v) => clampStr(v, 0, 2)), spRgn: set('spRgn', (v) => clampStr(v, 0, 2)),
       // same for WM: current never goes above MAX WM
       spMax: (e) => {
-        const v = e && e.target ? e.target.value : '', patch = { spMax: v };
+        let v = e && e.target ? e.target.value : '';
+        if (v !== '' && num(v) > 20) { v = '20'; if (e && e.target) e.target.value = v; } // MAX WM tops out at 20, like MAX IP
+        const patch = { spMax: v };
         if (v !== '' && this.state.s.spCur !== '' && num(this.state.s.spCur) > num(v)) patch.spCur = String(Math.max(0, num(v)));
         this.upd(patch);
       },
@@ -1570,7 +1572,7 @@ class Component extends DCLogic {
     // HP / SP clamped values for display (applied on blur-free render)
     const hpMax = Math.max(10, Math.min(20, num(s.hpMax) || 10));
     const hpCur = Math.max(0, Math.min(hpMax, num(s.hpCur)));
-    const spMax = noWm ? 0 : Math.max(1, Math.min(10, num(s.spMax)));
+    const spMax = noWm ? 0 : Math.max(1, Math.min(20, num(s.spMax)));
     const spCur = Math.max(0, Math.min(spMax, num(s.spCur)));
 
     // dynamic rows
