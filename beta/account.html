@@ -193,7 +193,7 @@ html{scroll-behavior:smooth}
                         <div style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 6px">
                           <label style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #A9A5C2">{{pk.sessLabel}}</label>
                           <select class="fld" aria-label="{{pk.sessLabel}}" value="{{pk.sess}}" onChange="{{pk.onSession}}">
-                            <sc-for list="{{pk.sessOpts}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option></sc-for>
+                            <template data-sc="for" list="{{pk.sessOpts}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option></template>
                           </select>
                         </div>
                       </sc-if>
@@ -318,7 +318,7 @@ html{scroll-behavior:smooth}
 </div>
 </template>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="../assets/dc.js?v=2a80bde2"></script>
+<script src="../assets/dc.js?v=6c50985d"></script>
 <script src="../assets/sp.js?v=a60a9d0f"></script>
 <script>
 class Component extends DCLogic {

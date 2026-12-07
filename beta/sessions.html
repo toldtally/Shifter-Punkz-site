@@ -161,18 +161,18 @@ html{scroll-behavior:smooth}
           <div style="flex: 0 1 120px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
             <label for="tLv" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #A9A5C2">{{t.fLv}}</label>
             <select id="tLv" class="fld" onChange="{{onLv}}" aria-describedby="tLvHint" style="min-height: 40px; font-size: 14px; font-family: 'JetBrains Mono', monospace">
-              <sc-for list="{{lvOpts}}" as="lo" hint-placeholder-count="21">
+              <template data-sc="for" list="{{lvOpts}}" as="lo" hint-placeholder-count="21">
                 <option value="{{lo.v}}" selected="{{lo.sel}}">{{lo.label}}</option>
-              </sc-for>
+              </template>
             </select>
             <span id="tLvHint" style="font-size: 11px; color: #8C88A6">{{t.fLvHint}}</span>
           </div>
           <div style="flex: 0 1 160px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
             <label for="tMax" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #A9A5C2">{{t.fMax}}</label>
             <select id="tMax" class="fld" onChange="{{onMax}}" style="min-height: 40px; font-size: 14px">
-              <sc-for list="{{maxOpts}}" as="mo" hint-placeholder-count="5">
+              <template data-sc="for" list="{{maxOpts}}" as="mo" hint-placeholder-count="5">
                 <option value="{{mo.v}}" selected="{{mo.sel}}">{{mo.v}}</option>
-              </sc-for>
+              </template>
             </select>
           </div>
         </div>
@@ -224,9 +224,9 @@ html{scroll-behavior:smooth}
               <span style="padding: 2px 8px; border: 1px solid #3A3655; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #A9A5C2">{{c.type}}</span>
               <sc-if value="{{c.lvEdit}}" hint-placeholder-val="{{ true }}">
                 <select aria-label="{{c.lvLabel}}" title="{{c.lvLabel}}" onChange="{{c.onLv}}" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; color: #2EE6F0; background: #0B0A12; border: 1px solid #2EE6F0; padding: 2px 4px; cursor: pointer">
-                  <sc-for list="{{c.lvOpts}}" as="o" hint-placeholder-count="21">
+                  <template data-sc="for" list="{{c.lvOpts}}" as="o" hint-placeholder-count="21">
                     <option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option>
-                  </sc-for>
+                  </template>
                 </select>
               </sc-if>
               <sc-if value="{{c.lvStatic}}" hint-placeholder-val="{{ false }}">
@@ -288,7 +288,7 @@ html{scroll-behavior:smooth}
 </div>
 </template>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="../assets/dc.js?v=2a80bde2"></script>
+<script src="../assets/dc.js?v=6c50985d"></script>
 <script src="../assets/sp.js?v=a60a9d0f"></script>
 <script src="../assets/beta-common.js?v=b447606a"></script>
 <script>

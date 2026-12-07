@@ -337,7 +337,7 @@ html{scroll-behavior:smooth}
           <sc-if value="{{wHasTargets}}" hint-placeholder-val="{{ true }}">
             <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #A9A5C2">{{t.wTo}}
               <select class="fld" onChange="{{wOnTo}}" style="flex: 1">
-                <sc-for list="{{wTargetOpts}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option></sc-for>
+                <template data-sc="for" list="{{wTargetOpts}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option></template>
               </select>
             </label>
             <textarea class="fld" rows="2" maxlength="1000" aria-label="{{t.wText}}" placeholder="{{t.wText}}" onInput="{{wOnText}}">{{wText}}</textarea>
@@ -590,18 +590,18 @@ html{scroll-behavior:smooth}
               <sc-if value="{{cpdDiv}}" hint-placeholder-val="{{ false }}">
                 <div class="field" style="flex: 1"><label class="lbl" for="fDivision">Division</label>
                   <select id="fDivision" class="fld" onChange="{{onDivision}}" disabled="{{divLocked}}" aria-describedby="fDivisionHint" style="color: {{divColor}}">
-                    <sc-for list="{{divOpts}}" as="dv" hint-placeholder-count="5">
+                    <template data-sc="for" list="{{divOpts}}" as="dv" hint-placeholder-count="5">
                       <option value="{{dv.v}}" selected="{{dv.sel}}">{{dv.label}}</option>
-                    </sc-for>
+                    </template>
                   </select>
                   <span id="fDivisionHint" style="display: block; margin-top: 6px; font-size: 12px; color: #A9A5C2">{{divHint}}</span>
                 </div>
                 <sc-if value="{{hasDivSkills}}" hint-placeholder-val="{{ false }}">
                   <div class="field" style="flex: 1"><label class="lbl" for="fDivSkill">{{t.divSkill}}</label>
                     <select id="fDivSkill" class="fld" onChange="{{onDivSkill}}" disabled="{{divLocked}}" aria-describedby="fDivSkillFx">
-                      <sc-for list="{{divSkillOpts}}" as="ds" hint-placeholder-count="5">
+                      <template data-sc="for" list="{{divSkillOpts}}" as="ds" hint-placeholder-count="5">
                         <option value="{{ds.v}}" selected="{{ds.sel}}" disabled="{{ds.off}}">{{ds.label}}</option>
-                      </sc-for>
+                      </template>
                     </select>
                     <span id="fDivSkillFx" style="display: block; margin-top: 6px; font-size: 12.5px; line-height: 1.55; color: {{divSkillColor}}">{{divSkillFx}}</span>
                   </div>
@@ -778,7 +778,7 @@ html{scroll-behavior:smooth}
                     <sc-if value="{{pl.isSe}}" hint-placeholder-val="{{ false }}">
                       <div title="{{t.seNote}}" style="flex: 0 1 100px; min-width: 0; max-width: 100px; padding-left: 8px; border-left: 1px dashed #3A3655; display: flex; flex-direction: column; gap: 3px">
                         <select class="fld" aria-label="{{t.seSkillPick}}" onChange="{{onSeSkill}}" disabled="{{seNoSkills}}" style="width: 100%; min-width: 0; height: 22px; padding: 0 4px; font-size: 11px">
-                        <sc-for list="{{seSkillOpts}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option></sc-for>
+                        <template data-sc="for" list="{{seSkillOpts}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option></template>
                       </select>
                         <button type="button" class="btn sm" onClick="{{seUseSkill}}" disabled="{{seSkillOff}}" title="{{t.seSkillTip}}" style="width: 100%; display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 0 4px; font-size: 10.5px; border-color: #C084FC; color: #C084FC">LV+1</button>
                         <sc-if value="{{sePwrShow}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn sm" onClick="{{seUsePwr}}" disabled="{{sePwrOff}}" title="{{t.sePwrTip}}" style="width: 100%; display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 0 4px; font-size: 10.5px; border-color: #C084FC; color: #C084FC">PWR+1</button></sc-if>
@@ -806,15 +806,15 @@ html{scroll-behavior:smooth}
               <div style="border-bottom: 1px solid #2A2740; padding: 8px 0; display: flex; flex-direction: column; gap: 6px">
                 <div class="rowline" style="grid-template-columns: .5fr 1fr 52px 28px; align-items: start; margin: 0">
                   <select class="fld" aria-label="Cosmic type" onChange="{{r.on_type}}" disabled="{{r.rmOff}}" style="color: {{r.typeColor}}; min-width: 0">
-                    <sc-for list="{{r.typeOpts}}" as="o" hint-placeholder-count="9">
+                    <template data-sc="for" list="{{r.typeOpts}}" as="o" hint-placeholder-count="9">
                       <option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option>
-                    </sc-for>
+                    </template>
                   </select>
                   <sc-if value="{{r.namePick}}" hint-placeholder-val="{{ true }}">
                     <select class="fld" aria-label="Cosmic name" onChange="{{r.on_name}}" disabled="{{r.nameOff}}" style="color: {{r.nameColor}}; min-width: 0">
-                      <sc-for list="{{r.nameOpts}}" as="o" hint-placeholder-count="9">
+                      <template data-sc="for" list="{{r.nameOpts}}" as="o" hint-placeholder-count="9">
                         <option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option>
-                      </sc-for>
+                      </template>
                     </select>
                   </sc-if>
                   <sc-if value="{{r.nameFree}}" hint-placeholder-val="{{ false }}">
@@ -919,7 +919,7 @@ html{scroll-behavior:smooth}
 </div>
 </template>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="../assets/dc.js?v=2a80bde2"></script>
+<script src="../assets/dc.js?v=6c50985d"></script>
 <script src="../assets/sp.js?v=a60a9d0f"></script>
 <script src="../assets/beta-common.js?v=b447606a"></script>
 <script src="../assets/bgm.js?v=a178f801"></script>

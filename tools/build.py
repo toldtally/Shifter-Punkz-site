@@ -295,6 +295,16 @@ def hide_emails(body, js):
     return body
 
 
+def select_safe(body):
+    """Safari and Firefox drop unknown tags like <sc-for> inside <select> while parsing, leaving one blank
+    option. Inside a select, write them as <template data-sc="for|if"> (allowed there); dc.js reads both."""
+    def fix(m):
+        t = m.group(0)
+        t = re.sub(r"<sc-(for|if)\b", lambda x: '<template data-sc="%s"' % x.group(1), t)
+        return re.sub(r"</sc-(?:for|if)>", "</template>", t)
+    return re.sub(r"<select\b.*?</select>", fix, body, flags=re.S)
+
+
 def build(cfg):
     name, out = cfg["src"], cfg["out"]
     src = (SRC / name).read_text(encoding="utf-8")
@@ -381,7 +391,7 @@ def build(cfg):
 <body>
 <div id="app"></div>
 <template id="dc-tpl">
-{body}
+{select_safe(body)}
 </template>
 {scripts}<script>
 {js}

@@ -157,9 +157,9 @@ html{scroll-behavior:smooth}
         <label for="mm-addpc" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{t.addPc}}</label>
         <select id="mm-addpc" class="fld" onChange="{{addPc}}" disabled="{{pcPoolOff}}" style="width: auto; min-height: 44px; padding: 0 10px; border-color: #2EE6F0; color: #2EE6F0; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 14px; cursor: pointer">
           <option value="" selected>{{pcPoolLabel}}</option>
-          <sc-for list="{{pcPool}}" as="pp" hint-placeholder-count="2">
+          <template data-sc="for" list="{{pcPool}}" as="pp" hint-placeholder-count="2">
             <option value="{{pp.id}}">{{pp.label}}</option>
-          </sc-for>
+          </template>
         </select>
       </div>
     </div>
@@ -309,9 +309,9 @@ html{scroll-behavior:smooth}
             <div style="display: flex; flex-direction: column; gap: 4px">
               <label for="npc-gang" class="lbl">{{t.gang}}</label>
               <select id="npc-gang" class="fld" onChange="{{ed.onGang}}">
-                <sc-for list="{{ed.gangOpts}}" as="go" hint-placeholder-count="3">
+                <template data-sc="for" list="{{ed.gangOpts}}" as="go" hint-placeholder-count="3">
                   <option value="{{go.v}}" selected="{{go.sel}}">{{go.label}}</option>
-                </sc-for>
+                </template>
               </select>
             </div>
             <!-- STATUS: CM only. REP x2 = points to spend; costs follow the player sheet -->
@@ -363,17 +363,17 @@ html{scroll-behavior:smooth}
                   <div style="display: flex; flex-wrap: wrap; gap: 6px">
                     <sc-if value="{{st.cosPick}}" hint-placeholder-val="{{ true }}">
                       <select id="st-cos" class="fld" value="{{st.cosKey}}" onChange="{{st.onCosKey}}" style="flex: 1; min-width: 0">
-                        <sc-for list="{{st.cosOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option></sc-for>
+                        <template data-sc="for" list="{{st.cosOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option></template>
                       </select>
                     </sc-if>
                     <sc-if value="{{st.cosTyped}}" hint-placeholder-val="{{ false }}">
                       <select class="fld" aria-label="Cosmic Type" value="{{st.cosType}}" onChange="{{st.onCosType}}" style="flex: 1; min-width: 0">
-                        <sc-for list="{{st.cosTypeOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option></sc-for>
+                        <template data-sc="for" list="{{st.cosTypeOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option></template>
                       </select>
                       <input id="st-cos" class="fld" type="text" maxlength="60" value="{{st.cosName}}" onInput="{{st.onCosName}}" placeholder="{{st.cosNamePh}}" style="order: -1; flex: 1 1 100%; min-width: 0">
                     </sc-if>
                     <select class="fld" aria-label="{{st.cosTitle}} level" value="{{st.cosLv}}" onChange="{{st.onCosLv}}" style="width: auto">
-                      <sc-for list="{{st.cosLvs}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option></sc-for>
+                      <template data-sc="for" list="{{st.cosLvs}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option></template>
                     </select>
                   </div>
                   <sc-if value="{{st.cosHasInfo}}" hint-placeholder-val="{{ false }}">
@@ -388,10 +388,10 @@ html{scroll-behavior:smooth}
                   <div style="display: flex; flex-direction: column; gap: 4px">
                     <div style="display: flex; gap: 6px">
                       <select class="fld" aria-label="{{k.aria}}" value="{{k.n}}" onChange="{{k.onName}}" style="flex: 1; min-width: 0">
-                        <sc-for list="{{k.opts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option></sc-for>
+                        <template data-sc="for" list="{{k.opts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option></template>
                       </select>
                       <select class="fld" aria-label="{{k.aria}} level" value="{{k.lv}}" onChange="{{k.onLv}}" disabled="{{k.lvOff}}" style="width: auto">
-                        <sc-for list="{{k.lvs}}" as="o" hint-placeholder-count="1"><option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option></sc-for>
+                        <template data-sc="for" list="{{k.lvs}}" as="o" hint-placeholder-count="1"><option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option></template>
                       </select>
                     </div>
                     <sc-if value="{{k.hasFx}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; line-height: 1.5; color: #8C88A6">{{k.fx}}</span></sc-if>
@@ -543,7 +543,7 @@ html{scroll-behavior:smooth}
 </div>
 </template>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="../assets/dc.js?v=2a80bde2"></script>
+<script src="../assets/dc.js?v=6c50985d"></script>
 <script src="../assets/sp.js?v=a60a9d0f"></script>
 <script src="../assets/beta-common.js?v=b447606a"></script>
 <script>

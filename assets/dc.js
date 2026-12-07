@@ -48,6 +48,8 @@
     if (node.nodeType === 3) { out.push(document.createTextNode(fill(node.nodeValue, scope))); return; }
     if (node.nodeType !== 1) return;
     var tag = node.localName;
+    // inside a <select> the build writes <sc-for>/<sc-if> as <template data-sc="for|if"> so every browser keeps them
+    if (tag === 'template' && node.getAttribute('data-sc')) tag = 'sc-' + node.getAttribute('data-sc');
     if (tag === 'sc-for') {
       var list = lookup(scope, wholeHole(node.getAttribute('list')) || '') || [];
       var as = node.getAttribute('as') || 'item';

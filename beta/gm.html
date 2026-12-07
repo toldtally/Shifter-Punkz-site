@@ -186,9 +186,9 @@ html{scroll-behavior:smooth}
               <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: #8C88A6">SESSION LV</span>
               <sc-if value="{{lvEdit}}" hint-placeholder-val="{{ true }}">
                 <select aria-label="Session Lv" onChange="{{onLv}}" style="font-family: 'JetBrains Mono', monospace; font-size: 16px; color: #2EE6F0; background: #0B0A12; border: 1px solid #3A3655; padding: 0 2px; cursor: pointer">
-                  <sc-for list="{{lvOpts}}" as="o" hint-placeholder-count="21">
+                  <template data-sc="for" list="{{lvOpts}}" as="o" hint-placeholder-count="21">
                     <option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option>
-                  </sc-for>
+                  </template>
                 </select>
               </sc-if>
               <sc-if value="{{lvFixed}}" hint-placeholder-val="{{ false }}">
@@ -376,7 +376,7 @@ html{scroll-behavior:smooth}
                     <textarea class="fld" rows="3" maxlength="1000" aria-label="{{t.clueText}}" placeholder="{{t.clueText}}" onInput="{{p.clueOnText}}">{{p.clueText}}</textarea>
                     <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #A9A5C2">{{t.clueImg}}
                       <select class="fld" onChange="{{p.clueOnImg}}">
-                        <sc-for list="{{p.clueImgs}}" as="ci" hint-placeholder-count="2"><option value="{{ci.v}}" selected="{{ci.sel}}">{{ci.label}}</option></sc-for>
+                        <template data-sc="for" list="{{p.clueImgs}}" as="ci" hint-placeholder-count="2"><option value="{{ci.v}}" selected="{{ci.sel}}">{{ci.label}}</option></template>
                       </select>
                     </label>
                     <sc-if value="{{p.clueHasImg}}" hint-placeholder-val="{{ false }}"><img src="{{p.clueImg}}" alt="" style="display: block; max-width: 100%; max-height: 140px; object-fit: contain; align-self: flex-start; border: 1px solid #2A2740"></sc-if>
@@ -756,7 +756,7 @@ html{scroll-behavior:smooth}
 </div>
 </template>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="../assets/dc.js?v=2a80bde2"></script>
+<script src="../assets/dc.js?v=6c50985d"></script>
 <script src="../assets/sp.js?v=a60a9d0f"></script>
 <script src="../assets/beta-common.js?v=b447606a"></script>
 <script src="../assets/bgm.js?v=a178f801"></script>
