@@ -127,8 +127,12 @@
       var nv = b.getAttribute('value');
       if (a.value !== nv) a.value = nv;
     }
+    // a textarea filled by its text (not a value attribute): once typed in, the browser stops showing new text,
+    // so when the rendered text itself changes (e.g. switching to another note) put it on screen too
+    var taNew = a.tagName === 'TEXTAREA' && !b.hasAttribute('value') && a.textContent !== b.textContent ? b.textContent : null;
     // data-dc-keep: a box filled by outside code (e.g. the Turnstile widget) keeps its children
     if (!a.hasAttribute('data-dc-keep')) morphKids(a, b);
+    if (taNew != null && a.value !== taNew) a.value = taNew;
     // a select the user has touched ignores option "selected" attributes: set the choice directly
     if (a.tagName === 'SELECT') {
       var want = b.hasAttribute('value') ? b.getAttribute('value') : null;
