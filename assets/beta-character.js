@@ -31,7 +31,9 @@
     componentWillUnmount() { this.unsub(); if (this._bgm) this._bgm.close(); }
 
     th() { return this.state.lang !== 'en'; }
-    factorLocked() { var seat = this.state.seat; return !!(seat && this.state.charId && seat.character_id === this.state.charId); }
+    // Faction, Division and stats lock once the CM has started the session (live or paused), not on joining
+    inPlay(seat) { seat = seat === undefined ? this.state.seat : seat; return !!(seat && seat.sessions && (seat.sessions.status === 'live' || seat.sessions.status === 'paused')); }
+    factorLocked() { var seat = this.state.seat; return !!(seat && this.state.charId && seat.character_id === this.state.charId && this.inPlay(seat)); }
     /* the picture the CM has up for this sheet's session (sessions.scene, kept fresh by realtime) */
     sceneNow() {
       var seat = this.state.seat;
@@ -58,8 +60,8 @@
       var m = await sb.from('session_members').select('session_id, character_id, format, sessions(id, name, invite_code, status, bgm, format, scene, level, encounter, turn, round, turn_order, play_count, turn_based), characters(name)').eq('user_id', this.state.profile.id);
       var seats = (m.data || []).filter(function (x) { return x.sessions; });
       var seat = seats.find((x) => x.character_id === this.state.charId) || null;
-      // the stat lock follows the seat (the server sets it on join and clears it on leaving): mirror it without marking the sheet dirty
-      if (this.state.s && !!this.state.s.statLock !== !!seat) this.setState({ s: Object.assign({}, this.state.s, { statLock: !!seat }) });
+      // the stat lock follows the started session (the server sets it): mirror it without marking the sheet dirty
+      if (this.state.s && !!this.state.s.statLock !== this.inPlay(seat)) this.setState({ s: Object.assign({}, this.state.s, { statLock: this.inPlay(seat) }) });
       if (!seat && (this.state.clues || []).length) this.setState({ clues: [], clueOpen: false, clueAt: null });
       if (!seat) this.setState({ whisperOn: false, wOpen: false, whispers: [], wTargets: [] });
       this.setState({ seats: seats, seat: seat, conflict: null, tbl: Object.assign({}, this.state.tbl, {
@@ -139,6 +141,8 @@
         .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'sessions', filter: 'id=eq.' + sess.id }, (p) => {
           var row = p.new || {};
           this.setState({ seat: Object.assign({}, this.state.seat, { sessions: Object.assign({}, this.state.seat.sessions, row) }) });
+          // the CM started / paused / stopped the session: the stat lock follows
+          if ('status' in row && this.state.s && !!this.state.s.statLock !== this.inPlay()) this.setState({ s: Object.assign({}, this.state.s, { statLock: this.inPlay() }) });
           if (row.bgm) this.onBgm(Object.assign({ type: 'state' }, row.bgm));
           // the CM moved the turn on: Surge Energy boosts end
           if ('turn' in row) {
