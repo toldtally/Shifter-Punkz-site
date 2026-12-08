@@ -920,7 +920,7 @@ html{scroll-behavior:smooth}
 </template>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../assets/dc.js?v=6c50985d"></script>
-<script src="../assets/sp.js?v=cce57482"></script>
+<script src="../assets/sp.js?v=bdeb6517"></script>
 <script src="../assets/beta-common.js?v=b447606a"></script>
 <script src="../assets/bgm.js?v=a178f801"></script>
 <script src="../assets/dice.js?v=d507878c"></script>
@@ -2014,7 +2014,7 @@ class Component extends DCLogic {
         }
         this.upd(this.repLog(patch, d + L(' · คืน Basic Ability', ' · Basic Ability back')));
       },
-      divHint: this.factorLocked() ? L('ล็อก Division ไว้ตั้งแต่ CM เริ่ม session · เปลี่ยนได้เมื่อ session ไม่ได้เล่นอยู่', 'Division is locked once the CM starts the session. You can change it when the session isn\'t running.') : DIVISIONS[s.traitName] ? L('ได้ +1 ' + DIVISIONS[s.traitName].charAt(0).toUpperCase() + DIVISIONS[s.traitName].slice(1) + ' ใน Basic Ability ทันที', '+1 ' + DIVISIONS[s.traitName].charAt(0).toUpperCase() + DIVISIONS[s.traitName].slice(1) + ' to Basic Ability right away') : L('แต่ละ Division ให้ +1 กับ Basic Ability หนึ่งค่า', 'Each Division adds +1 to one Basic Ability'),
+      divHint: this.factorLocked() ? L('ล็อก Division ไว้ตั้งแต่ CM เริ่ม session · เปลี่ยนได้ตอน CM พักหรือหยุด session', 'Division is locked once the CM starts the session. You can change it while the session is paused or stopped.') : DIVISIONS[s.traitName] ? L('ได้ +1 ' + DIVISIONS[s.traitName].charAt(0).toUpperCase() + DIVISIONS[s.traitName].slice(1) + ' ใน Basic Ability ทันที', '+1 ' + DIVISIONS[s.traitName].charAt(0).toUpperCase() + DIVISIONS[s.traitName].slice(1) + ' to Basic Ability right away') : L('แต่ละ Division ให้ +1 กับ Basic Ability หนึ่งค่า', 'Each Division adds +1 to one Basic Ability'),
       traitPh: cpd ? L('ชื่อหน่วยงานที่สังกัด (Division)', 'Your Division') : L('ชื่อ Trait', 'Trait name'),
       notCpd: !cpd,
       isCpd: cpd,
@@ -2335,8 +2335,8 @@ class Component extends DCLogic {
         wPrivate: L('เห็นแค่คุณกับผู้รับ (CM ไม่เห็น)', 'Only you and them (not the CM)'),
         clueTitle: 'Clue', clueNew: L('มี Clue ใหม่', 'New clue'), clueOlder: L('Clue ก่อนหน้า', 'Older clue'), clueNewer: L('Clue ถัดไป', 'Newer clue'), clueClose: L('ปิด Clue', 'Close clue'),
         clueOnly: L('CM ส่ง Clue นี้ถึงคุณคนเดียว ผู้เล่นคนอื่นไม่เห็น', 'The CM sent this clue to you alone; other players can\'t see it'),
-        skillLockNote: L('ล็อกตั้งแต่ CM เริ่ม session · ซื้อหรืออัปสกิลด้วย REP ได้ · ลบหรือเปลี่ยนสกิลได้เมื่อ session ไม่ได้เล่นอยู่', 'Locked once the CM starts the session · you can still buy or level up skills with REP · remove or swap skills when the session isn\'t running'),
-        factorLock: L('ล็อก Faction' + (this.state.s.factor === 'cpd' ? ' และ Division' : '') + ' ไว้ตั้งแต่ CM เริ่ม session · เปลี่ยนได้เมื่อ session ไม่ได้เล่นอยู่', 'Faction is locked once the CM starts the session. You can change it when the session isn\'t running.'),
+        skillLockNote: L('ล็อกตั้งแต่ CM เริ่ม session · ซื้อหรืออัปสกิลด้วย REP ได้ · ลบหรือเปลี่ยนสกิลได้ตอน CM พักหรือหยุด session', 'Locked once the CM starts the session · you can still buy or level up skills with REP · remove or swap skills while the session is paused or stopped'),
+        factorLock: L('ล็อก Faction' + (this.state.s.factor === 'cpd' ? ' และ Division' : '') + ' ไว้ตั้งแต่ CM เริ่ม session · เปลี่ยนได้ตอน CM พักหรือหยุด session', 'Faction is locked once the CM starts the session. You can change it while the session is paused or stopped.'),
         cpdNoWm: L('C.P.D. ไม่มีพลังคอสมิค — ไม่มี WM', 'C.P.D. has no cosmic power — no WM'),
         dcTip: L('DC ที่ต้องทอยให้ผ่าน', 'DC to beat'),
         encFine: L('ไม่มีสถานะผิดปกติ', 'NO ABNORMAL STATUS'),
@@ -2364,6 +2364,6 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script src="../assets/beta-character.js?v=5a1c290d"></script>
+<script src="../assets/beta-character.js?v=c9a18b49"></script>
 </body>
 </html>

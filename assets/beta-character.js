@@ -31,8 +31,8 @@
     componentWillUnmount() { this.unsub(); if (this._bgm) this._bgm.close(); }
 
     th() { return this.state.lang !== 'en'; }
-    // Faction, Division and stats lock once the CM has started the session (live or paused), not on joining
-    inPlay(seat) { seat = seat === undefined ? this.state.seat : seat; return !!(seat && seat.sessions && (seat.sessions.status === 'live' || seat.sessions.status === 'paused')); }
+    // Faction, Division and stats lock only while the CM has the session running (not on joining, not while paused)
+    inPlay(seat) { seat = seat === undefined ? this.state.seat : seat; return !!(seat && seat.sessions && seat.sessions.status === 'live'); }
     factorLocked() { var seat = this.state.seat; return !!(seat && this.state.charId && seat.character_id === this.state.charId && this.inPlay(seat)); }
     /* the picture the CM has up for this sheet's session (sessions.scene, kept fresh by realtime) */
     sceneNow() {
