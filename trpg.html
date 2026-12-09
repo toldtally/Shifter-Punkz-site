@@ -866,13 +866,13 @@ class Component extends DCLogic {
         { name: 'Sense', desc: L('สติสัมปชัญญะ ความรู้สึก ความทรงจำ และสัญชาตญาณ', 'Awareness, feeling, memory and instinct.') }
       ],
       results: [
-        { face: '[1]', color: '#FF2E88', desc: L('Critical Failed · ลดค่าสูงสุดลง 1 ต่อหน้า [1]', 'Critical failure · −1 to your highest per [1]') },
-        { face: '[2–3]', color: '#FF7A3D', desc: L('ล้มเหลว หรือสำเร็จบางส่วนแต่ต้องเสียบางอย่าง', 'Failure, or partial success at a cost') },
-        { face: '[4–5]', color: '#D8D6E8', desc: L('สำเร็จแบบง่ายๆ', 'Success') },
-        { face: '[6–7]', color: '#2EE6F0', desc: L('สำเร็จด้วยความพยายามที่มากขึ้น', 'Success through greater effort') },
-        { face: '[8]', color: '#FFD400', desc: L('สำเร็จสมบูรณ์ (Critical)', 'Complete success (critical)') },
-        { face: L('คู่ [2–7]', 'Pair [2–7]'), color: '#9A97B0', desc: L('เพิ่มค่าของเลขที่ซ้ำขึ้น 1', 'The matched number goes up by 1') },
-        { face: L('คู่ [8]', 'Pair [8]'), color: '#9A97B0', desc: L('ได้ Surge Energy +1 ต่อคู่', '+1 Surge Energy per pair') }
+        { face: '[1]', color: '#FF2E88', desc: L('Critical Failed · ลดค่าเต๋าสูงสุดลง 1 ต่อหน้า [1] ที่ออก', 'Critical failure · −1 to your highest die for each [1] rolled') },
+        { face: '[2–3]', color: '#FF7A3D', desc: L('Failed', 'Failed') },
+        { face: '[4–5]', color: '#D8D6E8', desc: L('สำเร็จบางส่วน และต้องเสียบางอย่าง', 'Partial success, at a cost') },
+        { face: '[6–7]', color: '#2EE6F0', desc: L('สำเร็จแบบง่ายๆ / สำเร็จจากความสามารถและความชำนาญเฉพาะ', 'Success, easily or through your own skill and expertise') },
+        { face: '[8]', color: '#FFD400', desc: L('สำเร็จโดยสมบูรณ์ (CRITICAL) · ระดับ HARD ROLL', 'Complete success (CRITICAL) · HARD ROLL tier') },
+        { face: L('คู่ [2–7]', 'Pair [2–7]'), color: '#9A97B0', desc: L('เพิ่มค่าเต๋าที่ซ้ำกันขึ้น 1', 'The matching dice go up by 1') },
+        { face: L('คู่ [8]', 'Pair [8]'), color: '#9A97B0', desc: L('เพิ่ม 1 SE ต่อ 1 คู่', '+1 SE per pair') }
       ],
       resources: [
         { code: 'IP', color: '#4ADE80', name: 'Integrity Point', desc: L('ความเสถียรของร่างกาย เริ่ม 10 สูงสุด 20', 'Bodily stability. Starts at 10, max 20.') },
