@@ -1791,7 +1791,8 @@ class Component extends DCLogic {
         // private notes between players in the same session (the CM doesn't see them)
         const DEMO_T = [{ id: 'demo-kaew', name: 'Kaew' }, { id: 'demo-bai', name: 'Bai Long' }];
         const tg = this.state.wTargets || DEMO_T, ws = this.state.whispers || [], pad = (x) => (x < 10 ? '0' : '') + x;
-        const to = tg.some((x) => x.id === this.state.wTo) ? this.state.wTo : (tg[0] ? tg[0].id : '');
+        // '*' sends the same message to every other player at the table
+        const to = this.state.wTo === '*' && tg.length > 1 ? '*' : tg.some((x) => x.id === this.state.wTo) ? this.state.wTo : (tg[0] ? tg[0].id : '');
         return {
           wOn: this.state.whisperOn !== false, wShow: this.state.whisperOn !== false && !!this.state.wOpen, wOpenAttr: this.state.wOpen ? 'true' : 'false',
           wUnseen: ws.some((x) => !x.mine && !x.seen), wEmpty: !ws.length,
@@ -1799,7 +1800,7 @@ class Component extends DCLogic {
             body: x.body, align: x.mine ? 'flex-end' : 'flex-start', bg: x.mine ? 'rgba(46,230,240,0.08)' : '#0B0A12', bd: x.mine ? 'rgba(46,230,240,0.4)' : '#3A3655', fg: x.mine ? '#2EE6F0' : '#FFD400',
             head: (x.mine ? L('ถึง ', 'TO ') : L('จาก ', 'FROM ')) + (x.who || '?') + ' · ' + tm }; }),
           wHasTargets: tg.length > 0, wNoTargets: !tg.length,
-          wTargetOpts: tg.map((x) => ({ v: x.id, label: x.name, sel: x.id === to })),
+          wTargetOpts: tg.map((x) => ({ v: x.id, label: x.name, sel: x.id === to })).concat(tg.length > 1 ? [{ v: '*', label: L('ทุกคนในโต๊ะ (' + tg.length + ' คน)', 'Everyone at the table (' + tg.length + ')'), sel: to === '*' }] : []),
           wText: this.state.wText || '', wErr: this.state.wErr || '', wBusy: !!this.state.wBusy,
           wToggle: () => { if (!this.state.wOpen && this.wOpened) this.wOpened(); this.setState({ clueOpen: false, wOpen: !this.state.wOpen, wErr: '', whispers: ws.map((x) => (x.mine || x.seen ? x : Object.assign({}, x, { seen: true }))) }); this.wScroll(); },
           wOnTo: (e) => this.setState({ wTo: e.target.value, wErr: '' }),
@@ -1809,7 +1810,7 @@ class Component extends DCLogic {
             const body = String(this.state.wText || '').trim();
             if (!body) return this.setState({ wErr: L('พิมพ์ข้อความก่อน', 'Type a message first') });
             if (!to) return;
-            this.sendWhisper(to, (tg.find((x) => x.id === to) || {}).name || '', body);
+            this.sendWhisper(to, to === '*' ? L('ทุกคน', 'everyone') : (tg.find((x) => x.id === to) || {}).name || '', body);
           }
         };
       })(),
@@ -2364,6 +2365,6 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script src="../assets/beta-character.js?v=c9a18b49"></script>
+<script src="../assets/beta-character.js?v=641b1a7c"></script>
 </body>
 </html>

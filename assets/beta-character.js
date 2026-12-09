@@ -80,7 +80,14 @@
       this.loadWhisperTargets(sid);
       var r = await sb.from('session_whispers').select('id, from_user, to_user, from_name, to_name, from_char, body, created_at').eq('session_id', sid).order('created_at', { ascending: true }).limit(200);
       if (r.error) return;
-      this.setState({ whisperOn: true, whispers: (r.data || []).map((w) => this.wRow(w)) });
+      // a message sent to everyone is one row per player (same sender, body and time): show it once
+      var rows = [], seen = {};
+      (r.data || []).forEach((w) => {
+        var mine = w.from_user === this.state.profile.id, k = mine ? w.created_at + '|' + w.body : null;
+        if (k && seen[k]) { seen[k].who += ', ' + (w.to_name || '?'); return; }
+        var row = this.wRow(w); rows.push(row); if (k) seen[k] = row;
+      });
+      this.setState({ whisperOn: true, whispers: rows });
     }
     async loadWhisperTargets(sid) {
       var r = await sb.rpc('whisper_targets', { p_session: sid });
@@ -92,7 +99,8 @@
       var th = this.state.lang !== 'en', seat = this.state.seat;
       if (!seat || this.state.wBusy) return;
       this.setState({ wBusy: true, wErr: '' });
-      var r = await sb.rpc('send_whisper', { p_session: seat.session_id, p_to_character: toId, p_body: body });
+      var all = toId === '*';
+      var r = all ? await sb.rpc('send_whisper_all', { p_session: seat.session_id, p_body: body }) : await sb.rpc('send_whisper', { p_session: seat.session_id, p_to_character: toId, p_body: body });
       if (r.error) {
         var m = r.error.message || '';
         var msg = /TARGET_NOT_SEATED/.test(m) ? (th ? 'ผู้เล่นคนนี้ไม่ได้อยู่ใน session แล้ว' : 'That player has left the session')
@@ -103,7 +111,7 @@
         if (/TARGET_NOT_SEATED/.test(m)) this.loadWhisperTargets(seat.session_id);
         return;
       }
-      var row = { id: r.data, mine: true, who: toName, body: body, at: Date.now(), seen: true };
+      var row = { id: all ? 'all-' + Date.now() : r.data, mine: true, who: all ? (th ? 'ทุกคนในโต๊ะ' : 'everyone at the table') : toName, body: body, at: Date.now(), seen: true };
       this.setState({ wBusy: false, wText: '', wTo: toId, whispers: (this.state.whispers || []).filter((x) => x.id !== r.data).concat([row]) });
       this.wScroll();
     }
