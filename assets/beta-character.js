@@ -111,7 +111,7 @@
         if (/TARGET_NOT_SEATED/.test(m)) this.loadWhisperTargets(seat.session_id);
         return;
       }
-      var row = { id: all ? 'all-' + Date.now() : r.data, mine: true, who: all ? (th ? 'ทุกคนในโต๊ะ' : 'everyone at the table') : toName, body: body, at: Date.now(), seen: true };
+      var row = { id: all ? 'all-' + Date.now() : r.data, mine: true, who: all ? (th ? 'ทุกคน' : 'everyone') : toName, body: body, at: Date.now(), seen: true };
       this.setState({ wBusy: false, wText: '', wTo: toId, whispers: (this.state.whispers || []).filter((x) => x.id !== r.data).concat([row]) });
       this.wScroll();
     }

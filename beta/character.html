@@ -1800,7 +1800,7 @@ class Component extends DCLogic {
             body: x.body, align: x.mine ? 'flex-end' : 'flex-start', bg: x.mine ? 'rgba(46,230,240,0.08)' : '#0B0A12', bd: x.mine ? 'rgba(46,230,240,0.4)' : '#3A3655', fg: x.mine ? '#2EE6F0' : '#FFD400',
             head: (x.mine ? L('ถึง ', 'TO ') : L('จาก ', 'FROM ')) + (x.who || '?') + ' · ' + tm }; }),
           wHasTargets: tg.length > 0, wNoTargets: !tg.length,
-          wTargetOpts: tg.map((x) => ({ v: x.id, label: x.name, sel: x.id === to })).concat(tg.length > 1 ? [{ v: '*', label: L('ทุกคนในโต๊ะ (' + tg.length + ' คน)', 'Everyone at the table (' + tg.length + ')'), sel: to === '*' }] : []),
+          wTargetOpts: tg.map((x) => ({ v: x.id, label: x.name, sel: x.id === to })).concat(tg.length > 1 ? [{ v: '*', label: L('ทุกคน (' + tg.length + ' คน)', 'Everyone (' + tg.length + ')'), sel: to === '*' }] : []),
           wText: this.state.wText || '', wErr: this.state.wErr || '', wBusy: !!this.state.wBusy,
           wToggle: () => { if (!this.state.wOpen && this.wOpened) this.wOpened(); this.setState({ clueOpen: false, wOpen: !this.state.wOpen, wErr: '', whispers: ws.map((x) => (x.mine || x.seen ? x : Object.assign({}, x, { seen: true }))) }); this.wScroll(); },
           wOnTo: (e) => this.setState({ wTo: e.target.value, wErr: '' }),
@@ -2365,6 +2365,6 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script src="../assets/beta-character.js?v=641b1a7c"></script>
+<script src="../assets/beta-character.js?v=c9f0207e"></script>
 </body>
 </html>
