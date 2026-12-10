@@ -119,11 +119,12 @@
     var ones = [], rest = [];
     dice.forEach(function (d, i) { (d.v === 1 ? ones : rest).push(i); });
     if (!rest.length) return { r: dice.length ? 1 : 0, from: ones.slice(0, 1), k: 1, v: 1, n1: ones.length, cut: null };
-    var top = rest[0];
-    rest.forEach(function (i) { if (dice[i].v > dice[top].v) top = i; });
+    // each [1] knocks out the highest die still standing; the result counts what is left
+    var gone = rest.slice().sort(function (a, b) { return dice[b].v - dice[a].v; }).slice(0, ones.length);
+    rest = rest.filter(function (i) { return gone.indexOf(i) === -1; });
+    var cut = gone.length ? { gone: gone, vals: gone.map(function (i) { return dice[i].v; }) } : null;
+    if (!rest.length) return { r: 1, from: ones.slice(0, 1), k: 1, v: 1, n1: ones.length, cut: cut };
     var val = {}; rest.forEach(function (i) { val[i] = dice[i].v; });
-    var cut = null;
-    if (ones.length) { val[top] = Math.max(1, dice[top].v - ones.length); cut = { i: top, from: dice[top].v, to: val[top] }; }
     // matching dice merge into one die worth +1 per extra die (capped at the top face); a merged die that
     // then matches another die merges again, e.g. 5,5,6 → 6,6 → 7
     var ents = rest.map(function (i) { return { v: val[i], cap: dice[i].s, idx: [i] }; });
@@ -154,9 +155,9 @@
   function why(dice, sc, th) {
     if (!dice.length) return '';
     if (sc.n1 && !sc.cut) return th ? 'ออก [1] ทุกลูก → 1' : 'All [1]s → 1';
-    // each [1] takes 1 off the highest die: "highest − n = result"
-    var pre = sc.cut ? sc.cut.from + ' − ' + sc.n1 + ' = ' + sc.cut.to : '';
-    if (sc.cut && !(sc.steps && sc.steps.length)) return pre + (sc.r !== sc.cut.to ? ' · ' + (th ? 'ลูกสูงสุด ' : 'Highest die ') + sc.r : '');
+    // each [1] knocks out the highest die: "[1]×n ตัด 8, 6 · ..."
+    var pre = sc.cut ? (th ? '[1]×' + sc.n1 + ' ตัดลูกสูงสุด ' : '[1]×' + sc.n1 + ' knocks out ') + sc.cut.vals.join(', ') : '';
+    if (sc.cut && sc.r === 1 && sc.from.length === 1 && dice[sc.from[0]] && dice[sc.from[0]].v === 1) return pre + (th ? ' · ไม่เหลือลูกอื่น → 1' : ' · nothing left → 1');
     if (pre) pre += ' · ';
     if (sc.steps && sc.steps.length) return pre + (th ? 'เลขซ้ำ ' : 'Matching ') + sc.steps.map(function (x) { return x.v + '×' + x.k + '→' + x.r + (x.capped ? (th ? ' (เต็มหน้า)' : ' (top)') : ''); }).join(' · ');
     return pre + (th ? 'ลูกสูงสุด ' : 'Highest die ') + sc.r;
@@ -187,9 +188,9 @@
       nodes.push({ die: die, num: num, d: d });
     });
     var mark = function () {
-      if (sc.cut && nodes[sc.cut.i]) { var cp = nodes[sc.cut.i].die.querySelector('.spd-cap'); cp.textContent += ' →' + sc.cut.to; cp.style.color = '#FF3D6E'; }
-      // a [1] that takes a point off the highest die says so under it
-      if (sc.cut) nodes.forEach(function (n) { if (n.d.v === 1 && !n.die.querySelector('.spd-neg')) n.die.appendChild(el('span', { class: 'spd-neg', text: opts.th === false ? '(−1)' : '(ติดลบ)' })); });
+      // dice knocked out by a [1] are crossed out; each [1] that did it says so under it
+      if (sc.cut) sc.cut.gone.forEach(function (i) { if (!nodes[i]) return; var cp = nodes[i].die.querySelector('.spd-cap'); cp.textContent += opts.th === false ? ' ✕ out' : ' ✕ ถูกตัด'; cp.style.color = '#FF3D6E'; nodes[i].num.style.textDecoration = 'line-through'; });
+      if (sc.cut) nodes.forEach(function (n) { if (n.d.v === 1 && !n.die.querySelector('.spd-neg')) n.die.appendChild(el('span', { class: 'spd-neg', text: opts.th === false ? '(cuts top)' : '(ตัดลูกสูงสุด)' })); });
       nodes.forEach(function (n, i) {
         n.die.classList.toggle('is-best', sc.from.indexOf(i) !== -1 && sc.r > 0);
         n.die.classList.toggle('is-dim', sc.from.indexOf(i) === -1);

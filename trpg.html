@@ -764,7 +764,7 @@ class Component extends DCLogic {
         step2: L('2 · แจก 4 แต้มให้ Basic Ability', '2 · Spend 4 points on Basic Abilities'),
         step3: L('3 · ทอยเต๋า', '3 · Roll the dice'),
         step4: L('4 · ค่าที่ต้องจับตา', '4 · Track your resources'),
-        rollP: L('ทอย D8 เท่ากับจำนวนช่อง Basic Ability ที่ถมไว้ แล้วเลือกค่าสูงสุดเป็นผลลัพธ์ แต่ทุกลูกที่ออกหน้า 1 จะลดค่าสูงสุดลง 1 สถานการณ์ได้เปรียบ +1 ลูก เสียเปรียบ −1 ลูก', 'Roll one D8 per filled Basic Ability box and keep the highest. Every 1 you roll lowers that result by one. Advantage adds a die; disadvantage removes one.'),
+        rollP: L('ทอย D8 เท่ากับจำนวนช่อง Basic Ability ที่ถมไว้ แล้วเลือกค่าสูงสุดเป็นผลลัพธ์ แต่ทุกลูกที่ออกหน้า 1 จะตัดลูกที่สูงสุดออก 1 ลูก แล้วนับลูกสูงสุดที่เหลือแทน สถานการณ์ได้เปรียบ +1 ลูก เสียเปรียบ −1 ลูก', 'Roll one D8 per filled Basic Ability box and keep the highest. Every 1 you roll knocks out your highest die; count the highest die left. Advantage adds a die; disadvantage removes one.'),
         gadgetTitle: L('อุปกรณ์สังเคราะห์ (Cosmic Gadgets)', 'Cosmic Gadgets'),
         gadgetP: L('ไม่มีพลังคอสมิคก็ไม่ได้แปลว่าต้องยอมแพ้ ในตรอกหลังร้านซ่อมของเมืองนี้ มนุษย์ธรรมดาเอาชิ้นส่วนเทคโนคอสมิคมาดัดแปลงเป็นอุปกรณ์สังเคราะห์ ให้ใช้พลังได้เสมือนเป็น Shifter เสียเอง แลกกับแบตเตอรี่ที่ต้องคอยดูแล และร่างกายที่อาจไม่ใช่ของตัวเองทั้งหมดอีกต่อไป', 'No cosmic power? No problem. In the back-alley workshops of this city, ordinary humans hack scraps of cosmic tech into synthetic gear that lets them wield power as if they were Shifters, at the cost of a battery to keep charged and a body that may not be entirely their own anymore.'),
         growTitle: L('เติบโตด้วยชื่อเสียง', 'Grow through Reputation'),
@@ -866,7 +866,7 @@ class Component extends DCLogic {
         { name: 'Sense', desc: L('สติสัมปชัญญะ ความรู้สึก ความทรงจำ และสัญชาตญาณ', 'Awareness, feeling, memory and instinct.') }
       ],
       results: [
-        { face: '[1]', color: '#FF2E88', desc: L('Critical Failed · ลดค่าเต๋าสูงสุดลง 1 ต่อหน้า [1] ที่ออก', 'Critical failure · −1 to your highest die for each [1] rolled') },
+        { face: '[1]', color: '#FF2E88', desc: L('Critical Failed · ตัดลูกที่ออกหน้าสูงสุดออก 1 ลูกต่อหน้า [1] ที่ออก แล้วนับหน้าสูงสุดที่เหลือ', 'Critical failure · each [1] knocks out your highest die; count the highest die left') },
         { face: '[2–3]', color: '#FF7A3D', desc: L('Failed', 'Failed') },
         { face: '[4–5]', color: '#D8D6E8', desc: L('สำเร็จบางส่วน และต้องเสียบางอย่าง', 'Partial success, at a cost') },
         { face: '[6–7]', color: '#2EE6F0', desc: L('สำเร็จแบบง่ายๆ / สำเร็จจากความสามารถและความชำนาญเฉพาะ', 'Success, easily or through your own skill and expertise') },
