@@ -418,7 +418,7 @@
       st.dcParts = dcParts(st.exUsed); st.dc = dcSum(st.dcParts);
       if (!o.source) { dice.forEach(function (d) { d.v = rnd(d.s); }); return landed(dice, null, false); }
       st.waiting = true; st.err = ''; render();
-      var meta = { who: o.who || '', col: acc, lab: o.label || '', cos: st.cosName, ex: st.exUsed };
+      var meta = { who: o.who || '', col: acc, lab: o.label || '', cos: st.cosName, ex: st.exUsed, dc: st.dc || 0 }; // the server takes DC off the result the table sees
       Promise.resolve(o.source(dice.map(function (d) { return d.s; }), dice.map(function (d) { return d.c ? 1 : 0; }), meta, { secret: st.secret }))
         .then(function (res) {
           st.waiting = false;
