@@ -148,9 +148,9 @@
   }
   /* Surge Energy is set aside for now (not used at the table): false hides spending it and earning it from a pair of [8]. true brings it all back. */
   var SE_ON = false;
-  /* pair of [8]: two D8s showing 8, or matching dice that merge up into a pair of 8s (7,7,8) */
+  /* pair of [8]: two 8s among the dice still standing after the [1]s knock out the highest, including
+     matching dice that merge up into a pair of 8s (7,7,8); an 8 knocked out by a [1] doesn't count */
   function pair8(dice) {
-    if (dice.filter(function (d) { return d.s === 8 && d.v === 8; }).length >= 2) return true;
     return (score(dice).all || []).some(function (x) { return x.v === 8; });
   }
   /* matching [1]s: each [1] that knocks out another die is spent; the [1]s still left pay EX for each one past the first
