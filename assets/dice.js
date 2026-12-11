@@ -152,14 +152,17 @@
     if (dice.filter(function (d) { return d.s === 8 && d.v === 8; }).length >= 2) return true;
     return (score(dice).all || []).some(function (x) { return x.v === 8; });
   }
-  /* pair of [1] counts only when no die shows anything higher (every die is a 1) */
-  function pair1(dice) { return dice.length >= 2 && dice.every(function (d) { return d.v === 1; }); }
+  /* pair of [1]: at least two [1]s and they knock out every other die (each [1] removes one), so only [1]s are left */
+  function pair1(dice) {
+    var n1 = dice.filter(function (d) { return d.v === 1; }).length;
+    return n1 >= 2 && n1 >= dice.length - n1;
+  }
   function why(dice, sc, th) {
     if (!dice.length) return '';
     if (sc.n1 && !sc.cut) return th ? 'ออก [1] ทุกลูก → 1' : 'All [1]s → 1';
     // each [1] knocks out the highest die: "[1]×n ตัด 8, 6 · ..."
     var pre = sc.cut ? (th ? '[1]×' + sc.n1 + ' ตัดลูกสูงสุด ' : '[1]×' + sc.n1 + ' knocks out ') + sc.cut.vals.join(', ') : '';
-    if (sc.cut && sc.r === 1 && sc.from.length === 1 && dice[sc.from[0]] && dice[sc.from[0]].v === 1) return pre + (th ? ' · ไม่เหลือลูกอื่น → 1' : ' · nothing left → 1');
+    if (sc.cut && sc.r === 1 && sc.from.length === 1 && dice[sc.from[0]] && dice[sc.from[0]].v === 1) return pre + (pair1(dice) ? (th ? ' · เหลือแต่ [1] → คู่ [1]' : ' · only [1]s left → pair of [1]') : (th ? ' · ไม่เหลือลูกอื่น → 1' : ' · nothing left → 1'));
     if (pre) pre += ' · ';
     if (sc.steps && sc.steps.length) return pre + (th ? 'เลขซ้ำ ' : 'Matching ') + sc.steps.map(function (x) { return x.v + '×' + x.k + '→' + x.r + (x.capped ? (th ? ' (เต็มหน้า)' : ' (top)') : ''); }).join(' · ');
     return pre + (th ? 'ลูกสูงสุด ' : 'Highest die ') + sc.r;
