@@ -923,7 +923,7 @@ html{scroll-behavior:smooth}
 <script src="../assets/sp.js?v=bdeb6517"></script>
 <script src="../assets/beta-common.js?v=b447606a"></script>
 <script src="../assets/bgm.js?v=6a3e39b9"></script>
-<script src="../assets/dice.js?v=c64214ce"></script>
+<script src="../assets/dice.js?v=3ea2086c"></script>
 <script>
 function initialSheet() {
   return {
@@ -1339,9 +1339,9 @@ class Component extends DCLogic {
         this.dicePost(p);
       },
       onDone: (p, sp) => {
-        // Advance pts spent; a pair of [8] as rolled gives +1 Advance pts; a pair of [1] still showing when the roll is done gives +1 EX and +1 Advance pts
+        // Advance pts spent; a pair of [8] as rolled gives +1 Advance pts; a pair of [1] still showing when the roll is done gives +1 EX
         const cur = this.state.s, was = this.state.dirty;
-        let patch = { adv: String(Math.min(5, Math.max(0, (parseInt(cur.adv, 10) || 0) - (sp.adv || 0) + (sp.p1 || 0) + (sp.p8 || 0)))) }; // Advance pts top out at 5 and carry over between sessions; a point earned at 5 is lost
+        let patch = { adv: String(Math.min(5, Math.max(0, (parseInt(cur.adv, 10) || 0) - (sp.adv || 0) + (sp.p8 || 0)))) }; // Advance pts top out at 5 and carry over between sessions; a point earned at 5 is lost
         if (sp.p1) patch = Object.assign(patch, this.exGain(sp.p1, cur));
         this.upd(patch); this.rollSaved(patch, was);
         if (sp.adv) this.dicePost(p);
@@ -2320,7 +2320,7 @@ class Component extends DCLogic {
         phTraitName: L('ชื่อ Trait', 'Trait name'),
         rmTrait: L('ลบ Trait', 'Remove Trait'),
         newSess: L('เริ่ม session ใหม่', 'New session'),
-        advTip: L('เพิ่ม-ลดหน้าเต๋า • เริ่มที่ 0 ได้จากคู่ [8] และคู่ [1] • สะสมข้าม session ได้สูงสุด 5', 'Raise or lower a die face • starts at 0, earned from a pair of [8] or [1] • carries over between sessions, up to 5'),
+        advTip: L('เพิ่ม-ลดหน้าเต๋า • เริ่มที่ 0 ได้จากคู่ [8] • สะสมข้าม session ได้สูงสุด 5', 'Raise or lower a die face • starts at 0, earned from a pair of [8] • carries over between sessions, up to 5'),
         skillsSub: L('LV1 รับฟรีตามช่องของ Faction (Shifter / C.P.D. 2 · Norms 4) · นอกนั้นซื้อหรืออัปเลเวลด้วย REP Current · ต้องไล่จาก LV1 เสมอ', 'LV1 is free while Faction slots last (Shifter / C.P.D. 2 · Norms 4) · anything else costs REP Current · always start from LV1'),
         traitsSub: L('เลือก หรือ สุ่ม (2D8) Trait ของตัวละคร', 'Pick or roll (2D8) your character\'s Trait'),
         traitsRoll: L('🎲 สุ่ม 2D8', '🎲 Roll 2D8'),

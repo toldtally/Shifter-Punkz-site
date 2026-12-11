@@ -377,7 +377,7 @@
         var side = el('div', { style: 'display:flex;flex-direction:column;gap:4px;align-items:flex-end;text-align:right' }, [el('div', { class: 'spd-why', text: why(st.dice, sc, th) })]);
         if (dc) side.appendChild(el('div', { class: 'spd-why', style: 'color:' + C.yellow, text: sc.r + ' − DC ' + dc + ' (' + dcText(st.dcParts) + ') = ' + Math.max(0, sc.r - dc) }));
         if (pair8(st.base) && !o.free) side.appendChild(el('div', { class: 'spd-se', text: SE_ON ? L('คู่ [8]! +1 Surge Energy', 'Pair of [8]! +1 Surge Energy') : L('คู่ [8]! +1 Advance pts (ได้เมื่อกดเสร็จ)', 'Pair of [8]! +1 Advance pts (on Done)') }));
-        if (!o.free && pair1(st.dice)) side.appendChild(el('div', { class: 'spd-se', style: 'color:#FF3D6E', text: L('คู่ [1]! +1 EX · +1 Advance pts (ได้เมื่อกดเสร็จ)', 'Pair of [1]! +1 EX · +1 Advance pts (on Done)') }));
+        if (!o.free && pair1(st.dice)) side.appendChild(el('div', { class: 'spd-se', style: 'color:#FF3D6E', text: L('คู่ [1]! +1 EX (ได้เมื่อกดเสร็จ)', 'Pair of [1]! +1 EX (on Done)') }));
         else if (!o.free && pair1(st.base)) side.appendChild(el('div', { class: 'spd-note', text: L('ปรับหน้าเต๋าแล้ว คู่ [1] จึงไม่นับ', 'Faces moved, so the pair of [1] no longer counts') }));
         if (!o.free && (o.adv || 0) > 0) side.appendChild(el('div', { class: 'spd-note', text: L('▲▼ ใช้ Advance pts ปรับหน้าเต๋า (เหลือ ' + advLeft + ')', '▲▼ spend Advance pts to move faces (' + advLeft + ' left)') }));
         if (st.secret) side.appendChild(el('div', { class: 'spd-note', text: L('ทอยลับ ผู้เล่นไม่เห็น', 'Secret roll: players don\'t see it') }));
@@ -496,7 +496,7 @@
     drawn.then(function () {
       var sc = score(dice), dc = p.dc | 0;
       head.lastChild.textContent = String(Math.max(0, sc.r - dc));
-      foot.textContent = why(dice, sc, th) + (dc ? ' · DC −' + dc : '') + (p.p8 && !adj ? (SE_ON ? (th ? ' · คู่ [8] +1 SE' : ' · pair of [8] +1 SE') : (th ? ' · คู่ [8] +1 ADV' : ' · pair of [8] +1 ADV')) : '') + (p.lab && p.p1 ? (th ? ' · คู่ [1] +1 EX +1 ADV' : ' · pair of [1] +1 EX +1 ADV') : p.lab && adj && p.p1was ? (th ? ' · คู่ [1] ไม่นับแล้ว' : ' · pair of [1] lost') : '') + (p.cos ? ' · ' + p.cos : '');
+      foot.textContent = why(dice, sc, th) + (dc ? ' · DC −' + dc : '') + (p.p8 && !adj ? (SE_ON ? (th ? ' · คู่ [8] +1 SE' : ' · pair of [8] +1 SE') : (th ? ' · คู่ [8] +1 ADV' : ' · pair of [8] +1 ADV')) : '') + (p.lab && p.p1 ? (th ? ' · คู่ [1] +1 EX' : ' · pair of [1] +1 EX') : p.lab && adj && p.p1was ? (th ? ' · คู่ [1] ไม่นับแล้ว' : ' · pair of [1] lost') : '') + (p.cos ? ' · ' + p.cos : '');
       if (anchor && anchor._spdPop === pop) anchor._spdPlace();
     });
     var t; var go = function () { pop.classList.add('out'); setTimeout(function () { pop.remove(); }, 320); };
