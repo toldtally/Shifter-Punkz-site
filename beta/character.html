@@ -1509,7 +1509,7 @@ class Component extends DCLogic {
     const off = 'min-width: 48px; min-height: 40px; border: 0; cursor: pointer; font-family: JetBrains Mono, monospace; font-size: 13px; font-weight: 500; background: transparent; color: #2EE6F0';
     const F = {
       shifter: { label: 'Shifter', color: '#2EE6F0', desc: L('ผู้มีพลังคอสมิค เริ่มต้นด้วย 1 Cosmic Ability พร้อม 1 Cosmic Die (CD) ติดตัวทันที. WM RGN+ เริ่มต้นที่ 1.', 'Has cosmic power. Starts with 1 Cosmic Ability and 1 Cosmic Die (CD). WM RGN+ starts at 1.'), spMax: 10, spCur: 10, spRgn: 1, bonus: 0 },
-      outlaw: { label: 'Norms', color: '#FF2E88', desc: L('คนธรรมดาที่ไม่มีพลังคอสมิคใดๆ มีสกิลเริ่มต้น 4 สกิล และ Item Slot เริ่มที่ 8', 'An ordinary person with no cosmic power. Starts with 4 skills and 8 Item Slots.'), spMax: 0, spCur: 0, spRgn: 0, bonus: 0 },
+      outlaw: { label: 'Norms', color: '#FF2E88', desc: L('คนธรรมดาที่ไม่มีพลังคอสมิคใดๆ มี General Skill ฟรีเริ่มต้น 2 สกิล', 'An ordinary person with no cosmic power. Starts with 2 free General Skills.'), spMax: 0, spCur: 0, spRgn: 0, bonus: 0 },
       cpd: { label: 'C.P.D.', color: '#FFD400', desc: L('หน่วยงานรัฐ ปราบปรามภัยจากพลังคอสมิค ไม่มีพลังคอสมิคใด ๆ ติดตัว (ไม่มี WM). ได้ +1 Basic Ability จาก Division ที่สังกัด และอาวุธ/เกราะตามยศ (ไม่ต้องซื้อ).', 'Government agents who contain cosmic threats. No cosmic power (no WM). Their Division adds +1 to one Basic Ability, and they get rank-issued weapons and armor (free).'), spMax: 0, spCur: 0, spRgn: 0, bonus: 0 }
     };
     const fk = s.factor;
@@ -1602,7 +1602,7 @@ class Component extends DCLogic {
     const cosCap = fk === 'shifter' ? 1 : 3; // a Shifter carries exactly one Cosmic Ability; Norms up to 3 Cosmic Gadgets
 
     // basic ability
-    const pool = 4 + f.bonus;
+    const pool = 2 + f.bonus; // free Basic Ability points at creation
     const used = s.ba.force + s.ba.tactical + s.ba.trick + s.ba.sense;
     const baRep = Object.assign({ force: 0, tactical: 0, trick: 0, sense: 0 }, s.baRep || {});
     const baDiv = (k) => (cpd && DIVISIONS[s.traitName] === k ? 1 : 0);
@@ -1615,7 +1615,7 @@ class Component extends DCLogic {
     const setBa = (k, d) => {
       const cur = this.state.s, br = Object.assign({ force: 0, tactical: 0, trick: 0, sense: 0 }, cur.baRep || {});
       const u = cur.ba.force + cur.ba.tactical + cur.ba.trick + cur.ba.sense;
-      const p = 4 + F[cur.factor].bonus;
+      const p = 2 + F[cur.factor].bonus;
       const div = cur.factor === 'cpd' && DIVISIONS[cur.traitName] === k ? 1 : 0;
       // a stat tops out at 3; free points go up to 2 (1 on a C.P.D.'s Division stat), past that each point costs 5 REP
       const cap = 2 - div, val = 1 + cur.ba[k] + (num(br[k]) || 0) + div;
@@ -2095,8 +2095,8 @@ class Component extends DCLogic {
         }
       })),
       pool: String(pool),
-      remain: String(pool - used),
-      poolColor: pool - used < 0 ? '#FF3D6E' : '#2EE6F0',
+      remain: String(Math.max(0, pool - used)), // sheets made under the old 4-point rule keep their stats
+      poolColor: pool - used <= 0 ? '#8C88A6' : '#2EE6F0',
       baRepNote: L(' · เกินแต้มฟรีใช้ 5 REP/แต้ม (สูงสุด 3) · ซื้อแล้ว ', ' · past the free points 5 REP a point (max 3) · bought ') + ['force', 'tactical', 'trick', 'sense'].reduce((a, k) => a + (num(baRep[k]) || 0), 0) + L(' แต้ม', ''),
       // Surge Energy boosts (cleared when the CM moves the turn on)
       pwrBoost: boost.kind === 'pwr' ? '+' + boost.n + ' SE' : '',
