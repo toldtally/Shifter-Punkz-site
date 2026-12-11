@@ -179,7 +179,12 @@
       for (var k = 0; k < 1024; k++) { var x = k / 512 - 1; distCurve[k] = Math.tanh(x * 3.2); hardCurve[k] = Math.tanh(x * 7) * 0.9; }
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
       var nd = noiseBuf.getChannelData(0); for (var j = 0; j < nd.length; j++) nd[j] = Math.random() * 2 - 1;
-      timer = setInterval(tick, 25);
+      // the clock runs in a worker: a hidden or busy tab slows page timers down, and a late tick used to fire every
+      // missed note at once (a loud, distorted pile-up). The tick also skips notes that are already too late.
+      try {
+        var wk = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},25)'], { type: 'text/javascript' })));
+        wk.onmessage = tick; timer = wk;
+      } catch (e) { timer = setInterval(tick, 25); }
     }
 
     // ---- instruments ----
@@ -481,6 +486,11 @@
       Object.keys(voices).forEach(function (id) {
         var v = voices[id], tr = TRACKS[id], dur = 60 / tr.bpm / 4;
         if (v.stopAt && now > v.stopAt) { v.gain.disconnect(); delete voices[id]; return; }
+        // fell behind (tab hidden or busy): jump over the missed steps instead of playing them all at once
+        if (v.nextTime < now - 0.05) {
+          var miss = Math.ceil((now - v.nextTime) / dur);
+          v.nextTime += miss * dur; v.step += miss; v.bar += Math.floor(v.step / 16); v.step %= 16;
+        }
         while (v.nextTime < now + 0.12) {
           var ch = tr.chords[v.bar % tr.chords.length];
           if (!v.stopAt) tr.step(E, v.step, v.bar, v.nextTime, ch, v.gain, dur);
@@ -507,6 +517,7 @@
         a.filter.disconnect(); a.filter.connect(lp); lp.connect(g);
         var next = ctx.currentTime;
         return { nodes: [a.src], tick: function (now) {
+          if (next < now - 0.1) next = now; // fell behind: don't fire the missed drops all at once
           while (next < now + 0.2) {
             var t = next, n = noise(t, 0.03), f = ctx.createBiquadFilter(), dg = ctx.createGain();
             f.type = 'bandpass'; f.frequency.value = rnd(2500, 6000); f.Q.value = 4;
@@ -615,6 +626,7 @@
       geiger: function (g) {
         var next = ctx.currentTime, rate = 3;
         return { nodes: [], tick: function (now) {
+          if (next < now - 0.1) next = now; // fell behind: don't fire the missed clicks all at once
           while (next < now + 0.2) {
             var t = next, n = noise(t, 0.01), f = ctx.createBiquadFilter(), cg = ctx.createGain();
             f.type = 'highpass'; f.frequency.value = 2500; env(cg, t, 0.0005, rnd(0.15, 0.3), 0.006);
@@ -678,7 +690,7 @@
         AMBIENTS.forEach(function (a) { if (!!want[a.id] !== !!st.ambients[a.id]) api.setAmbient(a.id, !!want[a.id]); });
       },
       unlocked: function () { return !!ctx && ctx.state === 'running'; },
-      close: function () { if (timer) clearInterval(timer); if (ctx) ctx.close(); ctx = null; voices = {}; amb = {}; }
+      close: function () { if (timer) { if (timer.terminate) timer.terminate(); else clearInterval(timer); } timer = null; if (ctx) ctx.close(); ctx = null; voices = {}; amb = {}; }
     };
     return api;
   }
