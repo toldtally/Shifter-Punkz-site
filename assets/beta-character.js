@@ -218,7 +218,7 @@
       var seat = this.state.seat, id = this.state.charId;
       if (!seat || !id || seat.character_id !== id) return;
       clearTimeout(this._autoT);
-      this._autoT = setTimeout(() => { this._rollQ = (this._rollQ || Promise.resolve()).then(() => this.syncNow()); }, 1200);
+      this._autoT = setTimeout(() => { this._rollQ = (this._rollQ || Promise.resolve()).then(() => this.syncNow()); }, this.inPlay() ? 250 : 1200); // live session: near-instant on the CM Monitor
     }
     async syncNow() {
       var id = this.state.charId, s = this.state.s, name = (s.name || '').trim();
