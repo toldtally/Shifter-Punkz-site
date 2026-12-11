@@ -1597,7 +1597,7 @@ class Component extends DCLogic {
     const traitXAllowed = Math.floor(repCur / 8);
     const traitLock = this.statLocked() && s.restat !== 'trait', skillLock = this.statLocked() && s.restat !== 'skill';
     // free level-1 skills at creation: Norms 2; Shifter and C.P.D. none; more skills or levels are bought with REP Current from All skills
-    const skillCap = fk === 'outlaw' ? 2 : 0;
+    const skillCap = fk === 'outlaw' ? 2 : 1; // Norms start with 2 free general skills, Shifter and C.P.D. with 1
     // an empty row (added with "+ add skill" but not filled yet) doesn't use up a free slot
     const skNamed = s.skills.filter((r) => String(r.name || '').trim()).length, skFree = Math.max(0, skillCap - skNamed);
     const cosCap = fk === 'shifter' ? 1 : 3; // a Shifter carries exactly one Cosmic Ability; Norms up to 3 Cosmic Gadgets
