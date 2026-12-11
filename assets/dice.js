@@ -376,7 +376,7 @@
         res.appendChild(el('div', {}, [el('div', { class: 'spd-sub', text: L('ผลทอย', 'RESULT') }), el('div', { class: 'spd-big', text: String(Math.max(0, sc.r - dc)) })]));
         var side = el('div', { style: 'display:flex;flex-direction:column;gap:4px;align-items:flex-end;text-align:right' }, [el('div', { class: 'spd-why', text: why(st.dice, sc, th) })]);
         if (dc) side.appendChild(el('div', { class: 'spd-why', style: 'color:' + C.yellow, text: sc.r + ' − DC ' + dc + ' (' + dcText(st.dcParts) + ') = ' + Math.max(0, sc.r - dc) }));
-        if (SE_ON && pair8(st.base)) side.appendChild(el('div', { class: 'spd-se', text: L('คู่ [8]! +1 Surge Energy', 'Pair of [8]! +1 Surge Energy') }));
+        if (pair8(st.base) && !o.free) side.appendChild(el('div', { class: 'spd-se', text: SE_ON ? L('คู่ [8]! +1 Surge Energy', 'Pair of [8]! +1 Surge Energy') : L('คู่ [8]! +1 Advance pts (ได้เมื่อกดเสร็จ)', 'Pair of [8]! +1 Advance pts (on Done)') }));
         if (!o.free && pair1(st.dice)) side.appendChild(el('div', { class: 'spd-se', style: 'color:#FF3D6E', text: L('คู่ [1]! +1 EX · +1 Advance pts (ได้เมื่อกดเสร็จ)', 'Pair of [1]! +1 EX · +1 Advance pts (on Done)') }));
         else if (!o.free && pair1(st.base)) side.appendChild(el('div', { class: 'spd-note', text: L('ปรับหน้าเต๋าแล้ว คู่ [1] จึงไม่นับ', 'Faces moved, so the pair of [1] no longer counts') }));
         if (!o.free && (o.adv || 0) > 0) side.appendChild(el('div', { class: 'spd-note', text: L('▲▼ ใช้ Advance pts ปรับหน้าเต๋า (เหลือ ' + advLeft + ')', '▲▼ spend Advance pts to move faces (' + advLeft + ' left)') }));
@@ -392,7 +392,8 @@
       if (!st.dice || st.finished) return;
       st.finished = true;
       var p1 = !o.free && pair1(st.dice) ? 1 : 0;
-      if ((st.used || p1) && o.onDone) o.onDone(payload('adj'), { adv: st.used, p1: p1 });
+      var p8 = !o.free && pair8(st.base || st.dice) ? 1 : 0; // a pair of [8] as first rolled gives +1 Advance pts
+      if ((st.used || p1 || p8) && o.onDone) o.onDone(payload('adj'), { adv: st.used, p1: p1, p8: p8 });
       if (o.onFinal) o.onFinal(payload('adj'), st.dice.map(function (d) { return { s: d.s, v: d.v }; }));
     }
     function stepper(v, min, max, set) {
@@ -495,7 +496,7 @@
     drawn.then(function () {
       var sc = score(dice), dc = p.dc | 0;
       head.lastChild.textContent = String(Math.max(0, sc.r - dc));
-      foot.textContent = why(dice, sc, th) + (dc ? ' · DC −' + dc : '') + (SE_ON && p.p8 && !adj ? (th ? ' · คู่ [8] +1 SE' : ' · pair of [8] +1 SE') : '') + (p.lab && p.p1 ? (th ? ' · คู่ [1] +1 EX +1 ADV' : ' · pair of [1] +1 EX +1 ADV') : p.lab && adj && p.p1was ? (th ? ' · คู่ [1] ไม่นับแล้ว' : ' · pair of [1] lost') : '') + (p.cos ? ' · ' + p.cos : '');
+      foot.textContent = why(dice, sc, th) + (dc ? ' · DC −' + dc : '') + (p.p8 && !adj ? (SE_ON ? (th ? ' · คู่ [8] +1 SE' : ' · pair of [8] +1 SE') : (th ? ' · คู่ [8] +1 ADV' : ' · pair of [8] +1 ADV')) : '') + (p.lab && p.p1 ? (th ? ' · คู่ [1] +1 EX +1 ADV' : ' · pair of [1] +1 EX +1 ADV') : p.lab && adj && p.p1was ? (th ? ' · คู่ [1] ไม่นับแล้ว' : ' · pair of [1] lost') : '') + (p.cos ? ' · ' + p.cos : '');
       if (anchor && anchor._spdPop === pop) anchor._spdPlace();
     });
     var t; var go = function () { pop.classList.add('out'); setTimeout(function () { pop.remove(); }, 320); };
@@ -512,7 +513,7 @@
     if (p.ph === 'adj') return (th ? 'ใช้ Advance ' + p.adv + ' แต้ม → ผล ' : 'used ' + p.adv + ' Advance → ') + p.r + (p.p1was && !p.p1 ? (th ? ' · คู่ [1] ไม่นับแล้ว' : ' · pair of [1] lost') : '');
     var dice = p.dice.map(function (d) { return { s: d.s, v: d.v, c: d.c }; });
     var faces = p.dice.map(function (d) { return (d.s === 4 ? 'd4:' : '') + d.v; }).join(',');
-    return (th ? 'ทอย ' : 'rolled ') + (p.lab ? p.lab + ' ' : '') + poolText(dice) + ' [' + faces + '] → ' + p.r + (p.dc ? ' (DC −' + p.dc + ')' : '') + (SE_ON && p.p8 ? (th ? ' · คู่ [8] +1 SE' : ' · pair of [8] +1 SE') : '') + (p.p1 && p.lab ? (th ? ' · คู่ [1]' : ' · pair of [1]') : '');
+    return (th ? 'ทอย ' : 'rolled ') + (p.lab ? p.lab + ' ' : '') + poolText(dice) + ' [' + faces + '] → ' + p.r + (p.dc ? ' (DC −' + p.dc + ')' : '') + (p.p8 ? (SE_ON ? (th ? ' · คู่ [8] +1 SE' : ' · pair of [8] +1 SE') : (th ? ' · คู่ [8] +1 ADV' : ' · pair of [8] +1 ADV')) : '') + (p.p1 && p.lab ? (th ? ' · คู่ [1]' : ' · pair of [1]') : '');
   }
 
   window.SPDice = { seOn: SE_ON, tray: tray, show: show, score: score, line: line, pair8: pair8, pair1: pair1 };
