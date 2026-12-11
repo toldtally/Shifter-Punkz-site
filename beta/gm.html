@@ -748,6 +748,27 @@ html{scroll-behavior:smooth}
                 </button>
             </div>
           </div>
+          <!-- Playlist: songs from links (YouTube or an audio file), saved to the CM's account -->
+          <div style="padding: 0 16px 14px; display: flex; flex-direction: column; gap: 8px">
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #A9A5C2">PLAYLIST <span style="color: #6E6A88">· {{t.plHint}}</span></span>
+            <form onSubmit="{{plAdd}}" style="display: flex; flex-wrap: wrap; gap: 6px">
+              <input class="fld" type="url" inputmode="url" aria-label="{{t.plLink}}" placeholder="{{t.plLink}}" value="{{plUrl}}" onInput="{{plOnUrl}}" style="flex: 2 1 260px; min-width: 0">
+              <input class="fld" type="text" maxlength="80" aria-label="{{t.plName}}" placeholder="{{t.plName}}" value="{{plName}}" onInput="{{plOnName}}" style="flex: 1 1 160px; min-width: 0">
+              <button type="submit" style="min-height: 40px; padding: 0 16px; border: 1px solid #2EE6F0; background: transparent; color: #2EE6F0; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 13px">{{t.plAddBtn}}</button>
+            </form>
+            <sc-if value="{{plErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 12px; color: #FF6B8E">{{plErr}}</p></sc-if>
+            <sc-if value="{{plEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 12px; color: #6E6A88">{{t.plEmpty}}</p></sc-if>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px">
+              <sc-for list="{{plItems}}" as="pi" hint-placeholder-count="2">
+                <div style="display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 10px; background: #0B0A12; border: 1px solid {{pi.border}}">
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; color: {{pi.kindColor}}">{{pi.kind}}</span>
+                  <span title="{{pi.title}}" style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: #FFFFFF">{{pi.title}}</span>
+                  <button type="button" onClick="{{pi.play}}" aria-pressed="{{pi.pressed}}" aria-label="{{pi.playLabel}}" style="width: 36px; height: 32px; border: 1px solid {{pi.border}}; background: {{pi.bg}}; color: {{pi.fg}}; cursor: pointer">{{pi.icon}}</button>
+                  <button type="button" onClick="{{pi.remove}}" aria-label="{{pi.rmLabel}}" style="width: 32px; height: 32px; border: 1px solid #3A3655; background: transparent; color: #8C88A6; cursor: pointer">×</button>
+                </div>
+              </sc-for>
+            </div>
+          </div>
           <div style="padding: 0 16px 14px"><p style="margin: 0; font-size: 11.5px; line-height: 1.5; color: #8C88A6">{{t.bgmNote}}</p></div>
         </section>
       </div>
@@ -759,7 +780,7 @@ html{scroll-behavior:smooth}
 <script src="../assets/dc.js?v=66d54ba4"></script>
 <script src="../assets/sp.js?v=bdeb6517"></script>
 <script src="../assets/beta-common.js?v=b447606a"></script>
-<script src="../assets/bgm.js?v=0b53978a"></script>
+<script src="../assets/bgm.js?v=6a3e39b9"></script>
 <script src="../assets/dice.js?v=1191aae6"></script>
 <script>
 /* demo scene pictures for the prototype (the live site uses the CM's uploads or links) */
@@ -1004,10 +1025,13 @@ class Component extends DCLogic {
   /* what players hear: sent over BroadcastChannel here, over Supabase realtime (sessions.bgm) on the live site */
   bgmBroadcast() {
     const s = this.bgmSnapshot();
-    const msg = { type: 'state', sync: this.state.bgmSync !== false, mood: s.mood, ambients: s.ambients, at: Date.now() };
+    const msg = { type: 'state', sync: this.state.bgmSync !== false, mood: s.mood, ambients: s.ambients, track: s.track || null, at: Date.now() };
     if (this._bc) { try { this._bc.postMessage(msg); } catch (e) {} }
     if (this.onBgmChange) this.onBgmChange(msg);
   }
+  /* the CM's playlist (canvas: this browser; live site: bgm_playlists, one per CM) */
+  plList() { if (this.state.pl) return this.state.pl; try { return JSON.parse(localStorage.getItem('sp-bgm-playlist') || '[]'); } catch (e) { return []; } }
+  plSave(list) { this.setState({ pl: list }); try { localStorage.setItem('sp-bgm-playlist', JSON.stringify(list)); } catch (e) {} }
   bgmDo(fn) {
     const e = this.bgmEngine();
     if (!e) return;
@@ -1296,9 +1320,9 @@ class Component extends DCLogic {
         return {
           bgmColor: M ? M.color : '#3A3655',
           bgmEqClass: s.playing ? 'eq' : 'eq off',
-          bgmNowCode: M ? M.code + ' // ' + L(M.th, M.en).toUpperCase() : (ambNames.length ? 'AMBIENCE ONLY' : 'STANDBY'),
-          bgmNowTitle: M ? M.title : (ambNames.length ? L('เสียงบรรยากาศ', 'Ambience') : L('ยังไม่ได้เปิดเพลง', 'Nothing playing')),
-          bgmNowAmb: ambNames.length ? '+ ' + ambNames.join(', ') : L('เลือกอารมณ์เพลงด้านล่าง', 'Pick a mood below'),
+          bgmNowCode: s.track ? 'PLAYLIST // ' + (s.track.k === 'yt' ? 'YOUTUBE' : 'AUDIO FILE') : M ? M.code + ' // ' + L(M.th, M.en).toUpperCase() : (ambNames.length ? 'AMBIENCE ONLY' : 'STANDBY'),
+          bgmNowTitle: s.track ? s.track.title : M ? M.title : (ambNames.length ? L('เสียงบรรยากาศ', 'Ambience') : L('ยังไม่ได้เปิดเพลง', 'Nothing playing')),
+          bgmNowAmb: ambNames.length ? '+ ' + ambNames.join(', ') : s.track ? L('เพลงจากเพลย์ลิสต์', 'From the playlist') : L('เลือกอารมณ์เพลงด้านล่าง', 'Pick a mood below'),
           bgmStatus: !s.playing ? L('○ ปิดอยู่', '○ OFF') : sync ? '● ON AIR · ' + listeners + L(' คนได้ยิน', ' LISTENING') : L('● CM ฟังคนเดียว', '● CM ONLY'),
           bgmStatusColor: !s.playing ? '#8C88A6' : sync ? '#4ADE80' : '#FFD400',
           bgmStop: () => this.bgmDo((e) => e.stopAll()),
@@ -1311,7 +1335,32 @@ class Component extends DCLogic {
           bgmSyncTrack: sync ? 'rgba(74,222,128,0.18)' : '#0B0A12',
           bgmSyncKnob: sync ? '20px' : '2px',
           bgmSyncSub: sync ? L('ผู้เล่นใน session ได้ยินเพลงเดียวกัน (ปรับเสียงฝั่งตัวเองได้)', 'Players in the session hear the same mix (their own volume)') : L('ตอนนี้ได้ยินเฉพาะเครื่อง CM', 'Only this device hears it right now'),
-          bgmToggleSync: () => { this.setState({ bgmSync: !sync }); setTimeout(() => this.bgmBroadcast(), 0); }
+          bgmToggleSync: () => { this.setState({ bgmSync: !sync }); setTimeout(() => this.bgmBroadcast(), 0); },
+          // playlist
+          plUrl: this.state.plUrl || '', plName: this.state.plName || '', plErr: this.state.plErr || '',
+          plOnUrl: (ev) => this.setState({ plUrl: ev.target.value, plErr: '' }),
+          plOnName: (ev) => this.setState({ plName: ev.target.value }),
+          plAdd: (ev) => {
+            if (ev && ev.preventDefault) ev.preventDefault();
+            const it = window.SPBGM && window.SPBGM.parseLink(this.state.plUrl);
+            if (!it) return this.setState({ plErr: L('ใช้ได้กับลิงค์ YouTube หรือไฟล์เพลง (.mp3, .ogg, .m4a, .wav, Dropbox, Google Drive)', 'Use a YouTube link or an audio file (.mp3, .ogg, .m4a, .wav, Dropbox, Google Drive)') });
+            const list = this.plList();
+            if (list.length >= 100) return this.setState({ plErr: L('เพลย์ลิสต์เต็มแล้ว (100 เพลง)', 'The playlist is full (100 songs)') });
+            const name = String(this.state.plName || '').trim().slice(0, 80);
+            this.plSave(list.concat([{ id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), k: it.k, v: it.v, title: name || it.title }]));
+            this.setState({ plUrl: '', plName: '', plErr: '' });
+          },
+          plEmpty: !this.plList().length,
+          plItems: this.plList().map((it) => {
+            const on = !!(s.track && s.track.k === it.k && s.track.v === it.v);
+            return {
+              title: it.title, kind: it.k === 'yt' ? 'YT' : 'FILE', kindColor: it.k === 'yt' ? '#FF6B8E' : '#2EE6F0',
+              pressed: on ? 'true' : 'false', icon: on ? '■' : '▶', border: on ? '#2EE6F0' : '#2A2740', bg: on ? '#2EE6F0' : 'transparent', fg: on ? '#0B0A12' : '#D8D6E8',
+              playLabel: (on ? L('หยุด ', 'Stop ') : L('เล่น ', 'Play ')) + it.title, rmLabel: L('ลบ ', 'Remove ') + it.title,
+              play: () => this.bgmDo((e) => e.setTrack(on ? null : { k: it.k, v: it.v, title: it.title }, 0)),
+              remove: () => { if (on) this.bgmDo((e) => e.setTrack(null)); this.plSave(this.plList().filter((x) => x.id !== it.id)); }
+            };
+          })
         };
       })(),
       setTh: () => this.setState({ lang: 'th' }),
@@ -1529,6 +1578,9 @@ class Component extends DCLogic {
         bgmMood: L('อารมณ์เพลง', 'Mood'),
         bgmMusic: L('เพลง', 'Music'),
         bgmSync: L('ส่งเสียงให้ผู้เล่น', 'Play for players'),
+        plHint: L('วางลิงค์เพลงจาก YouTube หรือไฟล์เพลง กด ▶ เพื่อเปิดให้ทั้งโต๊ะฟัง (แทนอารมณ์เพลง) · เก็บไว้ในบัญชี CM', 'paste a YouTube or audio-file link, press ▶ to play it for the table (instead of a mood) · saved to your CM account'),
+        plLink: L('ลิงค์ YouTube หรือไฟล์เพลง', 'YouTube or audio-file link'), plName: L('ชื่อเพลง (ไม่บังคับ)', 'Song name (optional)'), plAddBtn: L('+ เพิ่ม', '+ ADD'),
+        plEmpty: L('ยังไม่มีเพลงในเพลย์ลิสต์', 'No songs in the playlist yet'),
         bgmNote: L('เพลงสร้างสดในเบราว์เซอร์ ไม่ซ้ำเดิม · ผู้เล่นกด "ฟังด้วย" ในใบตัวละครหนึ่งครั้งเพื่อเปิดเสียง', 'Music is generated live and never repeats exactly. Players tap "Listen" once on their sheet.'),
         menuChars: L('ตัวละครของฉัน', 'My Characters'),
         menuSessions: L('Session ของฉัน', 'My Sessions'),
@@ -1614,6 +1666,6 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script src="../assets/beta-gm.js?v=355a39b8"></script>
+<script src="../assets/beta-gm.js?v=e9ad5743"></script>
 </body>
 </html>

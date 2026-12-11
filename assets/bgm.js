@@ -6,6 +6,8 @@
  *   bgm.setAmbient('rain', true);                        // layer ambiences
  *   bgm.setVolume(0.8); bgm.setAmbientVolume(0.6);
  *   bgm.apply({ mood, ambients: [...], playing });      // apply a synced state (players)
+ *   bgm.setTrack({ k: 'yt' | 'file', v: videoId | url, title }, offsetSec)   // a song from a link instead of a mood
+ *   SPBGM.parseLink(url) -> { k, v, title } | null
  */
 (function () {
   'use strict';
@@ -147,10 +149,31 @@
     }
   };
 
+  /* a song link: YouTube (watch, youtu.be, shorts, embed) or a direct audio file (mp3/ogg/m4a/wav, Dropbox, Google Drive) */
+  function parseLink(raw) {
+    var u = String(raw || '').trim(); if (!/^https:\/\//i.test(u) || u.length > 600) return null;
+    var m = u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    if (m) return { k: 'yt', v: m[1], title: 'YouTube · ' + m[1] };
+    m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([A-Za-z0-9_-]{10,})/);
+    if (m) return { k: 'file', v: 'https://drive.google.com/uc?export=download&id=' + m[1], title: 'Google Drive · ' + m[1].slice(0, 8) };
+    if (/dropbox\.com\//i.test(u)) { var d = u.replace(/[?&]dl=0/, '').replace(/[?&]raw=1/, ''); return { k: 'file', v: d + (d.indexOf('?') === -1 ? '?' : '&') + 'raw=1', title: decodeURIComponent(d.split('?')[0].split('/').pop() || 'Dropbox') }; }
+    if (/\.(mp3|ogg|oga|m4a|aac|wav|opus|webm)(\?|#|$)/i.test(u)) return { k: 'file', v: u, title: decodeURIComponent(u.split(/[?#]/)[0].split('/').pop()) };
+    return null;
+  }
+  function ytApi(cb) {
+    if (window.YT && window.YT.Player) return cb();
+    (window.__spYtQ = window.__spYtQ || []).push(cb);
+    if (document.getElementById('sp-yt-api')) return;
+    var prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () { if (prev) try { prev(); } catch (e) {} var q = window.__spYtQ || []; window.__spYtQ = []; q.forEach(function (f) { f(); }); };
+    var sc = document.createElement('script'); sc.id = 'sp-yt-api'; sc.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc);
+  }
+
   function create() {
     var distCurve = null, hardCurve = null;
     var ctx = null, master, musicBus, ambBus, reverb, revSend, delay, delaySend, noiseBuf;
-    var st = { mood: null, ambients: {}, volume: 0.8, ambVolume: 0.6, playing: false };
+    var st = { mood: null, ambients: {}, volume: 0.8, ambVolume: 0.6, playing: false, track: null };
+    var tk = { audio: null, yt: null, box: null, key: '' };   // the song from a link that is playing now
     var voices = {};   // mood -> { gain, step, bar, nextTime, stopAt }
     var amb = {};      // ambience id -> { gain, nodes, stop }
     var timer = null, listeners = [];
@@ -651,17 +674,70 @@
       setTimeout(function () { (a.nodes || []).forEach(function (n) { try { n.stop(); } catch (e) {} }); a.gain.disconnect(); }, 1400);
     }
 
+    // ---- a song from a link (YouTube player or an <audio> file); it replaces the mood while it plays ----
+    function trackKey(t) { return t ? t.k + ':' + t.v : ''; }
+    function stopTrack() {
+      if (tk.audio) { try { tk.audio.pause(); tk.audio.removeAttribute('src'); tk.audio.load(); } catch (e) {} tk.audio = null; }
+      if (tk.yt) { try { tk.yt.destroy(); } catch (e) {} tk.yt = null; }
+      if (tk.box) { tk.box.remove(); tk.box = null; }
+      tk.key = ''; st.track = null;
+    }
+    function ytBox(title) {
+      // YouTube asks for its player to stay visible (at least 200×200): a small corner window, which can be folded to a bar
+      var box = document.createElement('div');
+      box.className = 'spbgm-yt';
+      box.style.cssText = 'position:fixed;z-index:2147481000;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(150px + env(safe-area-inset-bottom,0px));width:224px;background:#151225;border:1px solid #2EE6F0;box-shadow:0 10px 30px rgba(0,0,0,.55);font-family:"JetBrains Mono",monospace';
+      var bar = document.createElement('div');
+      bar.style.cssText = 'display:flex;align-items:center;gap:6px;padding:4px 4px 4px 8px;font-size:10.5px;letter-spacing:.08em;color:#2EE6F0';
+      var lab = document.createElement('span'); lab.style.cssText = 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'; lab.textContent = '♪ ' + (title || 'BGM');
+      var fold = document.createElement('button'); fold.type = 'button'; fold.textContent = '–'; fold.setAttribute('aria-label', 'Fold player');
+      fold.style.cssText = 'width:28px;height:24px;border:1px solid #3A3655;background:transparent;color:#D8D6E8;cursor:pointer';
+      var holder = document.createElement('div'); holder.style.cssText = 'width:224px;height:200px'; var slot = document.createElement('div'); holder.appendChild(slot);
+      fold.onclick = function () { var off = holder.style.height !== '1px'; holder.style.height = off ? '1px' : '200px'; holder.style.overflow = 'hidden'; fold.textContent = off ? '+' : '–'; };
+      bar.appendChild(lab); bar.appendChild(fold); box.appendChild(bar); box.appendChild(holder); document.body.appendChild(box);
+      return { box: box, slot: slot };
+    }
+    function playTrack(t, offset) {
+      offset = Math.max(0, offset || 0);
+      // only a YouTube id or an https audio address is ever played
+      if (!t || !((t.k === 'yt' && /^[A-Za-z0-9_-]{11}$/.test(t.v)) || (t.k === 'file' && /^https:\/\/[^\s"'<>]{4,600}$/.test(t.v)))) return;
+      var key = trackKey(t);
+      if (key === tk.key) return;
+      stopTrack();
+      if (st.mood) { fadeMood(st.mood); st.mood = null; }
+      st.track = { k: t.k, v: t.v, title: t.title || '', at: Date.now() - offset * 1000 }; tk.key = key;
+      if (t.k === 'file') {
+        var a = new Audio(); a.loop = true; a.preload = 'auto'; a.volume = Math.min(1, st.volume); a.src = t.v;
+        a.addEventListener('loadedmetadata', function () { if (offset && isFinite(a.duration) && a.duration > 0) { try { a.currentTime = offset % a.duration; } catch (e) {} } });
+        var pr = a.play(); if (pr && pr.catch) pr.catch(function () {});
+        tk.audio = a;
+      } else if (t.k === 'yt') {
+        var b = ytBox(t.title); tk.box = b.box;
+        ytApi(function () {
+          if (tk.key !== key) return;
+          tk.yt = new window.YT.Player(b.slot, { width: 224, height: 200, videoId: t.v,
+            playerVars: { autoplay: 1, playsinline: 1, rel: 0, loop: 1, playlist: t.v, modestbranding: 1 },
+            events: {
+              onReady: function (e) {
+                try { e.target.setVolume(Math.round(Math.min(1, st.volume) * 100)); var d = e.target.getDuration(); if (offset && d > 0) e.target.seekTo(offset % d, true); e.target.playVideo(); } catch (er) {}
+              }
+            } });
+        });
+      }
+    }
+
     var api = {
       MOODS: MOODS, AMBIENTS: AMBIENTS,
       state: function () {
-        return { mood: st.mood, ambients: Object.keys(st.ambients).filter(function (k) { return st.ambients[k]; }),
-          volume: st.volume, ambVolume: st.ambVolume, playing: !!(st.mood || Object.keys(amb).length) };
+        return { mood: st.mood, ambients: Object.keys(st.ambients).filter(function (k) { return st.ambients[k]; }), track: st.track,
+          volume: st.volume, ambVolume: st.ambVolume, playing: !!(st.mood || st.track || Object.keys(amb).length) };
       },
       onChange: function (f) { listeners.push(f); },
       setMood: function (id) {
         ensure();
         if (id === st.mood) return;
         if (st.mood) fadeMood(st.mood);
+        if (id && st.track) stopTrack(); // a mood takes over from a song
         st.mood = id || null;
         if (id) { if (voices[id]) { voices[id].gain.disconnect(); delete voices[id]; } startMood(id); }
         emit();
@@ -672,12 +748,20 @@
         if (on) startAmb(id); else stopAmb(id);
         emit();
       },
-      setVolume: function (v) { st.volume = v; if (musicBus) musicBus.gain.setTargetAtTime(v, ctx.currentTime, 0.05); emit(); },
+      setVolume: function (v) {
+        st.volume = v; if (musicBus) musicBus.gain.setTargetAtTime(v, ctx.currentTime, 0.05);
+        if (tk.audio) tk.audio.volume = Math.min(1, v);
+        if (tk.yt && tk.yt.setVolume) try { tk.yt.setVolume(Math.round(Math.min(1, v) * 100)); } catch (e) {}
+        emit();
+      },
+      /* play a song from a link (replaces the mood); null stops it */
+      setTrack: function (t, offset) { ensure(); if (t && t.k && t.v) playTrack(t, offset); else stopTrack(); emit(); },
       setAmbientVolume: function (v) { st.ambVolume = v; if (ambBus) ambBus.gain.setTargetAtTime(v, ctx.currentTime, 0.05); emit(); },
       stopAll: function () {
         if (!ctx) return;
         if (st.mood) fadeMood(st.mood);
         st.mood = null;
+        stopTrack();
         Object.keys(amb).forEach(stopAmb);
         st.ambients = {};
         emit();
@@ -685,15 +769,18 @@
       /* apply a synced { mood, ambients } from the CM */
       apply: function (remote) {
         remote = remote || {};
-        this.setMood(remote.mood || null);
+        // a song from the CM's playlist: join it where the table is now (started at track.at)
+        if (remote.track && remote.track.k) { ensure(); playTrack(remote.track, remote.track.at ? (Date.now() - remote.track.at) / 1000 : 0); if (st.mood) { fadeMood(st.mood); st.mood = null; } }
+        else { if (st.track) stopTrack(); this.setMood(remote.mood || null); }
         var want = {}; (remote.ambients || []).forEach(function (a) { want[a] = true; });
         AMBIENTS.forEach(function (a) { if (!!want[a.id] !== !!st.ambients[a.id]) api.setAmbient(a.id, !!want[a.id]); });
+        emit();
       },
       unlocked: function () { return !!ctx && ctx.state === 'running'; },
-      close: function () { if (timer) { if (timer.terminate) timer.terminate(); else clearInterval(timer); } timer = null; if (ctx) ctx.close(); ctx = null; voices = {}; amb = {}; }
+      close: function () { stopTrack(); if (timer) { if (timer.terminate) timer.terminate(); else clearInterval(timer); } timer = null; if (ctx) ctx.close(); ctx = null; voices = {}; amb = {}; }
     };
     return api;
   }
 
-  window.SPBGM = { create: create, MOODS: MOODS, AMBIENTS: AMBIENTS };
+  window.SPBGM = { create: create, MOODS: MOODS, AMBIENTS: AMBIENTS, parseLink: parseLink };
 })();

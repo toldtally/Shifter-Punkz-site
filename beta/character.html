@@ -304,6 +304,7 @@ html{scroll-behavior:smooth}
           </button>
           <label for="bgmPVol" style="font-size: 12px; color: #A9A5C2">{{bgmVolLabel}}</label>
           <input id="bgmPVol" type="range" min="0" max="100" value="{{bgmVol}}" onInput="{{bgmSetVol}}" style="flex: 0 1 160px; min-width: 90px; accent-color: #2EE6F0">
+          <sc-if value="{{bgmSong}}" hint-placeholder-val="{{ false }}"><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #2EE6F0">{{bgmSong}}</span></sc-if>
         </div>
       </sc-if>
     </section>
@@ -922,7 +923,7 @@ html{scroll-behavior:smooth}
 <script src="../assets/dc.js?v=66d54ba4"></script>
 <script src="../assets/sp.js?v=bdeb6517"></script>
 <script src="../assets/beta-common.js?v=b447606a"></script>
-<script src="../assets/bgm.js?v=0b53978a"></script>
+<script src="../assets/bgm.js?v=6a3e39b9"></script>
 <script src="../assets/dice.js?v=1191aae6"></script>
 <script>
 function initialSheet() {
@@ -1733,6 +1734,7 @@ class Component extends DCLogic {
       bgmKnob: this.state.bgmOn ? '18px' : '2px',
       bgmVol: String(this.state.bgmVol == null ? 70 : this.state.bgmVol),
       bgmVolLabel: L('ความดัง', 'Volume'),
+      bgmSong: this.state.bgmOn && bgmR && bgmR.sync && bgmR.track && bgmR.track.title ? '♪ ' + bgmR.track.title : '',
       bgmSetVol: (ev) => { const v = +ev.target.value || 0; this.setState({ bgmVol: v }); if (this._bgm) { this._bgm.setVolume(v / 100); this._bgm.setAmbientVolume(v / 100 * 0.75); } },
       bgmOnPressed: this.state.bgmOn ? 'true' : 'false',
       bgmToggle: () => {
@@ -2366,6 +2368,6 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script src="../assets/beta-character.js?v=c9f0207e"></script>
+<script src="../assets/beta-character.js?v=80211941"></script>
 </body>
 </html>

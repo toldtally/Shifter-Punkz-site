@@ -211,6 +211,26 @@
       this.setState({ seat: Object.assign({}, this.state.seat, { sessions: Object.assign({}, this.state.seat.sessions, r.data) }) });
     }
 
+    /* at a table, every change is written to the saved sheet a moment later, so the CM Monitor always shows what the player sees
+       (off the table the sheet still waits for the save button) */
+    upd(patch) {
+      super.upd(patch);
+      var seat = this.state.seat, id = this.state.charId;
+      if (!seat || !id || seat.character_id !== id) return;
+      clearTimeout(this._autoT);
+      this._autoT = setTimeout(() => { this._rollQ = (this._rollQ || Promise.resolve()).then(() => this.syncNow()); }, 1200);
+    }
+    async syncNow() {
+      var id = this.state.charId, s = this.state.s, name = (s.name || '').trim();
+      if (!id || !name || !this.state.dirty) return;
+      var sheet = Object.assign({}, s); delete sheet.portrait;
+      var r = await sb.from('characters').update({ name: name.slice(0, 60), sheet: sheet }).eq('id', id).select().single();
+      if (r.error) return this.setState({ msg: SP.err(r.error, this.th()) });
+      var st = { row: r.data, savedAt: Date.now() };
+      if (this.state.s === s) st.dirty = false; // nothing new was typed while it saved
+      this.setState(st);
+    }
+
     /* Exhaustion / Surge Energy / Advance pts changed by a roll: write just those into the saved sheet so the CM Monitor updates now */
     rollSaved(patch, wasDirty) {
       // one at a time, so a later write never starts from a sheet missing the earlier one

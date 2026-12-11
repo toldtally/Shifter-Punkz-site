@@ -41,6 +41,7 @@
       // any CM-unlocked account runs its tables here, whichever role is selected
       this.setState({ user: me.user, profile: me.profile, role: 'gm' });
       this.loadNpcs();
+      this.plLoad();
       await this.loadSessions();
       var want = new URLSearchParams(location.search).get('s');
       var ss = this.state.sessions;
@@ -284,12 +285,25 @@
       if (this._pres) { sb.removeChannel(this._pres); this._pres = null; }
     }
 
+    /* the CM's playlist lives in bgm_playlists (one row per CM) */
+    plList() { return this.state.pl || []; }
+    async plLoad() {
+      var r = await sb.from('bgm_playlists').select('items').eq('owner_id', this.state.profile.id).maybeSingle();
+      if (!r.error) this.setState({ pl: (r.data && Array.isArray(r.data.items)) ? r.data.items : [] });
+    }
+    plSave(list) {
+      this.setState({ pl: list });
+      clearTimeout(this._plT);
+      this._plT = setTimeout(() => {
+        sb.from('bgm_playlists').upsert({ owner_id: this.state.profile.id, items: list }).then((r) => { if (r.error) this.setState({ plErr: SP.err(r.error, this.state.lang !== 'en') }); });
+      }, 300);
+    }
     /* the BGM bot writes what players should hear into sessions.bgm */
     onBgmChange(msg) {
       if (!this.state.sid) return;
       clearTimeout(this._bgmT);
       this._bgmT = setTimeout(() => {
-        sb.from('sessions').update({ bgm: { sync: msg.sync, mood: msg.mood, ambients: msg.ambients, at: msg.at } }).eq('id', this.state.sid).then(() => {});
+        sb.from('sessions').update({ bgm: { sync: msg.sync, mood: msg.mood, ambients: msg.ambients, track: msg.track || null, at: msg.at } }).eq('id', this.state.sid).then(() => {});
       }, 150);
     }
 
