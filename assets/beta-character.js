@@ -155,6 +155,9 @@
           // the CM moved the turn on: Surge Energy boosts end
           if ('turn' in row) {
             var tk = row.turn + ':' + row.round;
+            // the turn order was rearranged: same character, same round, only its slot moved, so the turn hasn't ended
+            var ssNow = Object.assign({}, this.state.seat.sessions, row), whoNow = ((ssNow.turn_order || [])[row.turn || 0] || {}).id || null;
+            if (tk !== this._turnKey && whoNow === this._turnWho && String(row.round) === String(this._turnKey).split(':')[1]) this._turnKey = tk;
             if (tk !== this._turnKey) {
               // the CM moved on from this character's turn: Fever / Bleeding bite now (unless this sheet already ended it)
               var ss = Object.assign({}, this.state.seat.sessions, row);
@@ -200,6 +203,32 @@
       if (!order.length) return { off: false, mine: false, info: th ? 'CM ยังไม่ได้จัดลำดับเทิร์น' : 'No turn order yet' };
       var mine = !!cur && cur.id === id;
       return { off: !mine, mine: mine, info: mine ? (th ? '▶ ถึงเทิร์นคุณแล้ว (รอบ ' + (ss.round || 1) + ')' : '▶ Your turn (round ' + (ss.round || 1) + ')') : (th ? 'ยังไม่ถึงเทิร์นคุณ' : 'Not your turn yet') };
+    }
+    /* the table's turn order for the sheet: player characters by name (others from the whisper list), NPCs only as "NPC" */
+    turnList(th) {
+      var seat = this.state.seat, id = this.state.charId;
+      if (!seat || !id || seat.character_id !== id || !seat.sessions) return [];
+      var ss = seat.sessions, order = ss.turn_order || [], cur = ss.turn || 0, names = {};
+      (this.state.wTargets || []).forEach(function (x) { names[x.id] = x.name; });
+      var missing = false;
+      var rows = order.map(function (o, i) {
+        if (o.kind !== 'pc') return { id: o.id, name: 'NPC', npc: true, cur: i === cur };
+        var mine = o.id === id, nm = mine ? (this.state.s.name || '').trim() || (th ? 'ตัวละครของคุณ' : 'Your character') : names[o.id];
+        if (!nm) { missing = true; nm = th ? 'ผู้เล่น' : 'Player'; }
+        return { id: o.id, name: nm, mine: mine, cur: i === cur };
+      }, this);
+      // someone joined since the names were loaded
+      if (missing && !this._namesAsked) { this._namesAsked = true; this.loadWhisperTargets(seat.session_id).then(() => { setTimeout(() => { this._namesAsked = false; }, 5000); }); }
+      return rows;
+    }
+    async moveTurn(cid, dir) {
+      var seat = this.state.seat;
+      if (!seat || this.state.turnBusy) return;
+      this.setState({ turnBusy: true });
+      var r = await sb.rpc('move_turn', { p_session: seat.session_id, p_character: cid, p_dir: dir });
+      if (r.error) return this.setState({ turnBusy: false, msg: SP.err(r.error, this.th()) });
+      var row = { turn_order: r.data.turn_order, turn: r.data.turn };
+      this.setState({ turnBusy: false, seat: Object.assign({}, this.state.seat, { sessions: Object.assign({}, this.state.seat.sessions, row) }) });
     }
     async turnEnd() {
       var seat = this.state.seat, id = this.state.charId;

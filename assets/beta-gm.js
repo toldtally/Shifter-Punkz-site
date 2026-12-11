@@ -267,6 +267,8 @@
           if (p.new && 'encounter' in p.new) this.apply({ encounter: SP.encounterList(p.new.encounter) });
           if (p.new && 'turn_based' in p.new) this.apply({ rpMode: p.new.turn_based === false });
           // a player ended their own turn
+          // a player rearranged the turn order from their sheet
+          if (p.new && Array.isArray(p.new.turn_order) && !this._saveT && JSON.stringify(p.new.turn_order) !== JSON.stringify(this.state.order)) this.apply({ order: p.new.turn_order });
           if (p.new && 'turn' in p.new && !this._saveT && (p.new.turn !== this.state.turn || p.new.round !== this.state.round)) this.apply({ turn: p.new.turn || 0, round: p.new.round || 1 });
         });
       this._ch.subscribe();

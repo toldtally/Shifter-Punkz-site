@@ -58,6 +58,7 @@ textarea.fld{resize:vertical;line-height:1.45}
 .cap{font-size:11px;color:#8C88A6;margin-top:4px}
 .step{width:26px;height:26px;border:1px solid #3A3655;background:#1D1930;color:#FFFFFF;cursor:pointer;font-size:14px;line-height:1}
 .step:hover{border-color:#2EE6F0}
+.step:disabled{opacity:.35;cursor:default;border-color:#3A3655}
 .btn{font-family:'Chakra Petch',sans-serif;font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:13px;padding:0 18px;min-height:44px;cursor:pointer;border:1px solid #3A3655;background:#1D1930;color:#D8D6E8;display:inline-flex;align-items:center}
 .btn.sm{font-size:12px;padding:0 12px;min-height:34px}
 .btn.ico-reset{width:34px;padding:0;display:inline-flex;align-items:center;justify-content:center}.ico-reset-i{display:block;width:16px;height:16px;background:currentColor;-webkit-mask:url(data:image/png;base64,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) center/contain no-repeat;mask:url(data:image/png;base64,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) center/contain no-repeat}
@@ -279,6 +280,21 @@ html{scroll-behavior:smooth}
             <p style="margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 17px; color: #FFFFFF">{{tb.tableName}}<sc-if value="{{tb.hasLv}}" hint-placeholder-val="{{ true }}"><span title="Session Lv" style="padding: 1px 8px; border: 1px solid #2EE6F0; font-family: 'JetBrains Mono', monospace; font-weight: 500; font-size: 11px; letter-spacing: 0.06em; color: #2EE6F0">LV {{tb.lv}}</span></sc-if></p>
             <p style="margin: 0; font-size: 13px; color: #A9A5C2">{{tb.liveText}}</p>
             <sc-if value="{{tb.turnShow}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: {{turnColor}}">{{turnInfo}}</p></sc-if>
+            <!-- turn order: players move player characters up / down -->
+            <sc-if value="{{tb.turnShow}}" hint-placeholder-val="{{ true }}">
+              <ol aria-label="{{t.turnOrder}}" title="{{t.turnOrderTip}}" style="list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px">
+                <sc-for list="{{turnRows}}" as="o" hint-placeholder-count="3">
+                  <li style="display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; padding: 3px 4px 3px 8px; border: 1px solid {{o.bd}}; background: {{o.bg}}; font-size: 12.5px; color: {{o.color}}">
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8C88A6">{{o.n}}</span><span style="font-family: 'JetBrains Mono', monospace; color: #FFD400">{{o.mark}}</span>
+                    <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'Chakra Petch', sans-serif; font-weight: 700">{{o.name}}</span>
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #2EE6F0">{{o.tag}}</span>
+                    <sc-if value="{{o.pc}}" hint-placeholder-val="{{ true }}">
+                      <span style="display: inline-flex"><button type="button" class="step" aria-label="{{t.turnUp}} {{o.name}}" title="{{t.turnUp}}" onClick="{{o.up}}" disabled="{{o.upOff}}" style="width: 24px; height: 24px; min-height: 24px">▲</button><button type="button" class="step" aria-label="{{t.turnDown}} {{o.name}}" title="{{t.turnDown}}" onClick="{{o.down}}" disabled="{{o.downOff}}" style="width: 24px; height: 24px; min-height: 24px">▼</button></span>
+                    </sc-if>
+                  </li>
+                </sc-for>
+              </ol>
+            </sc-if>
           </div>
           <sc-if value="{{tb.notLeaving}}" hint-placeholder-val="{{ true }}">
             <button type="button" onClick="{{tb.askLeave}}" style="min-height: 40px; padding: 0 16px; border: 1px solid #4A1630; background: transparent; color: #FF3D6E; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 13px">{{tb.leaveLabel}}</button>
@@ -1196,6 +1212,12 @@ class Component extends DCLogic {
   /* a roll goes to everyone at the table (canvas: BroadcastChannel; live site: session_events) */
   /* End turn: Surge Energy boosts end; on the live site the turn order also moves on (when it is this character's turn) */
   turnState() { return { off: false, mine: false, info: '' }; }
+  /* the table's turn order as rows { id, name, npc, cur, mine }; players move player characters up / down
+     (NPC slots stay where the CM put them). The canvas shows a sample; the live site reads the session. */
+  turnList() {
+    return [{ id: 'a', name: 'Solo Hunter', cur: true }, { id: 'n1', name: 'NPC', npc: true }, { id: 'me', name: this.state.s.name || 'You', mine: true }, { id: 'b', name: 'ยู' }];
+  }
+  moveTurn() {}
   /* roleplay (story) mode: no turns; the live site reads it from the session */
   isRoleplay() { return false; }
   clearBoost() { if (this.state.s.boost && this.state.s.boost.kind) { const was = this.state.dirty; this.upd({ boost: null }); this.rollSaved({ boost: null }, was); } }
@@ -1693,7 +1715,7 @@ class Component extends DCLogic {
       outText: L('ยังไม่ได้เข้าร่วม session กรอกรหัสเชิญจาก CM เพื่อให้ CM เห็นใบตัวละครนี้แบบเรียลไทม์', 'Not in a session yet. Enter your CM\'s invite code so they can follow this sheet live.'),
       codeLabel: L('รหัสเชิญ', 'Invite code'),
       joinLabel: L('เข้าร่วม session', 'Join session'),
-      liveText: joinedT && joinedT.st === 'live' ? L('ทุกครั้งที่กดบันทึก CM จะเห็นการเปลี่ยนแปลงทันที', 'Every save reaches your CM instantly.') : L('เข้า session แล้ว CM จะเห็นตัวละครนี้เมื่อเริ่ม session', 'You\'re seated. Your CM sees this sheet once the session starts.'),
+      liveText: joinedT && joinedT.st === 'live' ? L('ชีทอัปเดตให้ CM เห็นอัตโนมัติระหว่างเล่น', 'Your sheet updates for the CM automatically during play.') : L('เข้า session แล้ว CM จะเห็นตัวละครนี้เมื่อเริ่ม session', 'You\'re seated. Your CM sees this sheet once the session starts.'),
       leaveLabel: L('ออกจาก session', 'Leave session'),
       leaveBody: L('ออกจาก session นี้? CM จะไม่เห็นการอัปเดตของตัวละครนี้อีก (ใบตัวละครยังอยู่ครบ)', 'Leave this session? Your CM stops seeing updates from this character. The sheet itself stays.'),
       cancel: L('ยกเลิก', 'Cancel'),
@@ -2145,6 +2167,17 @@ class Component extends DCLogic {
       turnOff: turn.off,
       turnInfo: turn.info,
       turnColor: turn.mine ? '#FFD400' : '#8C88A6',
+      // turn order: player characters move up / down past other player characters
+      turnRows: (() => {
+        const tl = this.turnList(th) || [], pcIdx = tl.map((x, i) => (x.npc ? -1 : i)).filter((i) => i >= 0);
+        return tl.map((x, i) => {
+          const k = pcIdx.indexOf(i), busy = !!this.state.turnBusy;
+          return { n: String(i + 1), name: x.name, tag: x.mine ? L('คุณ', 'YOU') : '', pc: !x.npc,
+            bg: x.cur ? '#2A2410' : 'transparent', bd: x.cur ? '#FFD400' : '#2A2740', color: x.cur ? '#FFD400' : x.npc ? '#8C88A6' : '#FFFFFF',
+            mark: x.cur ? '▶' : '', upOff: x.npc || k <= 0 || busy, downOff: x.npc || k < 0 || k >= pcIdx.length - 1 || busy,
+            up: () => this.moveTurn(x.id, -1), down: () => this.moveTurn(x.id, 1) };
+        });
+      })(),
       boostClear: () => { const was = this.state.dirty; this.upd({ boost: null }); this.rollSaved({ boost: null }, was); },
       pools: [
         ...(window.SPDice && window.SPDice.seOn ? [{ name: 'Surge Energy', flex: '2 1 200px', isEx: false, isSe: true, ls: '.08em', hj: boost.kind ? 'space-between' : 'center', boostOn: !!boost.kind, color: '#C084FC', tip: L('เลือกเพิ่มค่า 1 อย่าง: เพิ่มเต๋า • เพิ่ม PWR+ • อัพสกิล • แต้มแรกต่อเทิร์นใช้ฟรี แต้มที่ 2-3 ได้ EX +1 ต่อแต้ม', 'Pick one upgrade: add a die • PWR+ up • skill up • the first point each turn is free, points 2–3 add 1 EX each'), val: String(s.se), inc: () => this.upd({ se: Math.min(3, this.state.s.se + 1) }), dec: () => this.upd({ se: Math.max(0, this.state.s.se - 1) }) }] : []), // Surge Energy: off for now, comes back with SPDice.seOn
@@ -2273,6 +2306,8 @@ class Component extends DCLogic {
       actionMsg: this.state.msg,
       t: {
         endTurn: L('จบเทิร์น', 'End turn'),
+        turnOrder: L('ลำดับเทิร์น', 'Turn order'), turnOrderTip: L('ลำดับเทิร์น • ผู้เล่นเลื่อนลำดับตัวละครผู้เล่นได้ด้วย ▲▼ • ตำแหน่ง NPC CM เป็นคนจัด', 'Turn order • players move player characters with ▲▼ • the CM places NPCs'),
+        turnUp: L('เลื่อนขึ้น', 'Move up'), turnDown: L('เลื่อนลง', 'Move down'),
         crisisTitle: L('ตัวละครอยู่ในขั้นวิกฤต', 'Your character is going down'),
         crisisBody: L('เลือกทอย Force หรือ Sense (ใช้ Mod และ Advance pts ได้ตามปกติ) · ได้ 8 = รอดแต่ติด COMA และได้ EX เต็ม 3 · ไม่ถึง 8 = ตัวละครเสียชีวิต', 'Roll Force or Sense (Mod and Advance pts work as usual) · an 8 = you survive in a COMA with EX filled to 3 · less = your character dies'),
         crisisForce: L('ทอย Force', 'Roll Force'),
@@ -2367,6 +2402,6 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script src="../assets/beta-character.js?v=494b5381"></script>
+<script src="../assets/beta-character.js?v=161992f9"></script>
 </body>
 </html>
