@@ -924,7 +924,7 @@ html{scroll-behavior:smooth}
 <script src="../assets/sp.js?v=bdeb6517"></script>
 <script src="../assets/beta-common.js?v=b447606a"></script>
 <script src="../assets/bgm.js?v=6a3e39b9"></script>
-<script src="../assets/dice.js?v=1191aae6"></script>
+<script src="../assets/dice.js?v=9bcd61ef"></script>
 <script>
 function initialSheet() {
   return {
@@ -2148,7 +2148,7 @@ class Component extends DCLogic {
       turnColor: turn.mine ? '#FFD400' : '#8C88A6',
       boostClear: () => { const was = this.state.dirty; this.upd({ boost: null }); this.rollSaved({ boost: null }, was); },
       pools: [
-        { name: 'Surge Energy', flex: '2 1 200px', isEx: false, isSe: true, ls: '.08em', hj: boost.kind ? 'space-between' : 'center', boostOn: !!boost.kind, color: '#C084FC', tip: L('เลือกเพิ่มค่า 1 อย่าง: เพิ่มเต๋า • เพิ่ม PWR+ • อัพสกิล • แต้มแรกต่อเทิร์นใช้ฟรี แต้มที่ 2-3 ได้ EX +1 ต่อแต้ม', 'Pick one upgrade: add a die • PWR+ up • skill up • the first point each turn is free, points 2–3 add 1 EX each'), val: String(s.se), inc: () => this.upd({ se: Math.min(3, this.state.s.se + 1) }), dec: () => this.upd({ se: Math.max(0, this.state.s.se - 1) }) },
+        ...(window.SPDice && window.SPDice.seOn ? [{ name: 'Surge Energy', flex: '2 1 200px', isEx: false, isSe: true, ls: '.08em', hj: boost.kind ? 'space-between' : 'center', boostOn: !!boost.kind, color: '#C084FC', tip: L('เลือกเพิ่มค่า 1 อย่าง: เพิ่มเต๋า • เพิ่ม PWR+ • อัพสกิล • แต้มแรกต่อเทิร์นใช้ฟรี แต้มที่ 2-3 ได้ EX +1 ต่อแต้ม', 'Pick one upgrade: add a die • PWR+ up • skill up • the first point each turn is free, points 2–3 add 1 EX each'), val: String(s.se), inc: () => this.upd({ se: Math.min(3, this.state.s.se + 1) }), dec: () => this.upd({ se: Math.max(0, this.state.s.se - 1) }) }] : []), // Surge Energy: off for now, comes back with SPDice.seOn
         { name: 'Exhaustion', flex: '1 1 96px', isSe: false, isEx: true, ls: '.08em', hj: 'center', boostOn: false, color: '#A9A5C2', tip: L('+DC • ใช้แต้มเปลี่ยนเต๋า D8 เป็น D4', '+DC • Spend a point to turn a D8 into a D4'), val: String(s.ex), inc: () => this.upd(this.exGain(1)), dec: () => this.upd({ ex: Math.max(0, this.state.s.ex - 1) }) }
       ],
       skills: rows('skills', ['name', 'lv', 'fx'], { lv: [0, 10] }).map((r, i) => Object.assign(r, {
@@ -2288,7 +2288,7 @@ class Component extends DCLogic {
         deathBody: L('เมื่อยืนยันแล้ว ตัวละครนี้จะนำกลับมาเล่นอีกไม่ได้ แต่ใบตัวละครยังอยู่ในประวัติและในระบบให้ดูย้อนหลังได้', 'Once confirmed, this character can never be played again. The sheet stays in your history and in the system for the record.'),
         deathOk: L('ยืนยัน ตัวละครเสียชีวิต', 'Confirm death'),
         deadBody: L('ตัวละครนี้เสียชีวิตแล้ว และใช้เล่นต่อไม่ได้อีก ใบตัวละครยังเก็บไว้ให้ดูได้', 'This character is dead and can\'t be played again. The sheet stays for the record.'),
-        endTurnTip: L('จบเทิร์นของตัวละครนี้ · บัฟจาก SE หายไป', 'End this character\'s turn · Surge Energy boosts end'),
+        endTurnTip: window.SPDice && window.SPDice.seOn ? L('จบเทิร์นของตัวละครนี้ · บัฟจาก SE หายไป', 'End this character\'s turn · Surge Energy boosts end') : L('จบเทิร์นของตัวละครนี้', 'End this character\'s turn'),
         seUse: L('ใช้ SE', 'Use SE'),
         sePwrTip: L('ใช้ SE 1 แต้ม เพิ่ม PWR+ 1 (รวมไม่เกิน 2)', 'Spend 1 SE: PWR+ +1 (max 2 total)'),
         seSkillTip: L('ใช้ SE 1 แต้ม เพิ่มเลเวลสกิลที่เลือก 1', 'Spend 1 SE: +1 level to the chosen skill'),

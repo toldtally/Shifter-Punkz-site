@@ -145,6 +145,8 @@
     best.n1 = ones.length; best.cut = cut; best.all = steps;
     return best;
   }
+  /* Surge Energy is set aside for now (not used at the table): false hides spending it and earning it from a pair of [8]. true brings it all back. */
+  var SE_ON = false;
   /* pair of [8]: two D8s showing 8, or matching dice that merge up into a pair of 8s (7,7,8) */
   function pair8(dice) {
     if (dice.filter(function (d) { return d.s === 8 && d.v === 8; }).length >= 2) return true;
@@ -299,7 +301,7 @@
           else {
             b.appendChild(el('div', { class: 'spd-row' }, [el('span', { class: 'spd-lbl', text: L('เต๋า +/−', 'Dice +/−') }),
               stepper(st.extra, -(o.base || 0), 6, function (v) { st.extra = v; render(); })]));
-            if ((o.se || 0) > 0 || st.se) {
+            if (SE_ON && ((o.se || 0) > 0 || st.se)) {
               b.appendChild(el('div', { class: 'spd-row' }, [el('span', { class: 'spd-lbl', style: 'color:' + C.purple, text: L('SE → เต๋า', 'SE → dice') }),
                 stepper(st.se, 0, o.seLock ? 0 : (o.se || 0), function (v) { st.se = v; render(); }),
                 el('span', { class: 'spd-note', text: o.seLock ? L('เทิร์นนี้ใช้ SE เพิ่มอย่างอื่นไปแล้ว', 'SE already boosts something else this turn') : L('ใช้ SE เพิ่ม D8 (มี ' + o.se + ') · แต้มแรกต่อเทิร์นฟรี แต้มถัดไป +1 EX', 'Spend SE for extra D8s (' + o.se + ' left) · first point each turn is free, each after adds 1 EX') })]));
@@ -374,7 +376,7 @@
         res.appendChild(el('div', {}, [el('div', { class: 'spd-sub', text: L('ผลทอย', 'RESULT') }), el('div', { class: 'spd-big', text: String(Math.max(0, sc.r - dc)) })]));
         var side = el('div', { style: 'display:flex;flex-direction:column;gap:4px;align-items:flex-end;text-align:right' }, [el('div', { class: 'spd-why', text: why(st.dice, sc, th) })]);
         if (dc) side.appendChild(el('div', { class: 'spd-why', style: 'color:' + C.yellow, text: sc.r + ' − DC ' + dc + ' (' + dcText(st.dcParts) + ') = ' + Math.max(0, sc.r - dc) }));
-        if (pair8(st.base)) side.appendChild(el('div', { class: 'spd-se', text: L('คู่ [8]! +1 Surge Energy', 'Pair of [8]! +1 Surge Energy') }));
+        if (SE_ON && pair8(st.base)) side.appendChild(el('div', { class: 'spd-se', text: L('คู่ [8]! +1 Surge Energy', 'Pair of [8]! +1 Surge Energy') }));
         if (!o.free && pair1(st.dice)) side.appendChild(el('div', { class: 'spd-se', style: 'color:#FF3D6E', text: L('คู่ [1]! +1 EX · +1 Advance pts (ได้เมื่อกดเสร็จ)', 'Pair of [1]! +1 EX · +1 Advance pts (on Done)') }));
         else if (!o.free && pair1(st.base)) side.appendChild(el('div', { class: 'spd-note', text: L('ปรับหน้าเต๋าแล้ว คู่ [1] จึงไม่นับ', 'Faces moved, so the pair of [1] no longer counts') }));
         if (!o.free && (o.adv || 0) > 0) side.appendChild(el('div', { class: 'spd-note', text: L('▲▼ ใช้ Advance pts ปรับหน้าเต๋า (เหลือ ' + advLeft + ')', '▲▼ spend Advance pts to move faces (' + advLeft + ' left)') }));
@@ -433,9 +435,9 @@
       st.rid = rid; st.srv = srv; st.finished = false;
       st.rolling = true;
       var pl = payload('roll');
-      if (o.onRoll) o.onRoll(pl, { ex: st.exUsed, se: pl.p8 ? 1 : 0, seUse: o.enervated ? 0 : st.se, secret: st.secret,
+      if (o.onRoll) o.onRoll(pl, { ex: st.exUsed, se: SE_ON && pl.p8 ? 1 : 0, seUse: o.enervated ? 0 : st.se, secret: st.secret,
         whelm: o.whelm && st.cosName ? Math.min(10, st.tier + (o.whelm.add || 0)) : null, whelmBase: o.whelm && st.cosName ? st.tier : null, over: whelmOver() && st.overOk });
-      o.se = Math.max(0, (o.se || 0) - (o.enervated ? 0 : st.se)) + (pl.p8 ? 1 : 0); st.se = 0;
+      o.se = Math.max(0, (o.se || 0) - (o.enervated ? 0 : st.se)) + (SE_ON && pl.p8 ? 1 : 0); st.se = 0;
       render();
     }
     render();
@@ -493,7 +495,7 @@
     drawn.then(function () {
       var sc = score(dice), dc = p.dc | 0;
       head.lastChild.textContent = String(Math.max(0, sc.r - dc));
-      foot.textContent = why(dice, sc, th) + (dc ? ' · DC −' + dc : '') + (p.p8 && !adj ? (th ? ' · คู่ [8] +1 SE' : ' · pair of [8] +1 SE') : '') + (p.lab && p.p1 ? (th ? ' · คู่ [1] +1 EX +1 ADV' : ' · pair of [1] +1 EX +1 ADV') : p.lab && adj && p.p1was ? (th ? ' · คู่ [1] ไม่นับแล้ว' : ' · pair of [1] lost') : '') + (p.cos ? ' · ' + p.cos : '');
+      foot.textContent = why(dice, sc, th) + (dc ? ' · DC −' + dc : '') + (SE_ON && p.p8 && !adj ? (th ? ' · คู่ [8] +1 SE' : ' · pair of [8] +1 SE') : '') + (p.lab && p.p1 ? (th ? ' · คู่ [1] +1 EX +1 ADV' : ' · pair of [1] +1 EX +1 ADV') : p.lab && adj && p.p1was ? (th ? ' · คู่ [1] ไม่นับแล้ว' : ' · pair of [1] lost') : '') + (p.cos ? ' · ' + p.cos : '');
       if (anchor && anchor._spdPop === pop) anchor._spdPlace();
     });
     var t; var go = function () { pop.classList.add('out'); setTimeout(function () { pop.remove(); }, 320); };
@@ -510,8 +512,8 @@
     if (p.ph === 'adj') return (th ? 'ใช้ Advance ' + p.adv + ' แต้ม → ผล ' : 'used ' + p.adv + ' Advance → ') + p.r + (p.p1was && !p.p1 ? (th ? ' · คู่ [1] ไม่นับแล้ว' : ' · pair of [1] lost') : '');
     var dice = p.dice.map(function (d) { return { s: d.s, v: d.v, c: d.c }; });
     var faces = p.dice.map(function (d) { return (d.s === 4 ? 'd4:' : '') + d.v; }).join(',');
-    return (th ? 'ทอย ' : 'rolled ') + (p.lab ? p.lab + ' ' : '') + poolText(dice) + ' [' + faces + '] → ' + p.r + (p.dc ? ' (DC −' + p.dc + ')' : '') + (p.p8 ? (th ? ' · คู่ [8] +1 SE' : ' · pair of [8] +1 SE') : '') + (p.p1 && p.lab ? (th ? ' · คู่ [1]' : ' · pair of [1]') : '');
+    return (th ? 'ทอย ' : 'rolled ') + (p.lab ? p.lab + ' ' : '') + poolText(dice) + ' [' + faces + '] → ' + p.r + (p.dc ? ' (DC −' + p.dc + ')' : '') + (SE_ON && p.p8 ? (th ? ' · คู่ [8] +1 SE' : ' · pair of [8] +1 SE') : '') + (p.p1 && p.lab ? (th ? ' · คู่ [1]' : ' · pair of [1]') : '');
   }
 
-  window.SPDice = { tray: tray, show: show, score: score, line: line, pair8: pair8, pair1: pair1 };
+  window.SPDice = { seOn: SE_ON, tray: tray, show: show, score: score, line: line, pair8: pair8, pair1: pair1 };
 })();

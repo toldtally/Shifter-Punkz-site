@@ -872,16 +872,16 @@ class Component extends DCLogic {
         { face: '[6–7]', color: '#2EE6F0', desc: L('สำเร็จแบบง่ายๆ / สำเร็จจากความสามารถและความชำนาญเฉพาะ', 'Success, easily or through your own skill and expertise') },
         { face: '[8]', color: '#FFD400', desc: L('สำเร็จโดยสมบูรณ์ (CRITICAL) · ระดับ HARD ROLL', 'Complete success (CRITICAL) · HARD ROLL tier') },
         { face: L('คู่ [2–7]', 'Pair [2–7]'), color: '#9A97B0', desc: L('เพิ่มค่าเต๋าที่ซ้ำกันขึ้น 1', 'The matching dice go up by 1') },
-        { face: L('คู่ [8]', 'Pair [8]'), color: '#9A97B0', desc: L('เพิ่ม 1 SE ต่อ 1 คู่', '+1 SE per pair') }
-      ],
+        { face: L('คู่ [8]', 'Pair [8]'), color: '#9A97B0', desc: L('เพิ่ม 1 SE ต่อ 1 คู่', '+1 SE per pair'), se: true }
+      ].filter((x) => !x.se || (window.SPDice && window.SPDice.seOn)), // Surge Energy rows are hidden while it is off
       resources: [
         { code: 'IP', color: '#4ADE80', name: 'Integrity Point', desc: L('ความเสถียรของร่างกาย เริ่ม 10 สูงสุด 20', 'Bodily stability. Starts at 10, max 20.') },
         { code: 'WM', color: '#2EE6F0', name: 'Whelm', desc: L('พลังคอสมิคหรือแบตของ Gadget ใช้เกินได้แต่มีราคา', 'Cosmic power or gadget charge; overspend at a price.') },
         { code: 'ADV', color: '#D8D6E8', name: 'Advance pts', desc: L('5 แต้มต่อ session ใช้ปรับหน้าเต๋าขึ้นหรือลง', '5 per session to nudge dice up or down.') },
-        { code: 'SE', color: '#FFD400', name: 'Surge Energy', desc: L('ได้จากคู่ [8] ใช้เพิ่มเต๋าหรืออัปสกิลชั่วคราว เก็บได้ 3', 'From pairs of [8]; buys extra dice or a temporary skill boost. Max 3.') },
+        { code: 'SE', color: '#FFD400', name: 'Surge Energy', desc: L('ได้จากคู่ [8] ใช้เพิ่มเต๋าหรืออัปสกิลชั่วคราว เก็บได้ 3', 'From pairs of [8]; buys extra dice or a temporary skill boost. Max 3.') , se: true },
         { code: 'EX', color: '#FF2E88', name: 'Exhaustion', desc: L('ดีบัฟที่เพิ่มความยาก สูงสุด 3 ใช้ทอยเป็น D4 แทนเต๋าหลักเพื่อล้างออก', 'A debuff that raises difficulty, max 3; spend it as D4s in place of D8s to clear it.') },
         { code: 'CD', color: '#C084FC', name: 'Cosmic Die', desc: L('D4 ที่ทอยร่วมเมื่อใช้พลังคอสมิค ตามเลเวลของพลัง', 'D4s rolled alongside cosmic powers, per power level.') }
-      ],
+      ].filter((x) => !x.se || (window.SPDice && window.SPDice.seOn)),
       gadgetForms: [
         { name: L('อุปกรณ์เสริม', 'Wearable rigs'), text: L('ถุงมือ ปืน หรือเกราะที่เดินวงจรคอสมิคไว้ข้างใน ถอดเปลี่ยนได้ตามงานที่รับมา', 'Gloves, guns or armor with cosmic circuitry wired inside, swapped out to fit the job.') },
         { name: L('อวัยวะเทียม', 'Prosthetics & implants'), text: L('แขนกล ขากล ดวงตาสังเคราะห์ หรือกระดูกสันหลังโครเมียม ที่ฝังพลังเข้าไปในร่างโดยตรง', 'Chrome arms and legs, synthetic eyes or a steel spine, with the power built straight into the body.') }

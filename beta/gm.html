@@ -329,7 +329,7 @@ html{scroll-behavior:smooth}
                   </sc-for>
                 </div>
                 <div style="display: flex; flex-wrap: wrap; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px">
-                  <span style="padding: 3px 8px; background: #0B0A12; border: 1px solid #2A2740; color: #FFD400">SE {{p.se}}</span>
+                  <sc-if value="{{seOn}}" hint-placeholder-val="{{ false }}"><span style="padding: 3px 8px; background: #0B0A12; border: 1px solid #2A2740; color: #FFD400">SE {{p.se}}</span></sc-if>
                   <span style="padding: 3px 8px; background: #0B0A12; border: 1px solid #2A2740; color: #FF2E88">EX {{p.ex}}</span>
                   <span style="padding: 3px 8px; background: #0B0A12; border: 1px solid #2A2740; color: #D8D6E8">ADV {{p.adv}}</span>
                   <span style="padding: 3px 8px; background: #0B0A12; border: 1px solid #2A2740; color: #A9A5C2">COIN {{p.coins}}</span>
@@ -781,7 +781,7 @@ html{scroll-behavior:smooth}
 <script src="../assets/sp.js?v=bdeb6517"></script>
 <script src="../assets/beta-common.js?v=b447606a"></script>
 <script src="../assets/bgm.js?v=6a3e39b9"></script>
-<script src="../assets/dice.js?v=1191aae6"></script>
+<script src="../assets/dice.js?v=9bcd61ef"></script>
 <script>
 /* demo scene pictures for the prototype (the live site uses the CM's uploads or links) */
 function sceneArt(sky, glow, label) {
@@ -1145,6 +1145,7 @@ class Component extends DCLogic {
     const low = list.filter((c) => c.ip / c.ipMax <= 0.5);
     const injCount = list.reduce((a, c) => a + c.inj.length, 0);
     return {
+      seOn: !!(window.SPDice && window.SPDice.seOn), // Surge Energy is off for now
       userMenuOpen: !!this.state.userMenu,
       userMenuExpanded: this.state.userMenu ? 'true' : 'false',
       navCanChars: true, // the live site decides from the account
