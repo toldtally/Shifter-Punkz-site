@@ -123,7 +123,8 @@
     var gone = rest.slice().sort(function (a, b) { return dice[b].v - dice[a].v; }).slice(0, ones.length);
     rest = rest.filter(function (i) { return gone.indexOf(i) === -1; });
     var cut = gone.length ? { gone: gone, vals: gone.map(function (i) { return dice[i].v; }) } : null;
-    if (!rest.length) return { r: 1, from: ones.slice(0, 1), k: 1, v: 1, n1: ones.length, cut: cut };
+    // nothing else standing: a [1] that knocked out a die is spent, so the result is 1 only if a [1] is left over, otherwise 0
+    if (!rest.length) { var left = ones.length - gone.length; return { r: left > 0 ? 1 : 0, from: left > 0 ? ones.slice(gone.length) : [], k: 1, v: left > 0 ? 1 : 0, n1: ones.length, cut: cut, left: left }; }
     var val = {}; rest.forEach(function (i) { val[i] = dice[i].v; });
     // matching dice merge into one die worth +1 per extra die (capped at the top face); a merged die that
     // then matches another die merges again, e.g. 5,5,6 → 6,6 → 7
@@ -152,17 +153,20 @@
     if (dice.filter(function (d) { return d.s === 8 && d.v === 8; }).length >= 2) return true;
     return (score(dice).all || []).some(function (x) { return x.v === 8; });
   }
-  /* pair of [1]: each [1] that knocks out another die is used up; two or more [1]s still left = pair of [1] */
+  /* matching [1]s: each [1] that knocks out another die is spent; the [1]s still left pay EX for each one past the first
+     (pair of [1] = +1 EX, triple = +2 EX …). Returns that EX, 0 when fewer than two [1]s are left. */
   function pair1(dice) {
     var n1 = dice.filter(function (d) { return d.v === 1; }).length;
-    return n1 - (dice.length - n1) >= 2;
+    return Math.max(0, n1 - (dice.length - n1) - 1);
   }
+  /* name for k extra EX from [1]s: 1 → pair, 2 → triple, more → [1]×n */
+  function ones(k, th) { return k === 1 ? (th ? 'คู่ [1]' : 'pair of [1]') : k === 2 ? (th ? 'ตอง [1]' : 'triple [1]') : '[1]×' + (k + 1); }
   function why(dice, sc, th) {
     if (!dice.length) return '';
-    if (sc.n1 && !sc.cut) return th ? 'ออก [1] ทุกลูก → 1' : 'All [1]s → 1';
+    if (sc.n1 && !sc.cut) return (th ? 'ออก [1] ทุกลูก → 1' : 'All [1]s → 1') + (pair1(dice) ? ' · ' + ones(pair1(dice), th) : '');
     // each [1] knocks out the highest die: "[1]×n ตัด 8, 6 · ..."
     var pre = sc.cut ? (th ? '[1]×' + sc.n1 + ' ตัดลูกสูงสุด ' : '[1]×' + sc.n1 + ' knocks out ') + sc.cut.vals.join(', ') : '';
-    if (sc.cut && sc.r === 1 && sc.from.length === 1 && dice[sc.from[0]] && dice[sc.from[0]].v === 1) return pre + (pair1(dice) ? (th ? ' · เหลือ [1] อีก ' + (sc.n1 - sc.cut.vals.length) + ' ลูก → คู่ [1]' : ' · ' + (sc.n1 - sc.cut.vals.length) + ' [1]s left → pair of [1]') : (th ? ' · ไม่เหลือลูกอื่น → 1' : ' · nothing left → 1'));
+    if (sc.cut && sc.left != null) { var k1 = pair1(dice); return pre + (sc.left <= 0 ? (th ? ' · ใช้ [1] ตัดหมดแล้ว → 0' : ' · every [1] used up → 0') : k1 ? (th ? ' · เหลือ [1] อีก ' + sc.left + ' ลูก → ' + ones(k1, th) : ' · ' + sc.left + ' [1]s left → ' + ones(k1, th)) : (th ? ' · เหลือ [1] 1 ลูก → 1' : ' · one [1] left → 1')); }
     if (pre) pre += ' · ';
     if (sc.steps && sc.steps.length) return pre + (th ? 'เลขซ้ำ ' : 'Matching ') + sc.steps.map(function (x) { return x.v + '×' + x.k + '→' + x.r + (x.capped ? (th ? ' (เต็มหน้า)' : ' (top)') : ''); }).join(' · ');
     return pre + (th ? 'ลูกสูงสุด ' : 'Highest die ') + sc.r;
@@ -380,7 +384,7 @@
         var side = el('div', { style: 'display:flex;flex-direction:column;gap:4px;align-items:flex-end;text-align:right' }, [el('div', { class: 'spd-why', text: why(st.dice, sc, th) })]);
         if (dc) side.appendChild(el('div', { class: 'spd-why', style: 'color:' + C.yellow, text: sc.r + ' − DC ' + dc + ' (' + dcText(st.dcParts) + ') = ' + Math.max(0, sc.r - dc) }));
         if (pair8(st.base) && !o.free) side.appendChild(el('div', { class: 'spd-se', text: SE_ON ? L('คู่ [8]! +1 Surge Energy', 'Pair of [8]! +1 Surge Energy') : L('คู่ [8]! +1 Advance pts (ได้เมื่อกดเสร็จ)', 'Pair of [8]! +1 Advance pts (on Done)') }));
-        if (!o.free && pair1(st.dice)) side.appendChild(el('div', { class: 'spd-se', style: 'color:#FF3D6E', text: L('คู่ [1]! +1 EX (ได้เมื่อกดเสร็จ)', 'Pair of [1]! +1 EX (on Done)') }));
+        if (!o.free && pair1(st.dice)) side.appendChild(el('div', { class: 'spd-se', style: 'color:#FF3D6E', text: L(ones(pair1(st.dice), true) + '! +' + pair1(st.dice) + ' EX (ได้เมื่อกดเสร็จ)', ones(pair1(st.dice), false) + '! +' + pair1(st.dice) + ' EX (on Done)') }));
         else if (!o.free && pair1(st.base)) side.appendChild(el('div', { class: 'spd-note', text: L('ปรับหน้าเต๋าแล้ว คู่ [1] จึงไม่นับ', 'Faces moved, so the pair of [1] no longer counts') }));
         if (!o.free && (o.adv || 0) > 0) side.appendChild(el('div', { class: 'spd-note', text: L('▲▼ ใช้ Advance pts ปรับหน้าเต๋า (เหลือ ' + advLeft + ')', '▲▼ spend Advance pts to move faces (' + advLeft + ' left)') }));
         if (st.secret) side.appendChild(el('div', { class: 'spd-note', text: L('ทอยลับ ผู้เล่นไม่เห็น', 'Secret roll: players don\'t see it') }));
@@ -394,7 +398,7 @@
     function finish() {
       if (!st.dice || st.finished) return;
       st.finished = true;
-      var p1 = !o.free && pair1(st.dice) ? 1 : 0;
+      var p1 = o.free ? 0 : pair1(st.dice); // EX from matching [1]s left over
       var p8 = !o.free && pair8(st.base || st.dice) ? 1 : 0; // a pair of [8] as first rolled gives +1 Advance pts
       if ((st.used || p1 || p8) && o.onDone) o.onDone(payload('adj'), { adv: st.used, p1: p1, p8: p8 });
       if (o.onFinal) o.onFinal(payload('adj'), st.dice.map(function (d) { return { s: d.s, v: d.v }; }));
@@ -499,7 +503,7 @@
     drawn.then(function () {
       var sc = score(dice), dc = p.dc | 0;
       head.lastChild.textContent = String(Math.max(0, sc.r - dc));
-      foot.textContent = why(dice, sc, th) + (dc ? ' · DC −' + dc : '') + (p.p8 && !adj ? (SE_ON ? (th ? ' · คู่ [8] +1 SE' : ' · pair of [8] +1 SE') : (th ? ' · คู่ [8] +1 ADV' : ' · pair of [8] +1 ADV')) : '') + (p.lab && p.p1 ? (th ? ' · คู่ [1] +1 EX' : ' · pair of [1] +1 EX') : p.lab && adj && p.p1was ? (th ? ' · คู่ [1] ไม่นับแล้ว' : ' · pair of [1] lost') : '') + (p.cos ? ' · ' + p.cos : '');
+      foot.textContent = why(dice, sc, th) + (dc ? ' · DC −' + dc : '') + (p.p8 && !adj ? (SE_ON ? (th ? ' · คู่ [8] +1 SE' : ' · pair of [8] +1 SE') : (th ? ' · คู่ [8] +1 ADV' : ' · pair of [8] +1 ADV')) : '') + (p.lab && p.p1 && pair1(dice) ? ' · ' + ones(pair1(dice), th) + ' +' + pair1(dice) + ' EX' : p.lab && adj && p.p1was ? (th ? ' · คู่ [1] ไม่นับแล้ว' : ' · pair of [1] lost') : '') + (p.cos ? ' · ' + p.cos : '');
       if (anchor && anchor._spdPop === pop) anchor._spdPlace();
     });
     var t; var go = function () { pop.classList.add('out'); setTimeout(function () { pop.remove(); }, 320); };
@@ -516,7 +520,7 @@
     if (p.ph === 'adj') return (th ? 'ใช้ Advance ' + p.adv + ' แต้ม → ผล ' : 'used ' + p.adv + ' Advance → ') + p.r + (p.p1was && !p.p1 ? (th ? ' · คู่ [1] ไม่นับแล้ว' : ' · pair of [1] lost') : '');
     var dice = p.dice.map(function (d) { return { s: d.s, v: d.v, c: d.c }; });
     var faces = p.dice.map(function (d) { return (d.s === 4 ? 'd4:' : '') + d.v; }).join(',');
-    return (th ? 'ทอย ' : 'rolled ') + (p.lab ? p.lab + ' ' : '') + poolText(dice) + ' [' + faces + '] → ' + p.r + (p.dc ? ' (DC −' + p.dc + ')' : '') + (p.p8 ? (SE_ON ? (th ? ' · คู่ [8] +1 SE' : ' · pair of [8] +1 SE') : (th ? ' · คู่ [8] +1 ADV' : ' · pair of [8] +1 ADV')) : '') + (p.p1 && p.lab ? (th ? ' · คู่ [1]' : ' · pair of [1]') : '');
+    return (th ? 'ทอย ' : 'rolled ') + (p.lab ? p.lab + ' ' : '') + poolText(dice) + ' [' + faces + '] → ' + p.r + (p.dc ? ' (DC −' + p.dc + ')' : '') + (p.p8 ? (SE_ON ? (th ? ' · คู่ [8] +1 SE' : ' · pair of [8] +1 SE') : (th ? ' · คู่ [8] +1 ADV' : ' · pair of [8] +1 ADV')) : '') + (p.p1 && p.lab && pair1(dice) ? ' · ' + ones(pair1(dice), th) : '');
   }
 
   window.SPDice = { seOn: SE_ON, tray: tray, show: show, score: score, line: line, pair8: pair8, pair1: pair1 };
