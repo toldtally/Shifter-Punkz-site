@@ -14,7 +14,9 @@
   class Page extends Component {
     constructor(props) {
       super(props);
-      var id = new URLSearchParams(location.search).get('id');
+      var q = new URLSearchParams(location.search), id = q.get('id');
+      // a new character starts from "new character" on My Characters, where the Faction is picked
+      if (!id && ['shifter', 'cpd', 'outlaw'].indexOf(q.get('factor')) < 0) location.replace('characters.html#new');
       Object.assign(this.state, { charId: id || null, row: null, seat: null, loading: !!id, whisperOn: false, wTargets: [], whispers: [],
         tbl: { joined: '', code: '', err: '', leaving: false, pending: '', other: null } });
     }
@@ -47,7 +49,7 @@
 
     async loadChar() {
       var r = await sb.from('characters').select('*').eq('id', this.state.charId).single();
-      if (r.error) { this.setState({ loading: false, charId: null }); return this.say('ไม่พบตัวละครนี้ เริ่มใบใหม่ให้แทน', 'Character not found; starting a fresh sheet.'); }
+      if (r.error) { location.replace('characters.html'); return; }
       var s = Object.assign(initialSheet(), r.data.sheet || {}, {
         name: r.data.name, factor: r.data.factor,
         portrait: r.data.portrait_path ? SP.imageUrl(r.data.portrait_path) : ''

@@ -575,14 +575,11 @@ html{scroll-behavior:smooth}
             </div>
             <div class="field" style="margin-top: 12px">
               <span class="lbl" id="factor-l">Faction</span>
-              <div role="group" aria-labelledby="factor-l" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
-                <sc-for list="{{factors}}" as="fc" hint-placeholder-count="3">
-                  <button type="button" aria-pressed="{{fc.pressed}}" onClick="{{fc.pick}}" disabled="{{fc.off}}" style="{{fc.style}}">{{fc.name}}</button>
-                </sc-for>
-              </div>
-              <sc-if value="{{factorLocked}}" hint-placeholder-val="{{ false }}">
-                <p role="note" style="margin: 8px 0 0; display: flex; align-items: center; gap: 8px; font-size: 12.5px; line-height: 1.5; color: #FFD400"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2 M1.5 6h9v7h-9z" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>{{t.factorLock}}</p>
-              </sc-if>
+              <!-- the Faction is picked when the character is created and stays with it for good -->
+              <p aria-labelledby="factor-l" style="margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+                <span style="display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; background: #1D1930; border: 1px solid {{factorColor}}; color: {{factorColor}}; box-shadow: inset 0 0 0 1px {{factorColor}}; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.05em; text-transform: uppercase">{{factorName}}</span>
+                <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; line-height: 1.5; color: #8C88A6"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2 M1.5 6h9v7h-9z" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>{{t.factorFixed}}</span>
+              </p>
               <p style="margin: 8px 0 0; padding: 8px 10px; background: #0B0A12; border-left: 2px solid {{factorColor}}; font-size: 12.5px; line-height: 1.6; color: #A9A5C2">{{factorDesc}}</p>
             </div>
           </div>
@@ -941,6 +938,12 @@ html{scroll-behavior:smooth}
 <script src="../assets/bgm.js?v=6a3e39b9"></script>
 <script src="../assets/dice.js?v=e85e0147"></script>
 <script>
+/* a new sheet's Faction-specific starting values; the Faction is picked before the sheet opens and never changes */
+const FACTIONS = ['shifter', 'cpd', 'outlaw'];
+function factionSheet(k) {
+  const wm = k === 'shifter';
+  return { factor: k, spMax: wm ? '10' : '0', spCur: wm ? '10' : '0', spRgn: wm ? '1' : '0', spPwr: '0', job: k === 'cpd' ? '1' : '' };
+}
 function initialSheet() {
   return {
     name: '', job: '', factor: 'shifter', repGain: '0', repCur: '0', bio: '', flaw: '',
@@ -1425,7 +1428,10 @@ class Component extends DCLogic {
   }
   constructor(props) {
     super(props);
-    this.state = { lang: 'th', s: initialSheet(), resetArmed: false, msg: '', dirty: false, savedAt: null, tbl: { joined: '', code: '', err: '', leaving: false, pending: '', other: { name: 'Kaew', code: 'SP-K7QX' } } };
+    // the Faction comes from "new character" on My Characters (?factor=…)
+    let qf = null;
+    try { qf = new URLSearchParams(location.search).get('factor'); } catch (e) {}
+    this.state = { lang: 'th', s: FACTIONS.indexOf(qf) >= 0 ? Object.assign(initialSheet(), factionSheet(qf)) : initialSheet(), resetArmed: false, msg: '', dirty: false, savedAt: null, tbl: { joined: '', code: '', err: '', leaving: false, pending: '', other: { name: 'Kaew', code: 'SP-K7QX' } } };
     this.state.scene = [{ id: 'sc1', title: 'ตรอกนีออนลาดพร้าว', url: sceneArt('#3A1030', '#FF2E88', 'LAT PHRAO // 26xx'), at: 1 }];
     try { this.state.scPos = JSON.parse(localStorage.getItem('sp-scene-pos2') || 'null') || [JSON.parse(localStorage.getItem('sp-scene-pos') || 'null'), null, null, null]; } catch (e) { this.state.scPos = [null, null, null, null]; }
     this.sceneDragInit();
@@ -1917,6 +1923,7 @@ class Component extends DCLogic {
         },
         style: (this.factorLocked() && k !== fk ? 'opacity: 0.4; cursor: not-allowed; ' : 'cursor: pointer; ') + 'min-height: 42px; padding: 0 6px; font-family: Chakra Petch, sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.05em; text-transform: uppercase; background: #1D1930; ' + (k === fk ? 'border: 1px solid ' + F[k].color + '; color: ' + F[k].color + '; box-shadow: inset 0 0 0 1px ' + F[k].color : 'border: 1px solid #2A2740; color: #A9A5C2')
       })),
+      factorName: f.label,
       factorDesc: f.desc,
       factorColor: f.color,
       jobLabel: cpd ? 'RANK' : 'Job',
@@ -2287,7 +2294,7 @@ class Component extends DCLogic {
           return;
         }
         clearTimeout(this._rt);
-        this.setState({ s: Object.assign(initialSheet(), this.factorLocked() ? { factor: this.state.s.factor, traitName: this.state.s.factor === 'cpd' ? this.state.s.traitName : '', slots: this.state.s.slots, spMax: this.state.s.spMax, spCur: this.state.s.spMax, spRgn: this.state.s.spRgn } : {}), resetArmed: false, dirty: false, savedAt: null, msg: L('ล้างใบตัวละครแล้ว', 'Sheet cleared') });
+        this.setState({ s: Object.assign(initialSheet(), factionSheet(this.state.s.factor), this.factorLocked() ? { factor: this.state.s.factor, traitName: this.state.s.factor === 'cpd' ? this.state.s.traitName : '', slots: this.state.s.slots, spMax: this.state.s.spMax, spCur: this.state.s.spMax, spRgn: this.state.s.spRgn } : {}), resetArmed: false, dirty: false, savedAt: null, msg: L('ล้างใบตัวละครแล้ว', 'Sheet cleared') });
       },
       resetLabel: this.state.resetArmed ? L('กดอีกครั้งเพื่อยืนยันการล้างข้อมูล', 'Click again to clear the sheet') : 'Reset',
       resetStyle: this.state.resetArmed ? 'border-color: #FF3D6E; color: #FF3D6E' : '',
@@ -2306,6 +2313,7 @@ class Component extends DCLogic {
       actionMsg: this.state.msg,
       t: {
         endTurn: L('จบเทิร์น', 'End turn'),
+        factorFixed: L('Faction ล็อกไว้ตั้งแต่สร้างตัวละคร', 'Faction is set when the character is created'),
         turnOrder: L('ลำดับเทิร์น', 'Turn order'), turnOrderTip: L('ลำดับเทิร์น • ผู้เล่นเลื่อนลำดับตัวละครผู้เล่นได้ด้วย ▲▼ • ตำแหน่ง NPC CM เป็นคนจัด', 'Turn order • players move player characters with ▲▼ • the CM places NPCs'),
         turnUp: L('เลื่อนขึ้น', 'Move up'), turnDown: L('เลื่อนลง', 'Move down'),
         crisisTitle: L('ตัวละครอยู่ในขั้นวิกฤต', 'Your character is going down'),
@@ -2402,6 +2410,6 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script src="../assets/beta-character.js?v=161992f9"></script>
+<script src="../assets/beta-character.js?v=3d99d386"></script>
 </body>
 </html>

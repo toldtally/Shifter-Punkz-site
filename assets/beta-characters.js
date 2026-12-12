@@ -29,6 +29,8 @@
       if (!me) return;
       this.setState({ user: me.user, profile: me.profile, role: me.profile.role });
       await this.load();
+      // sent here to pick a Faction for a new character
+      if (location.hash === '#new') { history.replaceState(null, '', 'characters.html'); this.setState({ picking: true }); }
     }
 
     async load() {

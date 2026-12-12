@@ -123,12 +123,38 @@ html{scroll-behavior:smooth}
         <h1 style="margin: 0; font-family: 'Orbitron', 'Chakra Petch', sans-serif; font-weight: 500; font-size: clamp(36px, 4.5vw, 56px); color: #FFFFFF; text-shadow: 0 0 22px rgba(46,230,240,0.3)">{{t.title}}</h1>
       </div>
       <sc-if value="{{canNew}}" hint-placeholder-val="{{ true }}">
-        <a href="character.html" style="display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 24px; background: #FF2E88; color: #0B0A12; text-decoration: none; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: 0.06em; clip-path: polygon(0 0, 100% 0, 100% 70%, 92% 100%, 0 100%)">+ {{t.newChar}}</a>
+        <button type="button" onClick="{{openNew}}" aria-expanded="{{pickOpen}}" aria-controls="fac-pick" style="display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 24px; border: 0; cursor: pointer; background: #FF2E88; color: #0B0A12; text-decoration: none; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: 0.06em; clip-path: polygon(0 0, 100% 0, 100% 70%, 92% 100%, 0 100%)">+ {{t.newChar}}</button>
       </sc-if>
       <sc-if value="{{atLimit}}" hint-placeholder-val="{{ false }}">
         <span title="{{limitTip}}" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border: 1px solid #3A3655; color: #8C88A6; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 14px">{{limitText}}</span>
       </sc-if>
     </div>
+
+    <!-- New character: pick the Faction first; it stays with the character for good -->
+    <sc-if value="{{pickShow}}" hint-placeholder-val="{{ false }}">
+      <section id="fac-pick" aria-labelledby="fac-pick-h" style="padding: 24px; background: #151225; border: 1px solid #2A2740; border-top: 3px solid #FF2E88; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px">
+          <h2 id="fac-pick-h" style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 22px; color: #FFFFFF">{{t.pickTitle}}</h2>
+          <button type="button" onClick="{{closeNew}}" style="min-height: 40px; padding: 0 16px; border: 1px solid #3A3655; background: transparent; color: #D8D6E8; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 13px">{{t.cancel}}</button>
+        </div>
+        <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #A9A5C2">{{t.pickSub}}</p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px">
+          <a href="character.html?factor=shifter" style="min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 18px; background: #0B0A12; border: 1px solid #2EE6F0; text-decoration: none">
+            <span style="font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.05em; text-transform: uppercase; color: #2EE6F0">Shifter</span>
+            <span style="font-size: 13px; line-height: 1.6; color: #A9A5C2">{{t.facShifter}}</span>
+          </a>
+          <a href="character.html?factor=cpd" style="min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 18px; background: #0B0A12; border: 1px solid #FFD400; text-decoration: none">
+            <span style="font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.05em; text-transform: uppercase; color: #FFD400">C.P.D.</span>
+            <span style="font-size: 13px; line-height: 1.6; color: #A9A5C2">{{t.facCpd}}</span>
+          </a>
+          <a href="character.html?factor=outlaw" style="min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 18px; background: #0B0A12; border: 1px solid #FF2E88; text-decoration: none">
+            <span style="font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.05em; text-transform: uppercase; color: #FF2E88">Norms</span>
+            <span style="font-size: 13px; line-height: 1.6; color: #A9A5C2">{{t.facNorms}}</span>
+          </a>
+        </div>
+        <p role="note" style="margin: 0; font-size: 12.5px; line-height: 1.5; color: #FFD400">{{t.pickLock}}</p>
+      </section>
+    </sc-if>
 
     <div role="group" aria-label="Filter" style="display: flex; flex-wrap: wrap; gap: 8px">
       <sc-for list="{{filters}}" as="fl" hint-placeholder-count="4">
@@ -235,11 +261,11 @@ html{scroll-behavior:smooth}
       </sc-for>
 
       <sc-if value="{{canNew}}" hint-placeholder-val="{{ true }}">
-      <a href="character.html" class="gl" style="--d: 0.4s; min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 22px; border: 2px dashed #3A3655; text-decoration: none; color: #A9A5C2">
+      <button type="button" onClick="{{openNew}}" aria-controls="fac-pick" class="gl" style="--d: 0.4s; min-height: 280px; width: 100%; cursor: pointer; background: transparent; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 22px; border: 2px dashed #3A3655; text-decoration: none; color: #A9A5C2">
         <span style="width: 56px; height: 56px; border: 1px solid #FF2E88; display: flex; align-items: center; justify-content: center; font-family: 'Chakra Petch', sans-serif; font-size: 30px; color: #FF2E88" aria-hidden="true">+</span>
         <span style="font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 18px; color: #FFFFFF">{{t.newChar}}</span>
         <span style="font-size: 13px">{{t.newHint}}</span>
-      </a>
+      </button>
       </sc-if>
     </div>
 
@@ -312,6 +338,10 @@ class Component extends DCLogic {
       toast: this.state.toast,
       countLabel: all.length + ' / ' + this.charLimit() + L(' ตัวละคร', ' CHARACTERS'),
       canNew: all.length < this.charLimit(),
+      pickShow: !!this.state.picking && all.length < this.charLimit(),
+      pickOpen: this.state.picking ? 'true' : 'false',
+      openNew: () => { this.setState({ picking: true }); setTimeout(() => { const el = document.getElementById('fac-pick'); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); },
+      closeNew: () => this.setState({ picking: false }),
       atLimit: all.length >= this.charLimit(),
       limitText: L('ครบ ' + this.charLimit() + ' ตัวแล้ว', 'Limit of ' + this.charLimit() + ' reached'),
       limitTip: L('ผู้เล่นสร้างได้สูงสุด 5 ตัว · ผู้ที่ปลดล็อก CM แล้วสร้างได้ 10 ตัว · ตัวละคร KIA ไม่นับ', 'Players can keep 5 characters · 10 once CM is unlocked · KIA characters do not count'),
@@ -402,6 +432,12 @@ class Component extends DCLogic {
         title: L('ตัวละครของฉัน', 'My characters'),
         newChar: L('สร้างตัวละครใหม่', 'New character'),
         newHint: L('เลือก Faction แล้วเริ่มกรอกใบตัวละคร', 'Pick a Faction and start your sheet'),
+        pickTitle: L('เลือก Faction ของตัวละครใหม่', 'Pick the new character\'s Faction'),
+        pickSub: L('Faction กำหนดพลังและสิ่งที่ตัวละครได้ตอนเริ่ม', 'The Faction decides the character\'s powers and starting kit'),
+        pickLock: L('เลือกแล้วจะเปลี่ยน Faction ของตัวละครนี้ภายหลังไม่ได้', 'Once picked, this character\'s Faction can\'t be changed'),
+        facShifter: L('ผู้มีพลังคอสมิค เริ่มต้นด้วย 1 Cosmic Ability พร้อม 1 Cosmic Die (CD) ติดตัวทันที. WM RGN+ เริ่มต้นที่ 1. มี General Skill ฟรีเริ่มต้น 1 สกิล', 'Has cosmic power. Starts with 1 Cosmic Ability and 1 Cosmic Die (CD). WM RGN+ starts at 1. Starts with 1 free General Skill.'),
+        facCpd: L('หน่วยงานรัฐ ปราบปรามภัยจากพลังคอสมิค ไม่มีพลังคอสมิคใด ๆ ติดตัว (ไม่มี WM). ได้ +1 Basic Ability จาก Division ที่สังกัด และอาวุธ/เกราะตามยศ (ไม่ต้องซื้อ). มี General Skill ฟรีเริ่มต้น 1 สกิล', 'Government agents who contain cosmic threats. No cosmic power (no WM). Their Division adds +1 to one Basic Ability, and they get rank-issued weapons and armor (free). Starts with 1 free General Skill.'),
+        facNorms: L('คนธรรมดาที่ไม่มีพลังคอสมิคใดๆ มี General Skill ฟรีเริ่มต้น 2 สกิล', 'An ordinary person with no cosmic power. Starts with 2 free General Skills.'),
         open: L('เปิดใบตัวละคร', 'Open sheet'),
         sample: L('ตัวอย่าง', 'SAMPLE'),
         confirmBody: L('ใบตัวละครและข้อมูลทั้งหมดของตัวละครนี้จะหายไป และกู้คืนไม่ได้ ถ้าอยากเก็บไว้ กด Export ก่อนลบ', 'This sheet and all its data will be gone and can\'t be recovered. Export it first if you want to keep a copy.'),
@@ -421,6 +457,6 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script src="../assets/beta-characters.js?v=48565d63"></script>
+<script src="../assets/beta-characters.js?v=46993fb1"></script>
 </body>
 </html>
