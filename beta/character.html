@@ -707,15 +707,22 @@ html{scroll-behavior:smooth}
           <div class="ph"><h2>Injuries</h2><label class="chk" style="color: #FF3D6E; font-family: 'Chakra Petch', sans-serif; font-weight: 700; letter-spacing: .06em"><input type="checkbox" checked="{{s.coma}}" onChange="{{on.coma}}"> COMA</label></div>
           <div class="pb" style="padding: 10px 14px">
             <sc-for list="{{injuries}}" as="g" hint-placeholder-count="3">
-              <div style="margin-bottom: 10px">
-                <p style="margin: 0 0 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8C88A6; font-weight: 700; font-family: 'Chakra Petch', sans-serif">{{g.group}}</p>
-                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px">
+              <!-- each injury group folds open / closed; the header lists the injuries that are on -->
+              <div style="margin-bottom: 6px; border: 1px solid {{g.bd}}; background: #0B0A12">
+                <button type="button" onClick="{{g.toggle}}" aria-expanded="{{g.expanded}}" style="width: 100%; min-height: 38px; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 0; background: transparent; cursor: pointer; text-align: left; font: inherit">
+                  <span style="flex-shrink: 0; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{g.color}}; font-weight: 700; font-family: 'Chakra Petch', sans-serif">{{g.group}}</span>
+                  <span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: #FF3D6E">{{g.active}}</span>
+                  <span aria-hidden="true" style="flex-shrink: 0; font-size: 11px; color: #8C88A6; transition: transform .15s; transform: rotate({{g.rot}}deg)">▼</span>
+                </button>
+                <sc-if value="{{g.open}}" hint-placeholder-val="{{ true }}">
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; padding: 4px 10px 10px">
                   <sc-for list="{{g.items}}" as="it" hint-placeholder-count="3">
                     <label class="chk" title="{{it.tip}}"><input type="checkbox" checked="{{it.checked}}" onChange="{{it.toggle}}"> {{it.n}}
                       <sc-if value="{{it.hasDc}}" hint-placeholder-val="{{ false }}"><span style="margin-left: auto; font-size: 11px; color: #8C88A6; font-family: 'Chakra Petch', sans-serif; font-weight: 700">DC</span><input class="fld" type="number" min="1" max="8" value="{{s.faintDc}}" onInput="{{on.faintDc}}" aria-label="Fainted DC" title="{{t.dcTip}}" style="width: 44px; padding: 2px 4px; font-size: 12px"></sc-if>
                     </label>
                   </sc-for>
                 </div>
+                </sc-if>
               </div>
             </sc-for>
           </div>
@@ -2073,6 +2080,13 @@ class Component extends DCLogic {
       noWmNote: cpd ? L('C.P.D. ไม่มีพลังคอสมิค — ไม่มี WM', 'C.P.D. has no cosmic power — no WM') : L('Norms ไม่มีพลังคอสมิค — ไม่มี WM', 'Norms have no cosmic power — no WM'),
       injuries: injDefs.map((g) => ({
         group: g.group,
+        ...(() => {
+          const on = g.items.filter((it) => s.inj[it.n] || (it.old && s.inj[it.old])).map((it) => injName(it.n));
+          const open = !!(this.state.injOpen || {})[g.group];
+          return { open, expanded: open ? 'true' : 'false', rot: open ? '180' : '0', active: on.join(' • '),
+            color: on.length ? '#FF3D6E' : '#8C88A6', bd: on.length ? '#5A1F33' : '#2A2740',
+            toggle: () => this.setState({ injOpen: Object.assign({}, this.state.injOpen, { [g.group]: !open }) }) };
+        })(),
         items: g.items.map((it) => ({
           // a renamed injury (Poisoned → Fever) still reads the old key from older sheets and JSON imports
           n: injName(it.n) + (it.n === 'Cosmic Outburst' && s.inj && s.inj[it.n] && num(s.outN) ? ' · Tier +' + num(s.outN) : ''), tip: it.tip, hasDc: !!it.dc, checked: !!(s.inj[it.n] || (it.old && s.inj[it.old])),
