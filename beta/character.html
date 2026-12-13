@@ -899,36 +899,19 @@ html{scroll-behavior:smooth}
           </div>
         </div>
 
-        <div class="panel cy">
-          <div class="ph"><h2>Weapons</h2></div>
-          <div class="pb">
-            <div class="thead" style="grid-template-columns: 1fr 52px 52px 60px 1fr 28px"><div>Name</div><div>Range</div><div>DMG</div><div>Ammo</div><div>Effect</div><div></div></div>
-            <sc-for list="{{weapons}}" as="r" hint-placeholder-count="0">
-              <div class="rowline" style="grid-template-columns: 1fr 52px 52px 60px 1fr 28px">
-                <input class="fld" type="text" aria-label="Weapon name" placeholder="{{t.phWeap}}" value="{{r.name}}" onInput="{{r.on_name}}">
-                <input class="fld" type="number" min="1" max="5" aria-label="Range" placeholder="1-5" value="{{r.range}}" onInput="{{r.on_range}}">
-                <input class="fld" type="text" aria-label="Damage" placeholder="DMG" value="{{r.dmg}}" onInput="{{r.on_dmg}}">
-                <input class="fld" type="number" min="0" max="999" aria-label="{{t.ammoAria}}" placeholder="—" value="{{r.ammo}}" onInput="{{r.on_ammo}}" style="padding-left: 6px; padding-right: 4px">
-                <input class="fld" type="text" aria-label="Weapon effect" placeholder="{{t.phFx}}" value="{{r.fx}}" onInput="{{r.on_fx}}">
-                <button type="button" class="rm" aria-label="{{t.rmWeap}}" onClick="{{r.remove}}">×</button>
-              </div>
-            </sc-for>
-            <button type="button" class="add" onClick="{{addWeap}}" disabled="{{weapFull}}">{{t.addWeap}}</button>
-          </div>
-        </div>
-
+        <!-- Inventory: weapons, outfits and gear in one list, name + effect -->
         <div class="panel pk">
-          <div class="ph"><h2>Gears</h2></div>
+          <div class="ph"><h2>Inventory</h2></div>
           <div class="pb">
             <div class="thead" style="grid-template-columns: 1fr 1fr 28px"><div>Name</div><div>Effect</div><div></div></div>
-            <sc-for list="{{gears}}" as="r" hint-placeholder-count="0">
+            <sc-for list="{{inv}}" as="r" hint-placeholder-count="0">
               <div class="rowline" style="grid-template-columns: 1fr 1fr 28px">
-                <input class="fld" type="text" aria-label="Gear name" placeholder="{{t.phGear}}" value="{{r.name}}" onInput="{{r.on_name}}">
-                <input class="fld" type="text" aria-label="Gear effect" placeholder="{{t.phFx}}" value="{{r.fx}}" onInput="{{r.on_fx}}">
-                <button type="button" class="rm" aria-label="{{t.rmGear}}" onClick="{{r.remove}}">×</button>
+                <input class="fld" type="text" aria-label="{{t.invName}}" placeholder="{{t.phInv}}" value="{{r.name}}" onInput="{{r.on_name}}">
+                <input class="fld" type="text" aria-label="{{t.invFx}}" placeholder="{{t.phFx}}" value="{{r.fx}}" onInput="{{r.on_fx}}">
+                <button type="button" class="rm" aria-label="{{t.rmInv}}" onClick="{{r.remove}}">×</button>
               </div>
             </sc-for>
-            <button type="button" class="add" onClick="{{addGear}}" disabled="{{gearFull}}">{{t.addGear}}</button>
+            <button type="button" class="add" onClick="{{addInv}}" disabled="{{invFull}}">{{t.addInv}}</button>
           </div>
         </div>
       </div>
@@ -961,6 +944,15 @@ function factionSheet(k) {
   const wm = k === 'shifter';
   return { factor: k, spMax: wm ? '10' : '0', spCur: wm ? '10' : '0', spRgn: wm ? '1' : '0', spPwr: '0', job: k === 'cpd' ? '1' : '' };
 }
+/* Inventory replaced the separate Weapons and Gears boxes: older sheets fold their weapons
+   (range / DMG / ammo go into the effect) and gears into inv, once */
+function mergeInv(sh) {
+  const w = sh.weapons || [], g = sh.gears || [];
+  if (!w.length && !g.length) return sh;
+  const wx = w.map((x) => ({ name: x.name || '', fx: [x.range ? 'R' + x.range : '', x.dmg ? 'DMG ' + x.dmg : '', x.ammo !== undefined && x.ammo !== '' ? 'Ammo ' + x.ammo : '', x.fx || ''].filter(Boolean).join(' · ') }));
+  const gx = g.map((x) => ({ name: x.name || '', fx: x.fx || '' }));
+  return Object.assign({}, sh, { inv: (sh.inv || []).concat(wx, gx).filter((x) => x.name || x.fx), weapons: [], gears: [] });
+}
 function initialSheet() {
   return {
     name: '', job: '', factor: 'shifter', repGain: '0', repCur: '0', bio: '', flaw: '',
@@ -970,7 +962,7 @@ function initialSheet() {
     spCur: '10', spMax: '10', spPwr: '0', spRgn: '1',
     coma: false, inj: {}, faintDc: '8', notes: '', portrait: '',
     ba: { force: 0, tactical: 0, trick: 0, sense: 0 }, baRep: { force: 0, tactical: 0, trick: 0, sense: 0 }, statLock: false, restat: null, baMod: { force: '0', tactical: '0', trick: '0', sense: '0' },
-    se: 0, ex: 0, adv: '0', skills: [], weapons: [], gears: [], items: [], cosmic: []
+    se: 0, ex: 0, adv: '0', skills: [], weapons: [], gears: [], inv: [], items: [], cosmic: []
   };
 }
 /* demo scene pictures for the prototype (the live site uses the CM's uploads or links) */
@@ -2243,6 +2235,9 @@ class Component extends DCLogic {
       addWeap: add('weapons', { name: '', range: '', dmg: '', ammo: '', fx: '' }, 2),
       weapFull: s.weapons.length >= 2,
       gears: rows('gears', ['name', 'fx']),
+      inv: rows('inv', ['name', 'fx']),
+      addInv: add('inv', { name: '', fx: '' }, 4),
+      invFull: (s.inv || []).length >= 4,
       addGear: add('gears', { name: '', fx: '' }, 2),
       gearFull: s.gears.length >= 2,
       items: rows('items', ['name', 'qty', 'slot', 'fx', 'desc'], { qty: [0, 99], slot: [0, 20] }).map((r) => Object.assign(r, { qty: r.qty == null ? '1' : r.qty, slot: r.slot == null ? '' : r.slot, desc: r.desc == null ? '' : r.desc })),
@@ -2431,6 +2426,8 @@ class Component extends DCLogic {
         phGear: L('ชื่อชุด/เกราะ', 'Outfit / armor name'),
         rmGear: L('ลบชุด/เกราะ', 'Remove outfit / armor'),
         addGear: L('+ เพิ่มชุด/เกราะ', '+ Add outfit / armor'),
+        phInv: L('อาวุธ / ชุด / อุปกรณ์', 'Weapon / outfit / gear'), invName: L('ชื่อของใน Inventory', 'Inventory item name'), invFx: L('เอฟเฟคของใน Inventory', 'Inventory item effect'),
+        rmInv: L('ลบออกจาก Inventory', 'Remove from inventory'), addInv: L('+ เพิ่มของ', '+ Add item'),
         addItem: L('+ เพิ่มไอเทม', '+ Add item'),
         itemQty: L('จำนวน', 'Qty'), itemQtyAria: L('จำนวนไอเทม', 'Item amount'), itemSlotAria: L('Slot ที่ใช้ต่อชิ้น', 'Slot cost per item'),
         phItem: L('ชื่อไอเทม', 'Item name'), phItemDesc: L('รายละเอียดไอเทม (ไม่บังคับ)', 'Item details (optional)'), itemDescAria: L('รายละเอียดไอเทม', 'Item details'),
@@ -2442,6 +2439,6 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script src="../assets/beta-character.js?v=3d99d386"></script>
+<script src="../assets/beta-character.js?v=fa64a4df"></script>
 </body>
 </html>

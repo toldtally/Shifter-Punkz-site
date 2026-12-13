@@ -50,10 +50,10 @@
     async loadChar() {
       var r = await sb.from('characters').select('*').eq('id', this.state.charId).single();
       if (r.error) { location.replace('characters.html'); return; }
-      var s = Object.assign(initialSheet(), r.data.sheet || {}, {
+      var s = mergeInv(Object.assign(initialSheet(), r.data.sheet || {}, {
         name: r.data.name, factor: r.data.factor,
         portrait: r.data.portrait_path ? SP.imageUrl(r.data.portrait_path) : ''
-      });
+      }));
       this.setState({ row: r.data, s: s, loading: false, dirty: false, savedAt: new Date(r.data.updated_at).getTime() });
     }
 
@@ -398,7 +398,7 @@
       };
       v.importJson = () => SP.pickJson().then((data) => {
         if (!data || typeof data !== 'object') throw new Error('bad');
-        var s = Object.assign(initialSheet(), data, { portrait: this.state.s.portrait });
+        var s = mergeInv(Object.assign(initialSheet(), data, { portrait: this.state.s.portrait }));
         s.inj = fixInj(s.inj);
         if (['shifter', 'outlaw', 'cpd'].indexOf(s.factor) === -1) s.factor = 'shifter';
         if (this.factorLocked()) { s.factor = this.state.s.factor; if (s.factor === 'cpd') s.traitName = this.state.s.traitName; }
