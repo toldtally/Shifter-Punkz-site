@@ -707,22 +707,32 @@ html{scroll-behavior:smooth}
           <div class="ph"><h2>Injuries</h2><label class="chk" style="color: #FF3D6E; font-family: 'Chakra Petch', sans-serif; font-weight: 700; letter-spacing: .06em"><input type="checkbox" checked="{{s.coma}}" onChange="{{on.coma}}"> COMA</label></div>
           <div class="pb" style="padding: 10px 14px">
             <sc-for list="{{injuries}}" as="g" hint-placeholder-count="3">
-              <!-- each injury group folds open / closed; the header lists the injuries that are on -->
-              <div style="margin-bottom: 6px; border: 1px solid {{g.bd}}; background: #0B0A12">
-                <button type="button" onClick="{{g.toggle}}" aria-expanded="{{g.expanded}}" style="width: 100%; min-height: 38px; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 0; background: transparent; cursor: pointer; text-align: left; font: inherit">
-                  <span style="flex-shrink: 0; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{g.color}}; font-weight: 700; font-family: 'Chakra Petch', sans-serif">{{g.group}}</span>
-                  <span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: #FF3D6E">{{g.active}}</span>
-                  <span aria-hidden="true" style="flex-shrink: 0; font-size: 11px; color: #8C88A6; transition: transform .15s; transform: rotate({{g.rot}}deg)">▼</span>
-                </button>
-                <sc-if value="{{g.open}}" hint-placeholder-val="{{ true }}">
-                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; padding: 4px 10px 10px">
-                  <sc-for list="{{g.items}}" as="it" hint-placeholder-count="3">
-                    <label class="chk" title="{{it.tip}}"><input type="checkbox" checked="{{it.checked}}" onChange="{{it.toggle}}"> {{it.n}}
-                      <sc-if value="{{it.hasDc}}" hint-placeholder-val="{{ false }}"><span style="margin-left: auto; font-size: 11px; color: #8C88A6; font-family: 'Chakra Petch', sans-serif; font-weight: 700">DC</span><input class="fld" type="number" min="1" max="8" value="{{s.faintDc}}" onInput="{{on.faintDc}}" aria-label="Fainted DC" title="{{t.dcTip}}" style="width: 44px; padding: 2px 4px; font-size: 12px"></sc-if>
-                    </label>
-                  </sc-for>
+              <!-- each injury group: the statuses on show as chips (× when treated); the dropdown lists the group's statuses to switch on, several at once -->
+              <div style="margin-bottom: 8px; padding: 8px 10px; border: 1px solid {{g.bd}}; background: #0B0A12">
+                <div style="display: flex; align-items: center; gap: 10px">
+                  <span style="flex: 1; min-width: 0; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: {{g.color}}; font-weight: 700; font-family: 'Chakra Petch', sans-serif">{{g.group}}</span>
+                  <button type="button" onClick="{{g.toggle}}" aria-expanded="{{g.expanded}}" aria-haspopup="true" style="flex-shrink: 0; min-height: 32px; display: inline-flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid #3A3655; background: #1D1930; color: #D8D6E8; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 12px">{{t.injPick}}<span aria-hidden="true" style="font-size: 10px; color: #8C88A6; display: inline-block; transform: rotate({{g.rot}}deg)">▼</span></button>
                 </div>
+                <sc-if value="{{g.open}}" hint-placeholder-val="{{ false }}">
+                  <div role="group" aria-label="{{g.group}}" style="margin-top: 6px; border: 1px solid #3A3655; background: #151225; display: flex; flex-direction: column">
+                    <sc-for list="{{g.items}}" as="it" hint-placeholder-count="3">
+                      <button type="button" role="menuitemcheckbox" aria-checked="{{it.checkedS}}" onClick="{{it.toggle}}" title="{{it.tip}}" style="min-height: 36px; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 0; border-bottom: 1px solid #2A2740; background: {{it.rowBg}}; color: {{it.rowColor}}; cursor: pointer; text-align: left; font: inherit; font-size: 13px">
+                        <span aria-hidden="true" style="flex-shrink: 0; width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid {{it.boxBd}}; background: {{it.boxBg}}; color: #0B0A12; font-size: 11px; font-weight: 700">{{it.mark}}</span>
+                        <span style="flex: 1; min-width: 0">{{it.n}}</span>
+                      </button>
+                    </sc-for>
+                  </div>
                 </sc-if>
+                <div style="margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px">
+                  <sc-for list="{{g.on}}" as="it" hint-placeholder-count="1">
+                    <span title="{{it.tip}}" style="display: inline-flex; align-items: center; gap: 6px; min-height: 30px; max-width: 100%; padding: 0 2px 0 10px; border: 1px solid #FF3D6E; background: #2A0F1A; color: #FFFFFF; font-size: 13px">
+                      <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{it.n}}</span>
+                      <sc-if value="{{it.hasDc}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: #8C88A6; font-family: 'Chakra Petch', sans-serif; font-weight: 700">DC</span><input class="fld" type="number" min="1" max="8" value="{{s.faintDc}}" onInput="{{on.faintDc}}" aria-label="Fainted DC" title="{{t.dcTip}}" style="width: 44px; padding: 2px 4px; font-size: 12px"></sc-if>
+                      <button type="button" onClick="{{it.toggle}}" aria-label="{{t.injHeal}} {{it.n}}" title="{{t.injHeal}}" style="width: 26px; height: 26px; border: 0; background: transparent; color: #FF3D6E; cursor: pointer; font-size: 16px; line-height: 1">×</button>
+                    </span>
+                  </sc-for>
+                  <sc-if value="{{g.none}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #6E6A88">{{t.injNone}}</span></sc-if>
+                </div>
               </div>
             </sc-for>
           </div>
@@ -2083,7 +2093,7 @@ class Component extends DCLogic {
         ...(() => {
           const on = g.items.filter((it) => s.inj[it.n] || (it.old && s.inj[it.old])).map((it) => injName(it.n));
           const open = !!(this.state.injOpen || {})[g.group];
-          return { open, expanded: open ? 'true' : 'false', rot: open ? '180' : '0', active: on.join(' • '),
+          return { open, expanded: open ? 'true' : 'false', rot: open ? '180' : '0', active: on.join(' • '), none: !on.length,
             color: on.length ? '#FF3D6E' : '#8C88A6', bd: on.length ? '#5A1F33' : '#2A2740',
             toggle: () => this.setState({ injOpen: Object.assign({}, this.state.injOpen, { [g.group]: !open }) }) };
         })(),
@@ -2111,7 +2121,14 @@ class Component extends DCLogic {
             this.upd(patch);
           }
         }))
-      })),
+      })).map((g) => {
+        // dropdown rows show a tick; the statuses that are on also show as chips
+        g.items = g.items.map((it) => Object.assign(it, { checkedS: it.checked ? 'true' : 'false', mark: it.checked ? '✓' : '',
+          rowBg: it.checked ? '#2A0F1A' : 'transparent', rowColor: it.checked ? '#FFFFFF' : '#D8D6E8',
+          boxBd: it.checked ? '#FF3D6E' : '#3A3655', boxBg: it.checked ? '#FF3D6E' : 'transparent' }));
+        g.on = g.items.filter((it) => it.checked);
+        return g;
+      }),
       abilities: [
         { k: 'force', name: 'Force', tip: L('พละกำลัง, ความทนทาน', 'Strength, endurance') },
         { k: 'tactical', name: 'Tactical', tip: L('ความชำนาญ, ความคล่องตัว, ความแม่นยำ', 'Skill, agility, precision') },
@@ -2327,6 +2344,7 @@ class Component extends DCLogic {
       actionMsg: this.state.msg,
       t: {
         endTurn: L('จบเทิร์น', 'End turn'),
+        injPick: L('เลือกสถานะ', 'Add status'), injHeal: L('รักษาแล้ว', 'Treated'), injNone: L('ไม่มีสถานะ', 'No status'),
         factorFixed: L('Faction ล็อกไว้ตั้งแต่สร้างตัวละคร', 'Faction is set when the character is created'),
         turnOrder: L('ลำดับเทิร์น', 'Turn order'), turnOrderTip: L('ลำดับเทิร์น • ผู้เล่นเลื่อนลำดับตัวละครผู้เล่นได้ด้วย ▲▼ • ตำแหน่ง NPC CM เป็นคนจัด', 'Turn order • players move player characters with ▲▼ • the CM places NPCs'),
         turnUp: L('เลื่อนขึ้น', 'Move up'), turnDown: L('เลื่อนลง', 'Move down'),
