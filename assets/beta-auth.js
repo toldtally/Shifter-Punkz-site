@@ -41,7 +41,7 @@
       } else {
         var go = takeNext();
         if (go) { location.replace(go); return; }
-        this.setState({ mode: 'done' });
+        this.setState({ mode: 'done', returning: true }); // already signed in: a returning player
       }
     }
 
@@ -78,7 +78,7 @@
       await this.loadProfile();
       var next = takeNext();
       if (next) { location.href = next; return; }
-      this.setState({ mode: 'done', busy: false, msg: '' });
+      this.setState({ mode: 'done', returning: true, busy: false, msg: '' });
     }
 
     async savePassword() {
@@ -184,7 +184,7 @@
         createBtn: this.state.busy && mode === 'signup' ? L('กำลังสร้างบัญชี…', 'Creating…') : v.t.createBtn,
         loginBtn: this.state.busy && mode === 'login' ? L('กำลังเข้าสู่ระบบ…', 'Logging in…') : v.t.loginBtn
       });
-      if (p) v.welcome = L('ยินดีต้อนรับ, ', 'Welcome, ') + (p.display_name || L('นักเล่นหน้าใหม่', 'new recruit'));
+      if (p) v.welcome = (this.state.returning ? L('ยินดีต้อนรับกลับมา, ', 'Welcome back, ') : L('ยินดีต้อนรับ, ', 'Welcome, ')) + (p.display_name || L('นักเล่นหน้าใหม่', 'new recruit'));
       return v;
     }
   }
