@@ -872,7 +872,8 @@ class Component extends DCLogic {
         { face: '[6–7]', color: '#2EE6F0', desc: L('สำเร็จแบบง่ายๆ / สำเร็จจากความสามารถและความชำนาญเฉพาะ', 'Success, easily or through your own skill and expertise') },
         { face: '[8]', color: '#FFD400', desc: L('สำเร็จโดยสมบูรณ์ (CRITICAL) · ระดับ HARD ROLL', 'Complete success (CRITICAL) · HARD ROLL tier') },
         { face: L('คู่ [2–7]', 'Pair [2–7]'), color: '#9A97B0', desc: L('เพิ่มค่าเต๋าที่ซ้ำกันขึ้น 1', 'The matching dice go up by 1') },
-        { face: L('คู่ [8]', 'Pair [8]'), color: '#9A97B0', desc: L('ได้ Advance pts +1', '+1 Advance pts') }
+        { face: L('คู่ [8]', 'Pair [8]'), color: '#9A97B0', desc: L('ได้ Advance pts +1', '+1 Advance pts') },
+        { face: L('คู่ [1]', 'Pair [1]'), color: '#FF2E88', desc: L('[1] ที่ใช้ตัดลูกอื่นแล้วจะหมดไป ถ้ายังเหลือ [1] ตั้งแต่ 2 ลูก ได้ EX +1 (คู่) · ตอง [1] ได้ EX +2', 'A [1] that knocks out a die is used up; two [1]s left give +1 EX (pair) · three give +2 EX') }
       ].filter((x) => !x.se || (window.SPDice && window.SPDice.seOn)), // Surge Energy rows are hidden while it is off
       resources: [
         { code: 'IP', color: '#4ADE80', name: 'Integrity Point', desc: L('ความเสถียรของร่างกาย เริ่ม 10 สูงสุด 20', 'Bodily stability. Starts at 10, max 20.') },
