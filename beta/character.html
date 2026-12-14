@@ -650,24 +650,6 @@ html{scroll-behavior:smooth}
             </div>
           </div>
         </div>
-
-        <div class="panel pk">
-          <div class="ph"><h2>Bonded Item</h2></div>
-          <div class="pb">
-            <div class="thead" style="grid-template-columns: 1fr 1fr 28px"><div>Name</div><div>Effect / Buff on destroy</div><div></div></div>
-            <sc-for list="{{bonded}}" as="r" hint-placeholder-count="1">
-              <div class="rowline" style="grid-template-columns: 1fr 1fr 28px; align-items: start">
-                <textarea class="fld grow" rows="1" aria-label="Bonded item name" placeholder="{{t.phBondName}}" value="{{r.name}}" onInput="{{r.on_name}}" onKeyDown="{{oneLine}}"></textarea>
-                <textarea class="fld grow" rows="1" aria-label="Bonded item effect" placeholder="{{t.phBondFx}}" value="{{r.effect}}" onInput="{{r.on_effect}}"></textarea>
-                <button type="button" class="rm" aria-label="{{t.rmBond}}" onClick="{{r.remove}}">×</button>
-              </div>
-            </sc-for>
-            <button type="button" class="add" onClick="{{addBonded}}" disabled="{{bondedFull}}">{{t.addBond}}</button>
-            <sc-for list="{{bondQs}}" as="q" hint-placeholder-count="3">
-              <div class="field" style="margin-top: 12px"><label class="lbl" style="text-transform: none; letter-spacing: .02em; font-family: 'IBM Plex Sans Thai', sans-serif; font-size: 12.5px" for="{{q.id}}">{{q.label}}</label><textarea id="{{q.id}}" class="fld" rows="1" style="min-height: 36px" value="{{q.val}}" onInput="{{q.on}}"></textarea></div>
-            </sc-for>
-          </div>
-        </div>
       </div>
 
       <!-- ============ MIDDLE ============ -->
@@ -756,6 +738,24 @@ html{scroll-behavior:smooth}
             </sc-for>
             <button type="button" class="add" onClick="{{addItem}}" disabled="{{itemFull}}">{{t.addItem}}</button>
             <p class="hint" style="color: {{itemSlotColor}}">{{itemSlotText}}</p>
+          </div>
+        </div>
+
+        <div class="panel pk">
+          <div class="ph"><h2>Bonded Item</h2></div>
+          <div class="pb">
+            <div class="thead" style="grid-template-columns: 1fr 1fr 28px"><div>Name</div><div>Effect / Buff on destroy</div><div></div></div>
+            <sc-for list="{{bonded}}" as="r" hint-placeholder-count="1">
+              <div class="rowline" style="grid-template-columns: 1fr 1fr 28px; align-items: start">
+                <textarea class="fld grow" rows="1" aria-label="Bonded item name" placeholder="{{t.phBondName}}" value="{{r.name}}" onInput="{{r.on_name}}" onKeyDown="{{oneLine}}"></textarea>
+                <textarea class="fld grow" rows="1" aria-label="Bonded item effect" placeholder="{{t.phBondFx}}" value="{{r.effect}}" onInput="{{r.on_effect}}"></textarea>
+                <button type="button" class="rm" aria-label="{{t.rmBond}}" onClick="{{r.remove}}">×</button>
+              </div>
+            </sc-for>
+            <button type="button" class="add" onClick="{{addBonded}}" disabled="{{bondedFull}}">{{t.addBond}}</button>
+            <sc-for list="{{bondQs}}" as="q" hint-placeholder-count="3">
+              <div class="field" style="margin-top: 12px"><label class="lbl" style="text-transform: none; letter-spacing: .02em; font-family: 'IBM Plex Sans Thai', sans-serif; font-size: 12.5px" for="{{q.id}}">{{q.label}}</label><textarea id="{{q.id}}" class="fld" rows="1" style="min-height: 36px" value="{{q.val}}" onInput="{{q.on}}"></textarea></div>
+            </sc-for>
           </div>
         </div>
       </div>
