@@ -286,12 +286,17 @@ def hide_emails(body, js):
     """Keep e-mail addresses out of the page source (address harvesters read it): the link carries the
     address reversed in data-em, and assets/dc.js writes the mailto link and the text back at render time."""
     for user, domain in set(re.findall(r"([A-Za-z0-9._%+-]+)@([A-Za-z0-9.-]+\.[a-z]{2,})", body)):
+        if domain in ("example.com", "example.org", "example.net"):
+            continue  # sample addresses (form placeholders) stay as written: nobody can be mailed there
         addr = user + "@" + domain
+        # inside an attribute (placeholder, title …) markup can't go in: write it as plain "user [at] domain"
+        body = re.sub(r'(="[^"<>]*?)%s' % re.escape(addr), lambda m: m.group(1) + '%s [at] %s' % (user, domain), body)
         enc = user[::-1] + "|" + domain[::-1]
         body = body.replace('href="mailto:%s"' % addr, 'href="#" data-em="%s"' % enc)
         body = re.sub(r'aria-label="([^"]*?)\s*%s"' % re.escape(addr), lambda m: 'aria-label="%s"' % (m.group(1) or "Email"), body)
         body = body.replace(addr, '<span data-em-t>%s [at] %s</span>' % (user, domain))
-    assert not re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}", body), "e-mail address left in the page"
+    left = [a for a in re.findall(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.[a-z]{2,})", body) if a not in ("example.com", "example.org", "example.net")]
+    assert not left, "e-mail address left in the page"
     return body
 
 

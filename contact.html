@@ -100,7 +100,7 @@ html{scroll-behavior:smooth}
               </div>
               <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
                 <label for="ct-email" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: #A9A5C2">{{t.email}}</label>
-                <input id="ct-email" class="fld" type="email" autocomplete="email" maxlength="120" value="{{f.email}}" onInput="{{on.email}}" aria-invalid="{{err.emailBad}}" aria-describedby="ct-email-err" placeholder="<span data-em-t>you [at] example.com</span>">
+                <input id="ct-email" class="fld" type="email" autocomplete="email" maxlength="120" value="{{f.email}}" onInput="{{on.email}}" aria-invalid="{{err.emailBad}}" aria-describedby="ct-email-err" placeholder="you@example.com">
                 <sc-if value="{{err.email}}" hint-placeholder-val="{{ false }}"><span id="ct-email-err" style="font-size: 13px; color: #FF6B8E">{{err.email}}</span></sc-if>
               </div>
             </div>
