@@ -1639,7 +1639,7 @@ class Component extends DCLogic {
     const cosCap = fk === 'shifter' ? 1 : 3; // a Shifter carries exactly one Cosmic Ability; Norms up to 3 Cosmic Gadgets
 
     // basic ability
-    const pool = 2 + f.bonus; // free Basic Ability points at creation
+    const pool = 3 + f.bonus; // free Basic Ability points at creation
     const used = s.ba.force + s.ba.tactical + s.ba.trick + s.ba.sense;
     const baRep = Object.assign({ force: 0, tactical: 0, trick: 0, sense: 0 }, s.baRep || {});
     const baDiv = (k) => (cpd && DIVISIONS[s.traitName] === k ? 1 : 0);
@@ -1652,7 +1652,7 @@ class Component extends DCLogic {
     const setBa = (k, d) => {
       const cur = this.state.s, br = Object.assign({ force: 0, tactical: 0, trick: 0, sense: 0 }, cur.baRep || {});
       const u = cur.ba.force + cur.ba.tactical + cur.ba.trick + cur.ba.sense;
-      const p = 2 + F[cur.factor].bonus;
+      const p = 3 + F[cur.factor].bonus;
       const div = cur.factor === 'cpd' && DIVISIONS[cur.traitName] === k ? 1 : 0;
       // a stat tops out at 3; free points go up to 2 (1 on a C.P.D.'s Division stat), past that each point costs 5 REP
       const cap = 2 - div, val = 1 + cur.ba[k] + (num(br[k]) || 0) + div;
