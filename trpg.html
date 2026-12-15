@@ -902,7 +902,7 @@ class Component extends DCLogic {
       tensionRules: [
         { k: '+1', desc: L('ทุกครั้งที่มีการใช้รังสีคอสมิค หรือผู้เล่นก่อความไม่สงบ', 'Each time cosmic radiation is used, or the players cause a disturbance') },
         { k: '−1', desc: L('ทุกครั้งที่ผู้เล่นสร้างความดีความชอบให้สังคม หรือเปลี่ยน scene', 'Each time the players do the community some good, or the scene changes') },
-        { k: '1–4', desc: L('แต่ละระดับคือเหตุการณ์ที่รุนแรงขึ้นทีละขั้นตามตารางด้านล่าง สูงสุดที่ 4 แล้วไม่นับเพิ่ม และลดระดับลงได้', 'Each level is a harsher event, step by step (table below). It stops at 4 and can come back down') }
+        { k: '4', desc: L('เกจเต็ม 4 เหตุการณ์ขึ้น 1 ระดับตามตารางด้านล่าง แล้วเกจเริ่มนับใหม่ ระดับเหตุการณ์จะสูงขึ้นเรื่อยๆ จนกว่าจะจัดการได้ (CM ลดระดับให้) ถึงระดับ 4 แล้วเกจไม่นับเพิ่ม', 'When the gauge fills, the event goes up a level (table below) and the gauge starts again. The level keeps climbing until it is dealt with (the CM lowers it); at level 4 the gauge stops counting') }
       ],
       tensionEvents: [
         { k: 'LV 1', desc: L('กลุ่มชุมชนแถวนั้นเริ่มแจ้งเหตุ C.P.D.', 'Locals start reporting it to C.P.D.') },
