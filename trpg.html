@@ -514,50 +514,7 @@ html{scroll-behavior:smooth}
       </div>
     </div>
 
-    <!-- Strain (Shifter only, in place of IP) and City Tension -->
-    <div style="display: flex; flex-wrap: wrap; gap: 24px">
-      <div style="flex: 1 1 460px; min-width: 0; padding: 28px; background: #151225; border: 1px solid #2A2740; border-top: 3px solid #FF3D6E; display: flex; flex-direction: column; gap: 14px">
-        <h3 style="margin: 0; font-family: 'Orbitron', 'Chakra Petch', sans-serif; font-weight: 500; font-size: 22px; color: #FFFFFF">{{t.strainTitle}}</h3>
-        <p style="margin: 0; font-size: 15px; line-height: 1.8; color: #C3C0D6">{{t.strainP}}</p>
-        <div style="display: flex; flex-direction: column; gap: 1px; background: #2A2740; border: 1px solid #2A2740">
-          <sc-for list="{{strainDmg}}" as="sd" hint-placeholder-count="4">
-            <div style="display: flex; gap: 16px; align-items: center; padding: 10px 14px; background: #0B0A12">
-              <span style="flex-shrink: 0; width: 64px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #FF3D6E">{{sd.k}}</span>
-              <span style="font-size: 14px; line-height: 1.6; color: #D8D6E8">{{sd.desc}}</span>
-            </div>
-          </sc-for>
-        </div>
-        <p style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 15px; color: #FFFFFF">{{t.strainHealTitle}}</p>
-        <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
-          <sc-for list="{{strainHeal}}" as="sh" hint-placeholder-count="3">
-            <li style="display: flex; gap: 12px; font-size: 14px; line-height: 1.65; color: #C3C0D6"><span style="flex-shrink: 0; width: 40px; font-family: 'JetBrains Mono', monospace; color: #4ADE80">{{sh.k}}</span><span>{{sh.desc}}</span></li>
-          </sc-for>
-        </ul>
-        <p style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 15px; color: #FFFFFF">{{t.strainOverTitle}}</p>
-        <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
-          <sc-for list="{{strainOver}}" as="so" hint-placeholder-count="3">
-            <li style="padding: 10px 14px; background: #0B0A12; border-left: 3px solid #FF2E88; font-size: 14px; line-height: 1.65; color: #C3C0D6"><strong style="color: #FF2E88; font-weight: 700">{{so.name}}</strong> {{so.desc}}</li>
-          </sc-for>
-        </ul>
-      </div>
-      <div style="flex: 1 1 420px; min-width: 0; padding: 28px; background: #151225; border: 1px solid #2A2740; border-top: 3px solid #FFD400; display: flex; flex-direction: column; gap: 14px">
-        <h3 style="margin: 0; font-family: 'Orbitron', 'Chakra Petch', sans-serif; font-weight: 500; font-size: 22px; color: #FFFFFF">{{t.tensionTitle}}</h3>
-        <p style="margin: 0; font-size: 15px; line-height: 1.8; color: #C3C0D6">{{t.tensionP}}</p>
-        <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
-          <sc-for list="{{tensionRules}}" as="tr" hint-placeholder-count="3">
-            <li style="display: flex; gap: 12px; font-size: 14px; line-height: 1.65; color: #C3C0D6"><span style="flex-shrink: 0; width: 40px; font-family: 'JetBrains Mono', monospace; color: #FFD400">{{tr.k}}</span><span>{{tr.desc}}</span></li>
-          </sc-for>
-        </ul>
-        <div style="display: flex; flex-direction: column; gap: 1px; background: #2A2740; border: 1px solid #2A2740">
-          <sc-for list="{{tensionEvents}}" as="te" hint-placeholder-count="4">
-            <div style="display: flex; gap: 16px; align-items: center; padding: 10px 14px; background: #0B0A12">
-              <span style="flex-shrink: 0; width: 48px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #FFD400">{{te.k}}</span>
-              <span style="font-size: 14px; line-height: 1.6; color: #D8D6E8">{{te.desc}}</span>
-            </div>
-          </sc-for>
-        </div>
-      </div>
-    </div>
+    <!-- Strain and City Tension rules are kept for the book (CM material), not shown here -->
 
     <div style="display: flex; flex-wrap: wrap; gap: 24px">
       <div style="flex: 1 1 460px; min-width: 0; padding: 28px; background: #151225; border: 1px solid #2A2740; display: flex; flex-direction: column; gap: 12px">
