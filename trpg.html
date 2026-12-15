@@ -902,7 +902,7 @@ class Component extends DCLogic {
       tensionRules: [
         { k: '+1', desc: L('ทุกครั้งที่มีการใช้รังสีคอสมิค หรือผู้เล่นก่อความไม่สงบ', 'Each time cosmic radiation is used, or the players cause a disturbance') },
         { k: '−1', desc: L('ทุกครั้งที่ผู้เล่นสร้างความดีความชอบให้สังคม หรือเปลี่ยน scene', 'Each time the players do the community some good, or the scene changes') },
-        { k: '4', desc: L('CM ทอย 1D4 สุ่มความรุนแรงของเหตุการณ์ แล้ว City Tension ลดลงเท่าเลขที่ทอยได้', 'The CM rolls 1D4 for how bad it gets, then City Tension drops by the number rolled') }
+        { k: '4', desc: L('CM ทอย 1D4 สุ่มความรุนแรงของเหตุการณ์ แล้วรีเซ็ต City Tension เป็น 0', 'The CM rolls 1D4 for how bad it gets, then City Tension resets to 0') }
       ],
       tensionEvents: [
         { k: '1D4 · 1', desc: L('กลุ่มชุมชนแถวนั้นเริ่มแจ้งเหตุ C.P.D.', 'Locals start reporting it to C.P.D.') },

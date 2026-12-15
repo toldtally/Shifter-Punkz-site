@@ -251,7 +251,7 @@ html{scroll-behavior:smooth}
             <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #8C88A6">{{t.online}}</span>
             <span style="font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 28px; color: #4ADE80">{{onlineCount}}</span>
           </div>
-          <!-- City Tension: 0–4, kept by the CM; at 4 the CM rolls 1D4 for a C.P.D. event and tension drops by the roll -->
+          <!-- City Tension: 0–4, kept by the CM; at 4 the CM rolls 1D4 for a C.P.D. event and tension resets to 0 -->
           <section aria-labelledby="tension-h" style="flex: 0 1 280px; min-width: 220px; padding: 14px 16px; background: #151225; border: 1px solid #2A2740; border-left: 3px solid #FFD400; display: flex; flex-direction: column; gap: 8px">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
               <h2 id="tension-h" title="{{t.tensionTip}}" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 11px; letter-spacing: 0.1em; color: #8C88A6">CITY TENSION</h2>
@@ -1078,10 +1078,10 @@ class Component extends DCLogic {
     this.saveTension(v);
   }
   saveTension() {}
-  /* at 4: roll 1D4 for how bad the C.P.D. response gets, then tension drops by the roll */
+  /* at 4: roll 1D4 for how bad the C.P.D. response gets, then tension resets to 0 */
   rollTension() {
     const r = 1 + Math.floor(Math.random() * 4);
-    this.setTension((this.state.tension || 0) - r, { r: r, at: Date.now() });
+    this.setTension(0, { r: r, at: Date.now() });
   }
   tickLive() {
     if (this.state.paused || this.state.role !== 'gm') return;
@@ -1492,7 +1492,7 @@ class Component extends DCLogic {
           tensionMinusOff: tn <= 0, tensionPlusOff: tn >= 4, tensionFull: tn >= 4,
           tensionRoll: () => this.rollTension(),
           hasTensionLast: !!(last && last.r),
-          tensionLast: last && last.r ? L('ทอย 1D4 ได้ ', 'Rolled 1D4: ') + last.r + ' · ' + EV[last.r - 1] + L(' · ความตึงลดลง ', ' · tension down ') + last.r : ''
+          tensionLast: last && last.r ? L('ทอย 1D4 ได้ ', 'Rolled 1D4: ') + last.r + ' · ' + EV[last.r - 1] + L(' · City Tension รีเซ็ตเป็น 0', ' · City Tension back to 0') : ''
         };
       })(),
       round: String(this.state.round),
@@ -1643,7 +1643,7 @@ class Component extends DCLogic {
         advisory: L('ประกาศ C.P.D. // ระดับรังสีคอสมิค: สูง // หลีกเลี่ยงพื้นที่ EXTINCTED ZONE', 'C.P.D. ADVISORY // COSMIC RADIATION: ELEVATED // AVOID ALL EXTINCTED ZONES'),
         navHome: L('หน้าแรก', 'HOME'),
         online: L('ผู้เล่นออนไลน์', 'PLAYERS ONLINE'),
-        tensionTip: L('+1 ทุกครั้งที่ใช้รังสีคอสมิคหรือผู้เล่นก่อความไม่สงบ · −1 เมื่อทำความดีให้สังคมหรือเปลี่ยน scene · ถึง 4 ทอย 1D4', '+1 for each use of cosmic radiation or a disturbance · −1 for a good deed or a scene change · at 4, roll 1D4'),
+        tensionTip: L('+1 ทุกครั้งที่ใช้รังสีคอสมิคหรือผู้เล่นก่อความไม่สงบ · −1 เมื่อทำความดีให้สังคมหรือเปลี่ยน scene · ถึง 4 ทอย 1D4 แล้วรีเซ็ตเป็น 0', '+1 for each use of cosmic radiation or a disturbance · −1 for a good deed or a scene change · at 4, roll 1D4, then reset to 0'),
         tensionUp: L('ใช้รังสีคอสมิค หรือผู้เล่นก่อความไม่สงบ', 'Cosmic radiation used, or a disturbance'),
         tensionDown: L('ทำความดีให้สังคม หรือเปลี่ยน scene', 'A good deed for the community, or a scene change'),
         tensionRollBtn: L('ทอย 1D4 · เหตุการณ์ C.P.D.', 'Roll 1D4 · C.P.D. event'),
