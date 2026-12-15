@@ -108,6 +108,24 @@ html{scroll-behavior:smooth}
     </div>
   </section>
 
+  <!-- Supporters: names of people who gave ฿50 or more and chose to be named; the section stays hidden until there is one -->
+  <sc-if value="{{supShow}}" hint-placeholder-val="{{ true }}">
+    <section aria-labelledby="sup-h" style="border-bottom: 1px solid #2A2740; background: #0E0C18">
+      <div style="max-width: 1280px; margin: 0 auto; padding-block: 56px; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 22px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: #2EE6F0">{{t.supKicker}}</p>
+          <h2 id="sup-h" style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: clamp(26px, 3.4vw, 36px); color: #FFFFFF; text-wrap: balance">{{t.supTitle}}</h2>
+          <p style="margin: 0; max-width: 62ch; font-size: 14.5px; line-height: 1.7; color: #A9A5C2">{{t.supSub}}</p>
+        </div>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px">
+          <sc-for list="{{supporters}}" as="n" hint-placeholder-count="6">
+            <li style="max-width: 100%; padding: 8px 14px; border: 1px solid #2A2740; border-left: 3px solid #2EE6F0; background: #151225; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; color: #FFFFFF; overflow-wrap: anywhere">{{n}}</li>
+          </sc-for>
+        </ul>
+      </div>
+    </section>
+  </sc-if>
+
   <footer style="border-top: 1px solid #2A2740">
     <div style="height: 8px; background: repeating-linear-gradient(45deg, #FFD400 0 12px, #0B0A12 12px 24px)" aria-hidden="true"></div>
     <div style="max-width: 1280px; margin: 0 auto; padding: 48px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px">
@@ -127,11 +145,16 @@ html{scroll-behavior:smooth}
 </div>
 </template>
 <script src="assets/dc.js?v=66d54ba4"></script>
+<script src="assets/supporters.js?v=f5624c2c"></script>
 <script>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { lang: 'th' };
+    this.state = { lang: 'th', sup: [] };
+  }
+  componentDidMount() {
+    // the live site fills the Supporters list (supporters.js); nothing shows until there is a name
+    if (window.SPSupporters) window.SPSupporters.load().then((names) => this.setState({ sup: names || [] }), () => {});
   }
   renderVals() {
     const th = this.state.lang !== 'en';
@@ -139,6 +162,8 @@ class Component extends DCLogic {
     const on = 'min-width: 48px; min-height: 40px; border: 0; cursor: pointer; font-family: JetBrains Mono, monospace; font-size: 13px; font-weight: 500; background: #2EE6F0; color: #0B0A12';
     const off = 'min-width: 48px; min-height: 40px; border: 0; cursor: pointer; font-family: JetBrains Mono, monospace; font-size: 13px; font-weight: 500; background: transparent; color: #2EE6F0';
     return {
+      supporters: this.state.sup,
+      supShow: this.state.sup.length > 0,
       setTh: () => this.setState({ lang: 'th' }),
       setEn: () => this.setState({ lang: 'en' }),
       thPressed: th ? 'true' : 'false', enPressed: th ? 'false' : 'true', thStyle: th ? on : off, enStyle: th ? off : on,
@@ -150,6 +175,9 @@ class Component extends DCLogic {
         { c: '#FF2E88', cups: L('฿500 ขึ้นไป', '฿500+'), lore: L('ทิ้งร่องรอยไว้ในเมือง', 'Leave your mark on the city'), real: L('ได้ของในเกม เช่น NPC หรือไอเทมที่ตั้งชื่อตามคุณ ใน Shifter Punkz TRPG พร้อมสิทธิ์ทุกอย่างข้างบน', 'Something in the game, like an NPC or an item named after you in Shifter Punkz TRPG, plus everything above.') }
       ],
       t: {
+        supKicker: L('// SUPPORTERS', '// SUPPORTERS'),
+        supTitle: L('คนที่ช่วยเติมไฟให้เมืองนี้', 'The people who keep the city lit'),
+        supSub: L('ขอบคุณทุกคนที่สนับสนุนตั้งแต่ ฿50 ขึ้นไป รายชื่อนี้แสดงเฉพาะคนที่ยินดีให้เปิดเผยชื่อ', 'Thank you to everyone who gave ฿50 or more. Only people who chose to be named are listed.'),
         navHome: L('หน้าแรก', 'HOME'), navContact: L('ติดต่อเรา', 'CONTACT'), navSupport: L('สนับสนุนเรา', 'SUPPORT US'),
         lead1: L('Shifter Punkz สร้างขึ้นโดยทีมเล็กๆ ที่ตั้งใจจริง เพื่อให้เมืองนี้มีชีวิตต่อไป และมี', 'Shifter Punkz is made by a small, committed team. To keep the city alive and bring you more '),
         leadFree: L('เนื้อหาฟรี', 'free content'),

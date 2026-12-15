@@ -137,7 +137,7 @@ PAGES = [
          ]),
     dict(src="Support.dc.html", out="support.html", title="สนับสนุนเรา · Shifter Punkz",
          desc="สนับสนุน Shifter Punkz ผ่าน Ko-fi — กาแฟของคุณคือเชื้อเพลิงของเมืองนี้",
-         links={"Main": "index.html", "TRPG": "trpg.html", "Contact": "contact.html", "Support": "support.html"}),
+         links={"Main": "index.html", "TRPG": "trpg.html", "Contact": "contact.html", "Support": "support.html"}, extra_js=["supporters.js"]),
     dict(src="Auth.dc.html", out="beta/auth.html", title="เข้าสู่ระบบ · Shifter Punkz",
          desc="เข้าสู่ระบบ Shifter Punkz (beta)", beta="beta-auth.js",
          links=BETA_LINKS,
