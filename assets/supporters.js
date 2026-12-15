@@ -1,4 +1,4 @@
-/* Support page: the Supporters list (names of people who gave ฿50+ and chose to be named).
+/* Support page: the Supporters list as { name, tier } (tier 500 / 250 / 50; only people who gave ฿50+ and chose to be named).
    Read through the public_supporters() database function; the table itself is closed to the browser. */
 (function () {
   var URL_ = 'https://iarvmztizrcerxwjtazz.supabase.co';
@@ -10,7 +10,7 @@
         headers: { apikey: KEY, 'Content-Type': 'application/json' },
         body: '{}'
       }).then(function (r) { return r.ok ? r.json() : []; })
-        .then(function (rows) { return (rows || []).map(function (x) { return String(x.name || ''); }).filter(Boolean); })
+        .then(function (rows) { return (rows || []).filter(function (x) { return x && x.name; }).map(function (x) { return { name: String(x.name), tier: Number(x.tier) || 50 }; }); })
         .catch(function () { return []; });
     }
   };

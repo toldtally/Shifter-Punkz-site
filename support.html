@@ -117,11 +117,17 @@ html{scroll-behavior:smooth}
           <h2 id="sup-h" style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: clamp(26px, 3.4vw, 36px); color: #FFFFFF; text-wrap: balance">{{t.supTitle}}</h2>
           <p style="margin: 0; max-width: 62ch; font-size: 14.5px; line-height: 1.7; color: #A9A5C2">{{t.supSub}}</p>
         </div>
-        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px">
-          <sc-for list="{{supporters}}" as="n" hint-placeholder-count="6">
-            <li style="max-width: 100%; padding: 8px 14px; border: 1px solid #2A2740; border-left: 3px solid #2EE6F0; background: #151225; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; color: #FFFFFF; overflow-wrap: anywhere">{{n}}</li>
-          </sc-for>
-        </ul>
+        <!-- one group per tier, biggest first; a tier with nobody in it doesn't show -->
+        <sc-for list="{{supGroups}}" as="g" hint-placeholder-count="3">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <h3 style="margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 17px; color: {{g.c}}">{{g.title}}<span style="font-family: 'JetBrains Mono', monospace; font-weight: 500; font-size: 12px; letter-spacing: 0.08em; color: #8C88A6">{{g.amt}}</span></h3>
+            <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px">
+              <sc-for list="{{g.names}}" as="n" hint-placeholder-count="4">
+                <li style="max-width: 100%; padding: {{g.pad}}; border: 1px solid #2A2740; border-left: 3px solid {{g.c}}; background: #151225; font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: {{g.fs}}; color: #FFFFFF; overflow-wrap: anywhere">{{n}}</li>
+              </sc-for>
+            </ul>
+          </div>
+        </sc-for>
       </div>
     </section>
   </sc-if>
@@ -145,7 +151,7 @@ html{scroll-behavior:smooth}
 </div>
 </template>
 <script src="assets/dc.js?v=66d54ba4"></script>
-<script src="assets/supporters.js?v=f5624c2c"></script>
+<script src="assets/supporters.js?v=0e448538"></script>
 <script>
 class Component extends DCLogic {
   constructor(props) {
@@ -162,7 +168,12 @@ class Component extends DCLogic {
     const on = 'min-width: 48px; min-height: 40px; border: 0; cursor: pointer; font-family: JetBrains Mono, monospace; font-size: 13px; font-weight: 500; background: #2EE6F0; color: #0B0A12';
     const off = 'min-width: 48px; min-height: 40px; border: 0; cursor: pointer; font-family: JetBrains Mono, monospace; font-size: 13px; font-weight: 500; background: transparent; color: #2EE6F0';
     return {
-      supporters: this.state.sup,
+      // supporters by tier: names that gave ฿500 / $15+, then ฿250 / $8+, then ฿50 / $2+
+      supGroups: [
+        { tier: 500, c: '#FF2E88', title: L('ผู้ทิ้งร่องรอยไว้ในเมือง', 'Marked the city'), amt: L('฿500 / $15 ขึ้นไป', '฿500 / $15+'), fs: '17px', pad: '10px 16px' },
+        { tier: 250, c: '#FFD400', title: L('ผู้เห็นงานก่อนใคร', 'First to see it'), amt: L('฿250 / $8 ขึ้นไป', '฿250 / $8+'), fs: '16px', pad: '9px 15px' },
+        { tier: 50, c: '#2EE6F0', title: L('ผู้สนับสนุน', 'Supporters'), amt: L('฿50 / $2 ขึ้นไป', '฿50 / $2+'), fs: '15px', pad: '8px 14px' }
+      ].map((g) => Object.assign(g, { names: this.state.sup.filter((x) => (x.tier || 50) === g.tier).map((x) => x.name) })).filter((g) => g.names.length),
       supShow: this.state.sup.length > 0,
       setTh: () => this.setState({ lang: 'th' }),
       setEn: () => this.setState({ lang: 'en' }),
