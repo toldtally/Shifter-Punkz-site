@@ -940,7 +940,7 @@ class Component extends DCLogic {
       strainOver: [
         { name: 'Cosmic Infected', desc: L('ครั้งแรกที่ครบ 5 · Cosmic Dice แทนที่ D8 เหมือนค่า EX และ −1 Basic Ability (ไม่ต่ำกว่า 1) · strain ลดเหลือ 1', 'The first time it fills · Cosmic Dice replace D8s, like EX, and −1 Basic Ability (min 1) · strain drops to 1') },
         { name: 'Cosmic Stigma', desc: L('ครบ 5 อีกครั้ง · ผลของ Infected ทั้งหมด ภาพหลอน และใช้ MOD เต๋าไม่ได้ · strain ลดเหลือ 2', 'It fills again · all of Infected, Hallucinated, and no dice Mod · strain drops to 2') },
-        { name: 'Cosmic Outburst', desc: L('ครบ 5 ครั้งที่สาม · Shifter คนนั้นกลายเป็นบอสของ session ทันที เทิร์นไหนไม่ใช้พลังคอสมิค +2 strain และใช้พลังแต่ละครั้ง WM เพิ่มขึ้นเรื่อยๆ · strain ลดเหลือ 0', 'It fills a third time · that Shifter becomes the session\'s boss at once; +2 strain in any turn with no cosmic power, and every use keeps raising WM · strain drops to 0') }
+        { name: 'Cosmic Outburst', desc: L('ครบ 5 ครั้งที่สาม · Shifter คนนั้นกลายเป็นบอสของ session ทันที เทิร์นไหนไม่ใช้พลังคอสมิค +2 strain และใช้พลังแต่ละครั้ง WM เพิ่มขึ้นเรื่อยๆ · strain ลดเหลือ 0 · ถ้า strain เต็ม 5 อีกระหว่าง Outburst ทอยวิกฤตทันทีว่า COMA หรือตาย', 'It fills a third time · that Shifter becomes the session\'s boss at once; +2 strain in any turn with no cosmic power, and every use keeps raising WM · strain drops to 0 · if strain fills again during Outburst, roll the crisis at once: COMA or death') }
       ],
       tensionRules: [
         { k: '+1', desc: L('ทุกครั้งที่มีการใช้รังสีคอสมิค หรือผู้เล่นก่อความไม่สงบ', 'Each time cosmic radiation is used, or the players cause a disturbance') },
