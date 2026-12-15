@@ -251,7 +251,7 @@ html{scroll-behavior:smooth}
             <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #8C88A6">{{t.online}}</span>
             <span style="font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 28px; color: #4ADE80">{{onlineCount}}</span>
           </div>
-          <!-- City Tension: 0–4, kept by the CM; at 4 the CM rolls 1D4 for a C.P.D. event and tension resets to 0 -->
+          <!-- City Tension: 0–4, kept by the CM; each level is the C.P.D. response now under way (it climbs 1→4, stops at 4, and can come back down) -->
           <section aria-labelledby="tension-h" style="flex: 0 1 280px; min-width: 220px; padding: 14px 16px; background: #151225; border: 1px solid #2A2740; border-left: 3px solid #FFD400; display: flex; flex-direction: column; gap: 8px">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
               <h2 id="tension-h" title="{{t.tensionTip}}" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 11px; letter-spacing: 0.1em; color: #8C88A6">CITY TENSION</h2>
@@ -266,11 +266,8 @@ html{scroll-behavior:smooth}
               <button type="button" aria-label="City Tension −1" title="{{t.tensionDown}}" onClick="{{tensionMinus}}" disabled="{{tensionMinusOff}}" style="width: 34px; min-height: 34px; border: 1px solid #3A3655; background: #0B0A12; color: #D8D6E8; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 15px">−</button>
               <button type="button" aria-label="City Tension +1" title="{{t.tensionUp}}" onClick="{{tensionPlus}}" disabled="{{tensionPlusOff}}" style="width: 34px; min-height: 34px; border: 1px solid #3A3655; background: #0B0A12; color: #D8D6E8; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 15px">+</button>
             </div>
-            <sc-if value="{{tensionFull}}" hint-placeholder-val="{{ false }}">
-              <button type="button" onClick="{{tensionRoll}}" style="min-height: 38px; padding: 0 12px; border: 0; background: #FFD400; color: #0B0A12; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.04em">{{t.tensionRollBtn}}</button>
-            </sc-if>
-            <sc-if value="{{hasTensionLast}}" hint-placeholder-val="{{ false }}">
-              <p role="status" style="margin: 0; padding: 8px 10px; background: #0B0A12; border-left: 3px solid #FFD400; font-size: 13px; line-height: 1.55; color: #D8D6E8">{{tensionLast}}</p>
+            <sc-if value="{{hasTensionEv}}" hint-placeholder-val="{{ false }}">
+              <p role="status" style="margin: 0; padding: 8px 10px; background: #0B0A12; border-left: 3px solid #FFD400; font-size: 13px; line-height: 1.55; color: #D8D6E8"><span style="font-family: 'JetBrains Mono', monospace; color: #FFD400">{{tensionLv}}</span> {{tensionEv}}</p>
             </sc-if>
           </section>
           <section aria-labelledby="turn-h" style="flex: 999 1 560px; min-width: 0; padding: 14px 16px; background: #151225; border: 1px solid #2A2740; border-left: 3px solid #FFD400; display: flex; flex-direction: column; gap: 12px">
@@ -1078,11 +1075,6 @@ class Component extends DCLogic {
     this.saveTension(v);
   }
   saveTension() {}
-  /* at 4: roll 1D4 for how bad the C.P.D. response gets, then tension resets to 0 */
-  rollTension() {
-    const r = 1 + Math.floor(Math.random() * 4);
-    this.setTension(0, { r: r, at: Date.now() });
-  }
   tickLive() {
     if (this.state.paused || this.state.role !== 'gm') return;
     const script = [
@@ -1483,16 +1475,15 @@ class Component extends DCLogic {
       feedStateColor: this.state.paused ? '#8C88A6' : '#4ADE80',
       onlineCount: list.filter((c) => c.online).length + ' / ' + list.length,
       ...(() => {
-        const tn = Math.max(0, Math.min(4, parseInt(this.state.tension, 10) || 0)), last = this.state.tensionLast;
+        const tn = Math.max(0, Math.min(4, parseInt(this.state.tension, 10) || 0));
         const EV = [L('กลุ่มชุมชนแถวนั้นเริ่มแจ้งเหตุ C.P.D.', 'Locals start reporting it to C.P.D.'), L('C.P.D. มาสมทบที่จุดเกิดเหตุ', 'C.P.D. units arrive on the scene'), L('C.P.D. ลอบโจมตีโดยไม่ให้เป้าหมายรู้ตัว', 'C.P.D. strikes without the target knowing'), L('C.P.D. ประกาศกางบาเรียกักพื้นที่ ณ จุดเกิดเหตุ', 'C.P.D. puts up a barrier and seals off the area')];
         return {
           tensionNums: tn + ' / 4', tensionAria: 'City Tension ' + tn + ' / 4',
           tensionPips: [1, 2, 3, 4].map((i) => ({ bg: tn >= i ? '#FFD400' : 'transparent' })),
           tensionMinus: () => this.setTension(tn - 1), tensionPlus: () => this.setTension(tn + 1),
-          tensionMinusOff: tn <= 0, tensionPlusOff: tn >= 4, tensionFull: tn >= 4,
-          tensionRoll: () => this.rollTension(),
-          hasTensionLast: !!(last && last.r),
-          tensionLast: last && last.r ? L('ทอย 1D4 ได้ ', 'Rolled 1D4: ') + last.r + ' · ' + EV[last.r - 1] + L(' · City Tension รีเซ็ตเป็น 0', ' · City Tension back to 0') : ''
+          // the level is the event: it climbs one step at a time and stops at 4
+          tensionMinusOff: tn <= 0, tensionPlusOff: tn >= 4,
+          hasTensionEv: tn > 0, tensionLv: 'LV ' + tn, tensionEv: tn > 0 ? EV[tn - 1] : ''
         };
       })(),
       round: String(this.state.round),
@@ -1643,10 +1634,9 @@ class Component extends DCLogic {
         advisory: L('ประกาศ C.P.D. // ระดับรังสีคอสมิค: สูง // หลีกเลี่ยงพื้นที่ EXTINCTED ZONE', 'C.P.D. ADVISORY // COSMIC RADIATION: ELEVATED // AVOID ALL EXTINCTED ZONES'),
         navHome: L('หน้าแรก', 'HOME'),
         online: L('ผู้เล่นออนไลน์', 'PLAYERS ONLINE'),
-        tensionTip: L('+1 ทุกครั้งที่ใช้รังสีคอสมิคหรือผู้เล่นก่อความไม่สงบ · −1 เมื่อทำความดีให้สังคมหรือเปลี่ยน scene · ถึง 4 ทอย 1D4 แล้วรีเซ็ตเป็น 0', '+1 for each use of cosmic radiation or a disturbance · −1 for a good deed or a scene change · at 4, roll 1D4, then reset to 0'),
+        tensionTip: L('+1 ทุกครั้งที่ใช้รังสีคอสมิคหรือผู้เล่นก่อความไม่สงบ · −1 เมื่อทำความดีให้สังคมหรือเปลี่ยน scene · แต่ละระดับคือเหตุการณ์ C.P.D. ที่รุนแรงขึ้นทีละขั้น สูงสุด 4', '+1 for each use of cosmic radiation or a disturbance · −1 for a good deed or a scene change · each level is a harsher C.P.D. response, up to 4'),
         tensionUp: L('ใช้รังสีคอสมิค หรือผู้เล่นก่อความไม่สงบ', 'Cosmic radiation used, or a disturbance'),
         tensionDown: L('ทำความดีให้สังคม หรือเปลี่ยน scene', 'A good deed for the community, or a scene change'),
-        tensionRollBtn: L('ทอย 1D4 · เหตุการณ์ C.P.D.', 'Roll 1D4 · C.P.D. event'),
         next: L('เทิร์นถัดไป ▶', 'Next turn ▶'),
         prev: L('◀ ย้อน', '◀ Back'),
         resetRound: L('เริ่มรอบใหม่', 'Restart'),

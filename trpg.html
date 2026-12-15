@@ -902,13 +902,13 @@ class Component extends DCLogic {
       tensionRules: [
         { k: '+1', desc: L('ทุกครั้งที่มีการใช้รังสีคอสมิค หรือผู้เล่นก่อความไม่สงบ', 'Each time cosmic radiation is used, or the players cause a disturbance') },
         { k: '−1', desc: L('ทุกครั้งที่ผู้เล่นสร้างความดีความชอบให้สังคม หรือเปลี่ยน scene', 'Each time the players do the community some good, or the scene changes') },
-        { k: '4', desc: L('CM ทอย 1D4 สุ่มความรุนแรงของเหตุการณ์ แล้วรีเซ็ต City Tension เป็น 0', 'The CM rolls 1D4 for how bad it gets, then City Tension resets to 0') }
+        { k: '1–4', desc: L('แต่ละระดับคือเหตุการณ์ที่รุนแรงขึ้นทีละขั้นตามตารางด้านล่าง สูงสุดที่ 4 แล้วไม่นับเพิ่ม และลดระดับลงได้', 'Each level is a harsher event, step by step (table below). It stops at 4 and can come back down') }
       ],
       tensionEvents: [
-        { k: '1D4 · 1', desc: L('กลุ่มชุมชนแถวนั้นเริ่มแจ้งเหตุ C.P.D.', 'Locals start reporting it to C.P.D.') },
-        { k: '1D4 · 2', desc: L('C.P.D. มาสมทบที่จุดเกิดเหตุ', 'C.P.D. units arrive on the scene') },
-        { k: '1D4 · 3', desc: L('C.P.D. ลอบโจมตีโดยไม่ให้เป้าหมายรู้ตัว', 'C.P.D. strikes without the target knowing') },
-        { k: '1D4 · 4', desc: L('C.P.D. ประกาศกางบาเรียกักพื้นที่ ณ จุดเกิดเหตุ', 'C.P.D. puts up a barrier and seals off the area') }
+        { k: 'LV 1', desc: L('กลุ่มชุมชนแถวนั้นเริ่มแจ้งเหตุ C.P.D.', 'Locals start reporting it to C.P.D.') },
+        { k: 'LV 2', desc: L('C.P.D. มาสมทบที่จุดเกิดเหตุ', 'C.P.D. units arrive on the scene') },
+        { k: 'LV 3', desc: L('C.P.D. ลอบโจมตีโดยไม่ให้เป้าหมายรู้ตัว', 'C.P.D. strikes without the target knowing') },
+        { k: 'LV 4', desc: L('C.P.D. ประกาศกางบาเรียกักพื้นที่ ณ จุดเกิดเหตุ', 'C.P.D. puts up a barrier and seals off the area') }
       ],
       resources: [
         { code: 'IP', color: '#4ADE80', name: 'Integrity Point', desc: L('ความเสถียรของร่างกาย เริ่ม 10 สูงสุด 20 (C.P.D. และ Outlaw)', 'Bodily stability. Starts at 10, max 20 (C.P.D. and Outlaw).') },
