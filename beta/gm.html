@@ -251,6 +251,28 @@ html{scroll-behavior:smooth}
             <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #8C88A6">{{t.online}}</span>
             <span style="font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 28px; color: #4ADE80">{{onlineCount}}</span>
           </div>
+          <!-- City Tension: 0–4, kept by the CM; at 4 the CM rolls 1D4 for a C.P.D. event and tension drops by the roll -->
+          <section aria-labelledby="tension-h" style="flex: 0 1 280px; min-width: 220px; padding: 14px 16px; background: #151225; border: 1px solid #2A2740; border-left: 3px solid #FFD400; display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+              <h2 id="tension-h" title="{{t.tensionTip}}" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 11px; letter-spacing: 0.1em; color: #8C88A6">CITY TENSION</h2>
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FFD400">{{tensionNums}}</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px">
+              <span role="img" aria-label="{{tensionAria}}" style="display: flex; gap: 4px; flex: 1">
+                <sc-for list="{{tensionPips}}" as="tp" hint-placeholder-count="4">
+                  <span style="flex: 1; height: 14px; border: 1px solid #FFD400; background: {{tp.bg}}; transform: skewX(-18deg)"></span>
+                </sc-for>
+              </span>
+              <button type="button" aria-label="City Tension −1" title="{{t.tensionDown}}" onClick="{{tensionMinus}}" disabled="{{tensionMinusOff}}" style="width: 34px; min-height: 34px; border: 1px solid #3A3655; background: #0B0A12; color: #D8D6E8; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 15px">−</button>
+              <button type="button" aria-label="City Tension +1" title="{{t.tensionUp}}" onClick="{{tensionPlus}}" disabled="{{tensionPlusOff}}" style="width: 34px; min-height: 34px; border: 1px solid #3A3655; background: #0B0A12; color: #D8D6E8; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 15px">+</button>
+            </div>
+            <sc-if value="{{tensionFull}}" hint-placeholder-val="{{ false }}">
+              <button type="button" onClick="{{tensionRoll}}" style="min-height: 38px; padding: 0 12px; border: 0; background: #FFD400; color: #0B0A12; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.04em">{{t.tensionRollBtn}}</button>
+            </sc-if>
+            <sc-if value="{{hasTensionLast}}" hint-placeholder-val="{{ false }}">
+              <p role="status" style="margin: 0; padding: 8px 10px; background: #0B0A12; border-left: 3px solid #FFD400; font-size: 13px; line-height: 1.55; color: #D8D6E8">{{tensionLast}}</p>
+            </sc-if>
+          </section>
           <section aria-labelledby="turn-h" style="flex: 999 1 560px; min-width: 0; padding: 14px 16px; background: #151225; border: 1px solid #2A2740; border-left: 3px solid #FFD400; display: flex; flex-direction: column; gap: 12px">
             <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px">
               <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px">
@@ -823,12 +845,13 @@ class Component extends DCLogic {
         { id: 'n1', no: 1, at: now - 86400000 * 13, title: 'รับงานแรก', body: '' }
       ], noteSel: 'n2', noteSavedAt: now - 86400000 * 6, noteDirty: false, noteAskDel: false,
       lang: 'th', role: 'gm', paused: false, phase: 'live', copied: false, confirm: null, removed: [], now: now,
+      tension: 1, tensionLast: null,
       cur: 't1', menu: false, pendingTable: null, snaps: {
         t2: {
           order: [{ id: 'nok', kind: 'pc' }, { id: 'npc1', kind: 'npc', name: 'C.P.D. Drone' }, { id: 'fah', kind: 'pc' }],
           turn: 0, round: 1, removed: [],
           chars: {
-            nok: { name: 'Nok', player: 'Beam', f: 'shifter', sub: 'Courier · Velocity Shifter', online: true, ip: 9, ipMax: 10, wm: 7, wmMax: 10, ba: [1, 3, 2, 2], se: 0, ex: 0, adv: 2, coins: 4, inj: [], at: now - 600000 },
+            nok: { name: 'Nok', player: 'Beam', f: 'shifter', sub: 'Courier · Velocity Shifter', online: true, strain: 1, ip: 9, ipMax: 10, wm: 7, wmMax: 10, ba: [1, 3, 2, 2], se: 0, ex: 0, adv: 2, coins: 4, inj: [], at: now - 600000 },
             fah: { name: 'Fah', player: 'Fah', f: 'norms', sub: 'Scavenger', online: true, ip: 10, ipMax: 10, wm: 0, wmMax: 0, ba: [2, 2, 3, 1], se: 0, ex: 0, adv: 3, coins: 5, inj: [], at: now - 900000 }
           },
           feed: [{ at: now - 600000, id: 'nok', th: 'เข้าร่วม session', en: 'joined the session' }]
@@ -837,7 +860,7 @@ class Component extends DCLogic {
       order: [{ id: 'kaew', kind: 'pc' }, { id: 'npc1', kind: 'npc', name: 'Golden Crown Thug' }, { id: 'tum', kind: 'pc' }, { id: 'som', kind: 'pc' }, { id: 'npc2', kind: 'npc', name: 'Ironhide Sniper' }],
       turn: 0, round: 1, npcName: '', npcSeq: 3,
       chars: {
-        kaew: { portrait: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2314243A'/%3E%3Crect y='0' width='64' height='64' fill='url%28%23g%29'/%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%232EE6F0' stop-opacity='.25'/%3E%3Cstop offset='1' stop-color='%23FF2E88' stop-opacity='.2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='26' r='11' fill='%230B0A12'/%3E%3Cpath d='M12 64c2-14 10-20 20-20s18 6 20 20z' fill='%230B0A12'/%3E%3Cpath d='M22 24h20' stroke='%232EE6F0' stroke-width='2.5'/%3E%3C/svg%3E", name: 'Kaew', player: 'Mint', f: 'shifter', sub: 'Street Doc · Space Shifter', online: true, ip: 8, ipMax: 10, wm: 6, wmMax: 10, ba: [1, 2, 3, 2], se: 1, ex: 0, adv: 4, coins: 3, inj: [], at: now - 12000 },
+        kaew: { portrait: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2314243A'/%3E%3Crect y='0' width='64' height='64' fill='url%28%23g%29'/%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%232EE6F0' stop-opacity='.25'/%3E%3Cstop offset='1' stop-color='%23FF2E88' stop-opacity='.2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='26' r='11' fill='%230B0A12'/%3E%3Cpath d='M12 64c2-14 10-20 20-20s18 6 20 20z' fill='%230B0A12'/%3E%3Cpath d='M22 24h20' stroke='%232EE6F0' stroke-width='2.5'/%3E%3C/svg%3E", strain: 2, name: 'Kaew', player: 'Mint', f: 'shifter', sub: 'Street Doc · Space Shifter', online: true, ip: 8, ipMax: 10, wm: 6, wmMax: 10, ba: [1, 2, 3, 2], se: 1, ex: 0, adv: 4, coins: 3, inj: [], at: now - 12000 },
         tum: { name: 'Tum', player: 'Ice', f: 'norms', sub: 'Synth-Tech Mechanic', online: true, ip: 10, ipMax: 10, wm: 0, wmMax: 0, ba: [2, 3, 2, 1], se: 0, ex: 1, adv: 5, coins: 6, inj: [], at: now - 40000 },
         som: { name: 'Somying', player: 'Ploy', f: 'cpd', sub: 'Rank 2 · Division 1', online: false, ip: 12, ipMax: 12, wm: 0, wmMax: 0, ba: [3, 2, 1, 3], se: 0, ex: 0, adv: 3, coins: 2, inj: [], at: now - 300000 }
       },
@@ -1046,10 +1069,24 @@ class Component extends DCLogic {
     clearInterval(this._clock);
     clearInterval(this._live);
   }
+  /* City Tension (0–4): the live site saves it on the session */
+  setTension(n, last) {
+    const v = Math.max(0, Math.min(4, n));
+    const patch = { tension: v };
+    if (last !== undefined) patch.tensionLast = last;
+    this.setState(patch);
+    this.saveTension(v);
+  }
+  saveTension() {}
+  /* at 4: roll 1D4 for how bad the C.P.D. response gets, then tension drops by the roll */
+  rollTension() {
+    const r = 1 + Math.floor(Math.random() * 4);
+    this.setTension((this.state.tension || 0) - r, { r: r, at: Date.now() });
+  }
   tickLive() {
     if (this.state.paused || this.state.role !== 'gm') return;
     const script = [
-      { id: 'kaew', fn: (c) => Object.assign({}, c, { ip: Math.max(0, c.ip - 2) }), th: 'เสีย 2 IP จากการปะทะ', en: 'lost 2 IP in a fight' },
+      { id: 'kaew', fn: (c) => Object.assign({}, c, { strain: Math.min(5, (c.strain || 0) + 2) }), th: 'โดน DMG +2 (+2 Strain)', en: 'took DMG +2 (+2 Strain)' },
       { id: 'tum', fn: (c) => Object.assign({}, c, { adv: Math.max(0, c.adv - 1) }), th: 'ใช้ Advance pts 1 แต้ม', en: 'spent 1 Advance pt' },
       { id: 'kaew', fn: (c) => Object.assign({}, c, { se: Math.min(3, c.se + 1) }), th: 'ทอยได้คู่ [8] ได้ +1 SE', en: 'rolled a pair of [8], +1 SE' },
       { id: 'tum', fn: (c) => Object.assign({}, c, { inj: c.inj.indexOf('Bleeding') === -1 ? c.inj.concat(['Bleeding']) : c.inj }), th: 'ติดสถานะเลือดออก', en: 'is now Bleeding' },
@@ -1057,7 +1094,7 @@ class Component extends DCLogic {
       { id: 'kaew', fn: (c) => Object.assign({}, c, { wm: Math.max(0, c.wm - 3) }), th: 'ใช้ Replace สลับวัตถุ (WM −3)', en: 'used Replace (WM −3)' },
       { id: 'tum', fn: (c) => Object.assign({}, c, { ip: Math.max(0, c.ip - 3) }), th: 'เสีย 3 IP (เลือดออก)', en: 'lost 3 IP (Bleeding)' },
       { id: 'som', fn: (c) => Object.assign({}, c, { ex: Math.min(3, c.ex + 1) }), th: 'ได้รับ +1 EX', en: 'gained +1 EX' },
-      { id: 'kaew', fn: (c) => Object.assign({}, c, { ip: Math.min(c.ipMax, c.ip + 2), wm: Math.min(c.wmMax, c.wm + 1) }), th: 'ฟื้นฟู +2 IP / +1 WM', en: 'recovered +2 IP / +1 WM' }
+      { id: 'kaew', fn: (c) => Object.assign({}, c, { strain: Math.max(0, (c.strain || 0) - 1), wm: Math.min(c.wmMax, c.wm + 1) }), th: 'Short Rest −1 Strain / +1 WM', en: 'Short Rest −1 Strain / +1 WM' }
     ];
     const ev = script[this.state.step % script.length];
     if (!this.state.chars[ev.id]) { this.setState({ step: this.state.step + 1 }); return; }
@@ -1141,7 +1178,7 @@ class Component extends DCLogic {
     };
     // a PC whose card hasn't loaded yet is left out until it has
     const order = this.state.order.filter((o) => o.kind === 'npc' || (this.state.removed.indexOf(o.id) === -1 && this.state.chars[o.id]));
-    const low = list.filter((c) => c.ip / c.ipMax <= 0.5);
+    const low = list.filter((c) => (c.f === 'shifter' ? (c.strain || 0) >= 3 : c.ip / c.ipMax <= 0.5));
     const injCount = list.reduce((a, c) => a + c.inj.length, 0);
     return {
       seOn: !!(window.SPDice && window.SPDice.seOn), // Surge Energy is off for now
@@ -1445,6 +1482,19 @@ class Component extends DCLogic {
       feedState: this.state.paused ? 'PAUSED' : 'STREAMING',
       feedStateColor: this.state.paused ? '#8C88A6' : '#4ADE80',
       onlineCount: list.filter((c) => c.online).length + ' / ' + list.length,
+      ...(() => {
+        const tn = Math.max(0, Math.min(4, parseInt(this.state.tension, 10) || 0)), last = this.state.tensionLast;
+        const EV = [L('กลุ่มชุมชนแถวนั้นเริ่มแจ้งเหตุ C.P.D.', 'Locals start reporting it to C.P.D.'), L('C.P.D. มาสมทบที่จุดเกิดเหตุ', 'C.P.D. units arrive on the scene'), L('C.P.D. ลอบโจมตีโดยไม่ให้เป้าหมายรู้ตัว', 'C.P.D. strikes without the target knowing'), L('C.P.D. ประกาศกางบาเรียกักพื้นที่ ณ จุดเกิดเหตุ', 'C.P.D. puts up a barrier and seals off the area')];
+        return {
+          tensionNums: tn + ' / 4', tensionAria: 'City Tension ' + tn + ' / 4',
+          tensionPips: [1, 2, 3, 4].map((i) => ({ bg: tn >= i ? '#FFD400' : 'transparent' })),
+          tensionMinus: () => this.setTension(tn - 1), tensionPlus: () => this.setTension(tn + 1),
+          tensionMinusOff: tn <= 0, tensionPlusOff: tn >= 4, tensionFull: tn >= 4,
+          tensionRoll: () => this.rollTension(),
+          hasTensionLast: !!(last && last.r),
+          tensionLast: last && last.r ? L('ทอย 1D4 ได้ ', 'Rolled 1D4: ') + last.r + ' · ' + EV[last.r - 1] + L(' · ความตึงลดลง ', ' · tension down ') + last.r : ''
+        };
+      })(),
       round: String(this.state.round),
       npcName: this.state.npcName,
       setNpcName: (e) => this.setState({ npcName: e && e.target ? e.target.value : '' }),
@@ -1533,7 +1583,7 @@ class Component extends DCLogic {
         sub: L('ผู้เล่น: ', 'Player: ') + c.player + ' · ' + c.sub,
         onlineColor: c.online ? '#4ADE80' : '#3A3655',
         flash: now - c.at < 1300 ? 'flash' : '',
-        bars: [{ k: 'IP', color: '#FF3D6E', v: c.ip + '/' + c.ipMax, pct: Math.round(c.ip / c.ipMax * 100) + '%' }].concat(c.wmMax ? [{ k: 'WM', color: '#2EE6F0', v: c.wm + '/' + c.wmMax, pct: Math.round(c.wm / c.wmMax * 100) + '%' }] : []),
+        bars: [c.f === 'shifter' ? { k: 'STR', color: '#FF3D6E', v: (c.strain || 0) + '/5', pct: Math.round((c.strain || 0) / 5 * 100) + '%' } : { k: 'IP', color: '#FF3D6E', v: c.ip + '/' + c.ipMax, pct: Math.round(c.ip / c.ipMax * 100) + '%' }].concat(c.wmMax ? [{ k: 'WM', color: '#2EE6F0', v: c.wm + '/' + c.wmMax, pct: Math.round(c.wm / c.wmMax * 100) + '%' }] : []),
         ba: ['FOR', 'TAC', 'TRI', 'SEN'].map((k, i) => ({ k: k, v: String(c.ba[i]) })),
         se: String(c.se), ex: String(c.ex), adv: String(c.adv), coins: String(c.coins),
         boost: c.boost || '', boostTip: L('บัฟจาก Surge Energy หมดเมื่อเลื่อนเทิร์น', 'Surge Energy boost, ends when the turn moves on'),
@@ -1593,6 +1643,10 @@ class Component extends DCLogic {
         advisory: L('ประกาศ C.P.D. // ระดับรังสีคอสมิค: สูง // หลีกเลี่ยงพื้นที่ EXTINCTED ZONE', 'C.P.D. ADVISORY // COSMIC RADIATION: ELEVATED // AVOID ALL EXTINCTED ZONES'),
         navHome: L('หน้าแรก', 'HOME'),
         online: L('ผู้เล่นออนไลน์', 'PLAYERS ONLINE'),
+        tensionTip: L('+1 ทุกครั้งที่ใช้รังสีคอสมิคหรือผู้เล่นก่อความไม่สงบ · −1 เมื่อทำความดีให้สังคมหรือเปลี่ยน scene · ถึง 4 ทอย 1D4', '+1 for each use of cosmic radiation or a disturbance · −1 for a good deed or a scene change · at 4, roll 1D4'),
+        tensionUp: L('ใช้รังสีคอสมิค หรือผู้เล่นก่อความไม่สงบ', 'Cosmic radiation used, or a disturbance'),
+        tensionDown: L('ทำความดีให้สังคม หรือเปลี่ยน scene', 'A good deed for the community, or a scene change'),
+        tensionRollBtn: L('ทอย 1D4 · เหตุการณ์ C.P.D.', 'Roll 1D4 · C.P.D. event'),
         next: L('เทิร์นถัดไป ▶', 'Next turn ▶'),
         prev: L('◀ ย้อน', '◀ Back'),
         resetRound: L('เริ่มรอบใหม่', 'Restart'),
@@ -1666,6 +1720,6 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script src="../assets/beta-gm.js?v=2937a58d"></script>
+<script src="../assets/beta-gm.js?v=cecf1034"></script>
 </body>
 </html>

@@ -2,13 +2,13 @@
 (function () {
   'use strict';
   var sb = SP.sb;
-  var KEYS = { hpCur: 'IP', hpMax: 'IP max', spCur: 'WM', spMax: 'WM max', se: 'SE', ex: 'EX', adv: 'ADV', coins: 'Coins', coma: 'Coma', inj: 'Injury' };
+  var KEYS = { strain: 'Strain', hpCur: 'IP', hpMax: 'IP max', spCur: 'WM', spMax: 'WM max', se: 'SE', ex: 'EX', adv: 'ADV', coins: 'Coins', coma: 'Coma', inj: 'Injury' };
 
   var toCard = function (ch, player, online) {
     var s = ch.sheet || {}, F = SP.FACTOR[ch.factor] || SP.FACTOR.shifter, ba = s.ba || {}, inj = s.inj || {};
     return {
       name: ch.name, player: player || '—', f: F.key, sub: s.job || '—', online: !!online,
-      ip: SP.num(s.hpCur), ipMax: SP.num(s.hpMax) || 1, wm: SP.num(s.spCur), wmMax: ch.factor !== 'shifter' ? 0 : SP.num(s.spMax),
+      strain: Math.max(0, Math.min(5, SP.num(s.strain))), ip: SP.num(s.hpCur), ipMax: SP.num(s.hpMax) || 1, wm: SP.num(s.spCur), wmMax: ch.factor !== 'shifter' ? 0 : SP.num(s.spMax),
       ba: ['force', 'tactical', 'trick', 'sense'].map(function (k) { return SP.baOf(s, ch.factor, k); }),
       se: SP.num(s.se), ex: SP.num(s.ex), adv: SP.num(s.adv), coins: SP.num(s.coins),
       boost: s.boost && s.boost.kind ? (s.boost.kind === 'dice' ? 'D8' : s.boost.kind === 'pwr' ? 'PWR+' : String(((s.skills || [])[s.boost.sk] || {}).name || 'SKILL').slice(0, 24)) + ' +' + SP.num(s.boost.n) : '',
@@ -73,6 +73,12 @@
       }
     }
     apply(patch) { this._applying = true; super.setState(patch); this._applying = false; }
+    /* City Tension lives on the session, so it stays put across reloads */
+    saveTension(v) {
+      var sid = this.state.sid;
+      if (!sid) return;
+      sb.from('sessions').update({ tension: v }).eq('id', sid).then((r) => { if (r.error) this.apply({ toast: SP.err(r.error, this.state.lang !== 'en') }); });
+    }
 
     async loadSessions() {
       var r = await sb.from('sessions').select('*').eq('gm_id', this.state.profile.id).neq('status', 'ended').order('created_at', { ascending: false });
@@ -87,7 +93,7 @@
       this.unsub();
       var sess = this.state.sessions.find((s) => s.id === sid);
       this.apply({ sceneShown: SP.sceneList(sess.scene), scenes: [], sceneMsg: '', sceneAskDel: null, encounter: SP.encounterList(sess.encounter) });
-      this.apply({ sid: sid, session: sess, turn: sess.turn || 0, round: sess.round || 1, order: sess.turn_order || [], rpMode: sess.turn_based === false, copied: false, confirm: null });
+      this.apply({ sid: sid, session: sess, tension: sess.tension || 0, tensionLast: null, turn: sess.turn || 0, round: sess.round || 1, order: sess.turn_order || [], rpMode: sess.turn_based === false, copied: false, confirm: null });
       if (history.replaceState) history.replaceState(null, '', 'gm.html?s=' + sid);
       await this.loadParty();
       var ev = await sb.from('session_events').select('*').eq('session_id', sid).order('created_at', { ascending: false }).limit(100);
@@ -266,6 +272,7 @@
           if (p.new && 'scene' in p.new) this.apply({ sceneShown: SP.sceneList(p.new.scene) });
           if (p.new && 'encounter' in p.new) this.apply({ encounter: SP.encounterList(p.new.encounter) });
           if (p.new && 'turn_based' in p.new) this.apply({ rpMode: p.new.turn_based === false });
+          if (p.new && 'tension' in p.new && p.new.tension !== this.state.tension) this.apply({ tension: p.new.tension || 0 });
           // a player ended their own turn
           // a player rearranged the turn order from their sheet
           if (p.new && Array.isArray(p.new.turn_order) && !this._saveT && JSON.stringify(p.new.turn_order) !== JSON.stringify(this.state.order)) this.apply({ order: p.new.turn_order });

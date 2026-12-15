@@ -514,6 +514,51 @@ html{scroll-behavior:smooth}
       </div>
     </div>
 
+    <!-- Strain (Shifter only, in place of IP) and City Tension -->
+    <div style="display: flex; flex-wrap: wrap; gap: 24px">
+      <div style="flex: 1 1 460px; min-width: 0; padding: 28px; background: #151225; border: 1px solid #2A2740; border-top: 3px solid #FF3D6E; display: flex; flex-direction: column; gap: 14px">
+        <h3 style="margin: 0; font-family: 'Orbitron', 'Chakra Petch', sans-serif; font-weight: 500; font-size: 22px; color: #FFFFFF">{{t.strainTitle}}</h3>
+        <p style="margin: 0; font-size: 15px; line-height: 1.8; color: #C3C0D6">{{t.strainP}}</p>
+        <div style="display: flex; flex-direction: column; gap: 1px; background: #2A2740; border: 1px solid #2A2740">
+          <sc-for list="{{strainDmg}}" as="sd" hint-placeholder-count="4">
+            <div style="display: flex; gap: 16px; align-items: center; padding: 10px 14px; background: #0B0A12">
+              <span style="flex-shrink: 0; width: 64px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #FF3D6E">{{sd.k}}</span>
+              <span style="font-size: 14px; line-height: 1.6; color: #D8D6E8">{{sd.desc}}</span>
+            </div>
+          </sc-for>
+        </div>
+        <p style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 15px; color: #FFFFFF">{{t.strainHealTitle}}</p>
+        <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+          <sc-for list="{{strainHeal}}" as="sh" hint-placeholder-count="3">
+            <li style="display: flex; gap: 12px; font-size: 14px; line-height: 1.65; color: #C3C0D6"><span style="flex-shrink: 0; width: 40px; font-family: 'JetBrains Mono', monospace; color: #4ADE80">{{sh.k}}</span><span>{{sh.desc}}</span></li>
+          </sc-for>
+        </ul>
+        <p style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 15px; color: #FFFFFF">{{t.strainOverTitle}}</p>
+        <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+          <sc-for list="{{strainOver}}" as="so" hint-placeholder-count="3">
+            <li style="padding: 10px 14px; background: #0B0A12; border-left: 3px solid #FF2E88; font-size: 14px; line-height: 1.65; color: #C3C0D6"><strong style="color: #FF2E88; font-weight: 700">{{so.name}}</strong> {{so.desc}}</li>
+          </sc-for>
+        </ul>
+      </div>
+      <div style="flex: 1 1 420px; min-width: 0; padding: 28px; background: #151225; border: 1px solid #2A2740; border-top: 3px solid #FFD400; display: flex; flex-direction: column; gap: 14px">
+        <h3 style="margin: 0; font-family: 'Orbitron', 'Chakra Petch', sans-serif; font-weight: 500; font-size: 22px; color: #FFFFFF">{{t.tensionTitle}}</h3>
+        <p style="margin: 0; font-size: 15px; line-height: 1.8; color: #C3C0D6">{{t.tensionP}}</p>
+        <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+          <sc-for list="{{tensionRules}}" as="tr" hint-placeholder-count="3">
+            <li style="display: flex; gap: 12px; font-size: 14px; line-height: 1.65; color: #C3C0D6"><span style="flex-shrink: 0; width: 40px; font-family: 'JetBrains Mono', monospace; color: #FFD400">{{tr.k}}</span><span>{{tr.desc}}</span></li>
+          </sc-for>
+        </ul>
+        <div style="display: flex; flex-direction: column; gap: 1px; background: #2A2740; border: 1px solid #2A2740">
+          <sc-for list="{{tensionEvents}}" as="te" hint-placeholder-count="4">
+            <div style="display: flex; gap: 16px; align-items: center; padding: 10px 14px; background: #0B0A12">
+              <span style="flex-shrink: 0; width: 48px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #FFD400">{{te.k}}</span>
+              <span style="font-size: 14px; line-height: 1.6; color: #D8D6E8">{{te.desc}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+
     <div style="display: flex; flex-wrap: wrap; gap: 24px">
       <div style="flex: 1 1 460px; min-width: 0; padding: 28px; background: #151225; border: 1px solid #2A2740; display: flex; flex-direction: column; gap: 12px">
         <h3 style="margin: 0; font-family: 'Orbitron', 'Chakra Petch', sans-serif; font-weight: 500; font-size: 22px; color: #FFFFFF">{{t.growTitle}}</h3>
@@ -764,6 +809,12 @@ class Component extends DCLogic {
         step2: L('2 · แจก 4 แต้มให้ Basic Ability', '2 · Spend 4 points on Basic Abilities'),
         step3: L('3 · ทอยเต๋า', '3 · Roll the dice'),
         step4: L('4 · ค่าที่ต้องจับตา', '4 · Track your resources'),
+        strainTitle: L('Strain · ค่าบาดแผลของ Shifter', 'Strain · a Shifter\'s wounds'),
+        strainP: L('Shifter ใช้ Strain 0–5 แทน IP (C.P.D. และ Outlaw ยังใช้ IP) โดน DMG เท่าไหร่ ก็ติ๊ก strain เพิ่มเท่านั้น', 'Shifters track Strain 0–5 in place of IP (C.P.D. and Outlaw keep IP). Tick as much strain as the DMG taken.'),
+        strainHealTitle: L('ลด strain', 'Lowering strain'),
+        strainOverTitle: L('Strain ครบ 5: Cosmic Overwhelm', 'Strain hits 5: Cosmic Overwhelm'),
+        tensionTitle: L('City Tension', 'City Tension'),
+        tensionP: L('ความตึงเครียดของเมือง เหมือนดาวใน GTA มี 4 ระดับ CM เป็นคนนับ', 'How tense the city is, like the wanted stars in GTA. Four levels, kept by the CM.'),
         rollP: L('ทอย D8 เท่ากับจำนวนช่อง Basic Ability ที่ถมไว้ แล้วเลือกค่าสูงสุดเป็นผลลัพธ์ แต่ทุกลูกที่ออกหน้า 1 จะตัดลูกที่สูงสุดออก 1 ลูก แล้วนับลูกสูงสุดที่เหลือแทน สถานการณ์ได้เปรียบ +1 ลูก เสียเปรียบ −1 ลูก', 'Roll one D8 per filled Basic Ability box and keep the highest. Every 1 you roll knocks out your highest die; count the highest die left. Advantage adds a die; disadvantage removes one.'),
         gadgetTitle: L('อุปกรณ์สังเคราะห์ (Cosmic Gadgets)', 'Cosmic Gadgets'),
         gadgetP: L('ไม่มีพลังคอสมิคก็ไม่ได้แปลว่าต้องยอมแพ้ ในตรอกหลังร้านซ่อมของเมืองนี้ มนุษย์ธรรมดาเอาชิ้นส่วนเทคโนคอสมิคมาดัดแปลงเป็นอุปกรณ์สังเคราะห์ ให้ใช้พลังได้เสมือนเป็น Shifter เสียเอง แลกกับแบตเตอรี่ที่ต้องคอยดูแล และร่างกายที่อาจไม่ใช่ของตัวเองทั้งหมดอีกต่อไป', 'No cosmic power? No problem. In the back-alley workshops of this city, ordinary humans hack scraps of cosmic tech into synthetic gear that lets them wield power as if they were Shifters, at the cost of a battery to keep charged and a body that may not be entirely their own anymore.'),
@@ -875,8 +926,36 @@ class Component extends DCLogic {
         { face: L('คู่ [8]', 'Pair [8]'), color: '#9A97B0', desc: L('ได้ Advance pts +1', '+1 Advance pts') },
         { face: L('คู่ [1]', 'Pair [1]'), color: '#FF2E88', desc: L('[1] ที่ใช้ตัดลูกอื่นแล้วจะหมดไป ถ้ายังเหลือ [1] ตั้งแต่ 2 ลูก ได้ EX +1 (คู่) · ตอง [1] ได้ EX +2', 'A [1] that knocks out a die is used up; two [1]s left give +1 EX (pair) · three give +2 EX') }
       ].filter((x) => !x.se || (window.SPDice && window.SPDice.seOn)), // Surge Energy rows are hidden while it is off
+      strainDmg: [
+        { k: 'DMG +1', desc: L('ถูกชกต่อย ได้รับบาดแผลฟกช้ำ', 'Punched or beaten, bruised') },
+        { k: 'DMG +2', desc: L('ถูกโจมตีจนเลือดตกยางออกเล็กน้อย เช่น ถูกต่อยด้วยสนับมือจนหัวแตก', 'Hit hard enough to draw some blood, like a brass-knuckle punch that splits the scalp') },
+        { k: 'DMG +3', desc: L('ถูกโจมตีเฉียดจุดสำคัญ แต่แผลไม่ใหญ่ เช่น ถูกยิงใกล้หัวใจหรือเส้นเลือดใหญ่', 'A near miss on a vital spot with a small wound, like a shot close to the heart or a major artery') },
+        { k: 'DMG +4', desc: L('ถูกโจมตีโดนจุดสำคัญหรือจนเกิดแผลฉกรรจ์ เช่น โดนสังกะสีแผ่นใหญ่บาดจนเกิดแผลลึกและยาว 10 ซม. ขึ้นไป', 'A hit to a vital spot or a grievous wound, like a sheet of zinc slicing a cut 10 cm long or more') }
+      ],
+      strainHeal: [
+        { k: '−1', desc: L('Short Rest', 'Short Rest') },
+        { k: '−1', desc: L('ปฐมพยาบาลเบื้องต้น', 'Basic first aid') },
+        { k: '−3', desc: L('ระบายอารมณ์ ตั้งแต่ด่ากลับจนถึงใช้พลังทำร้ายคู่กรณี หรือระบายผ่านการช่วยเหลือสังคม', 'Venting, from shouting back to turning your power on whoever hurt you, or by helping the community') }
+      ],
+      strainOver: [
+        { name: 'Cosmic Infected', desc: L('ครั้งแรกที่ครบ 5 · Cosmic Dice แทนที่ D8 เหมือนค่า EX และ −1 Basic Ability (ไม่ต่ำกว่า 1) · strain ลดเหลือ 1', 'The first time it fills · Cosmic Dice replace D8s, like EX, and −1 Basic Ability (min 1) · strain drops to 1') },
+        { name: 'Cosmic Stigma', desc: L('ครบ 5 อีกครั้ง · ผลของ Infected ทั้งหมด ภาพหลอน และใช้ MOD เต๋าไม่ได้ · strain ลดเหลือ 2', 'It fills again · all of Infected, Hallucinated, and no dice Mod · strain drops to 2') },
+        { name: 'Cosmic Outburst', desc: L('ครบ 5 ครั้งที่สาม · Shifter คนนั้นกลายเป็นบอสของ session ทันที เทิร์นไหนไม่ใช้พลังคอสมิค +2 strain และใช้พลังแต่ละครั้ง WM เพิ่มขึ้นเรื่อยๆ · strain ลดเหลือ 0', 'It fills a third time · that Shifter becomes the session\'s boss at once; +2 strain in any turn with no cosmic power, and every use keeps raising WM · strain drops to 0') }
+      ],
+      tensionRules: [
+        { k: '+1', desc: L('ทุกครั้งที่มีการใช้รังสีคอสมิค หรือผู้เล่นก่อความไม่สงบ', 'Each time cosmic radiation is used, or the players cause a disturbance') },
+        { k: '−1', desc: L('ทุกครั้งที่ผู้เล่นสร้างความดีความชอบให้สังคม หรือเปลี่ยน scene', 'Each time the players do the community some good, or the scene changes') },
+        { k: '4', desc: L('CM ทอย 1D4 สุ่มความรุนแรงของเหตุการณ์ แล้ว City Tension ลดลงเท่าเลขที่ทอยได้', 'The CM rolls 1D4 for how bad it gets, then City Tension drops by the number rolled') }
+      ],
+      tensionEvents: [
+        { k: '1D4 · 1', desc: L('กลุ่มชุมชนแถวนั้นเริ่มแจ้งเหตุ C.P.D.', 'Locals start reporting it to C.P.D.') },
+        { k: '1D4 · 2', desc: L('C.P.D. มาสมทบที่จุดเกิดเหตุ', 'C.P.D. units arrive on the scene') },
+        { k: '1D4 · 3', desc: L('C.P.D. ลอบโจมตีโดยไม่ให้เป้าหมายรู้ตัว', 'C.P.D. strikes without the target knowing') },
+        { k: '1D4 · 4', desc: L('C.P.D. ประกาศกางบาเรียกักพื้นที่ ณ จุดเกิดเหตุ', 'C.P.D. puts up a barrier and seals off the area') }
+      ],
       resources: [
-        { code: 'IP', color: '#4ADE80', name: 'Integrity Point', desc: L('ความเสถียรของร่างกาย เริ่ม 10 สูงสุด 20', 'Bodily stability. Starts at 10, max 20.') },
+        { code: 'IP', color: '#4ADE80', name: 'Integrity Point', desc: L('ความเสถียรของร่างกาย เริ่ม 10 สูงสุด 20 (C.P.D. และ Outlaw)', 'Bodily stability. Starts at 10, max 20 (C.P.D. and Outlaw).') },
+        { code: 'STR', color: '#FF3D6E', name: 'Strain', desc: L('บาดแผลของ Shifter 0–5 ใช้แทน IP ครบ 5 ได้ Cosmic Overwhelm', 'A Shifter\'s wounds, 0–5, in place of IP. At 5 comes Cosmic Overwhelm.') },
         { code: 'WM', color: '#2EE6F0', name: 'Whelm', desc: L('พลังคอสมิค ใช้เกินได้แต่มีราคา', 'Cosmic power; overspend at a price.') },
         { code: 'ADV', color: '#D8D6E8', name: 'Advance pts', desc: L('เริ่มที่ 0 ได้จากการทอยได้คู่ [8] สะสมข้าม session ได้สูงสุด 5 แต้ม ใช้ปรับหน้าเต๋าขึ้นหรือลง', 'Starts at 0. Earned from a pair of [8], carries over between sessions (max 5). Spend to nudge dice up or down.') },
         { code: 'SE', color: '#FFD400', name: 'Surge Energy', desc: L('ได้จากคู่ [8] ใช้เพิ่มเต๋าหรืออัปสกิลชั่วคราว เก็บได้ 3', 'From pairs of [8]; buys extra dice or a temporary skill boost. Max 3.') , se: true },
