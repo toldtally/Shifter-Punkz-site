@@ -977,12 +977,12 @@ html{scroll-behavior:smooth}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../assets/dc.js?v=66d54ba4"></script>
 <script src="../assets/sp.js?v=feec6508"></script>
-<script src="../assets/beta-common.js?v=b447606a"></script>
+<script src="../assets/beta-common.js?v=9dc2a45e"></script>
 <script src="../assets/bgm.js?v=6a3e39b9"></script>
 <script src="../assets/dice.js?v=e85e0147"></script>
 <script>
 /* a new sheet's Faction-specific starting values; the Faction is picked before the sheet opens and never changes */
-const FACTIONS = ['shifter', 'cpd', 'outlaw'];
+const FACTIONS = ['shifter', 'cpd', 'outlaw', 'synth'];
 function factionSheet(k) {
   const wm = k === 'shifter';
   return { factor: k, spMax: wm ? '10' : '0', spCur: wm ? '10' : '0', spRgn: wm ? '1' : '0', spPwr: '0', job: k === 'cpd' ? '1' : '' };
@@ -1636,7 +1636,9 @@ class Component extends DCLogic {
     const F = {
       shifter: { label: 'Shifter', color: '#2EE6F0', desc: L('ผู้มีพลังคอสมิค เริ่มต้นด้วย 1 Cosmic Ability พร้อม 1 Cosmic Die (CD) ติดตัวทันที. WM RGN+ เริ่มต้นที่ 1.', 'Has cosmic power. Starts with 1 Cosmic Ability and 1 Cosmic Die (CD). WM RGN+ starts at 1.'), spMax: 10, spCur: 10, spRgn: 1, bonus: 0 },
       outlaw: { label: 'Norms', color: '#FF2E88', desc: L('คนธรรมดาที่ไม่มีพลังคอสมิคใดๆ มี General Skill ฟรีเริ่มต้น 2 สกิล', 'An ordinary person with no cosmic power. Starts with 2 free General Skills.'), spMax: 0, spCur: 0, spRgn: 0, bonus: 0 },
-      cpd: { label: 'C.P.D.', color: '#FFD400', desc: L('หน่วยงานรัฐ ปราบปรามภัยจากพลังคอสมิค ไม่มีพลังคอสมิคใด ๆ ติดตัว (ไม่มี WM). ได้ +1 Basic Ability จาก Division ที่สังกัด และอาวุธ/เกราะตามยศ (ไม่ต้องซื้อ).', 'Government agents who contain cosmic threats. No cosmic power (no WM). Their Division adds +1 to one Basic Ability, and they get rank-issued weapons and armor (free).'), spMax: 0, spCur: 0, spRgn: 0, bonus: 0 }
+      cpd: { label: 'C.P.D.', color: '#FFD400', desc: L('หน่วยงานรัฐ ปราบปรามภัยจากพลังคอสมิค ไม่มีพลังคอสมิคใด ๆ ติดตัว (ไม่มี WM). ได้ +1 Basic Ability จาก Division ที่สังกัด และอาวุธ/เกราะตามยศ (ไม่ต้องซื้อ).', 'Government agents who contain cosmic threats. No cosmic power (no WM). Their Division adds +1 to one Basic Ability, and they get rank-issued weapons and armor (free).'), spMax: 0, spCur: 0, spRgn: 0, bonus: 0 },
+      // Synth: site admins only while its rules are worked out; starts like Norms (IP, no WM) until then
+      synth: { label: 'Synth', color: '#C084FC', desc: L('มนุษย์สังเคราะห์ที่ถูกสร้างมาเพื่อรับใช้ ขับเคลื่อนด้วยรังสีคอสมิค มีความคิดและจิตใจไม่ต่างจากมนุษย์', 'Synthetic humans built to serve and powered by cosmic radiation, who think and feel like any person.'), spMax: 0, spCur: 0, spRgn: 0, bonus: 0 }
     };
     const fk = s.factor;
     const f = F[fk];
@@ -2542,6 +2544,6 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script src="../assets/beta-character.js?v=6a1671cc"></script>
+<script src="../assets/beta-character.js?v=2391fb0d"></script>
 </body>
 </html>

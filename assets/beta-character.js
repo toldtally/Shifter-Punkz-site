@@ -16,7 +16,7 @@
       super(props);
       var q = new URLSearchParams(location.search), id = q.get('id');
       // a new character starts from "new character" on My Characters, where the Faction is picked
-      if (!id && ['shifter', 'cpd', 'outlaw'].indexOf(q.get('factor')) < 0) location.replace('characters.html#new');
+      if (!id && ['shifter', 'cpd', 'outlaw', 'synth'].indexOf(q.get('factor')) < 0) location.replace('characters.html#new');
       Object.assign(this.state, { charId: id || null, row: null, seat: null, loading: !!id, whisperOn: false, wTargets: [], whispers: [],
         tbl: { joined: '', code: '', err: '', leaving: false, pending: '', other: null } });
     }
@@ -405,7 +405,7 @@
         if (!data || typeof data !== 'object') throw new Error('bad');
         var s = mergeInv(Object.assign(initialSheet(), data, { portrait: this.state.s.portrait }));
         s.inj = fixInj(s.inj);
-        if (['shifter', 'outlaw', 'cpd'].indexOf(s.factor) === -1) s.factor = 'shifter';
+        if (['shifter', 'outlaw', 'cpd', 'synth'].indexOf(s.factor) === -1) s.factor = 'shifter';
         if (this.factorLocked()) { s.factor = this.state.s.factor; if (s.factor === 'cpd') s.traitName = this.state.s.traitName; }
         this.setState({ s: s, dirty: true, msg: L('นำเข้าแล้ว กด "บันทึกตัวละคร" เพื่อเก็บลงบัญชี', 'Imported. Press "Save character" to keep it.') });
       }).catch((e) => { if (e && e.message !== 'NONE') this.setState({ msg: L('อ่านไฟล์นี้ไม่ได้ ต้องเป็น .json ที่ Export จากใบตัวละคร', 'Couldn\'t read that file; use a .json exported from a sheet.') }); });

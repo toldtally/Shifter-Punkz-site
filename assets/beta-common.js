@@ -6,7 +6,8 @@
   SP.FACTOR = {
     shifter: { key: 'shifter', label: 'SHIFTER', color: '#2EE6F0' },
     outlaw: { key: 'norms', label: 'NORMS', color: '#FF2E88' },
-    cpd: { key: 'cpd', label: 'C.P.D.', color: '#FFD400' }
+    cpd: { key: 'cpd', label: 'C.P.D.', color: '#FFD400' },
+    synth: { key: 'synth', label: 'SYNTH', color: '#C084FC' }
   };
 
   /* Signed-in user + profile, or a redirect to the sign-in page. */

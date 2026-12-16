@@ -151,8 +151,8 @@ html{scroll-behavior:smooth}
             <span style="font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.05em; text-transform: uppercase; color: #FF2E88">Norms</span>
             <span style="font-size: 13px; line-height: 1.6; color: #A9A5C2">{{t.facNorms}}</span>
           </a></sc-if><sc-if value="{{facShut}}" hint-placeholder-val="{{ false }}"><div aria-disabled="true" title="{{facLockTip}}" style="min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 18px; background: #0B0A12; border: 1px dashed #3A3655; opacity: 0.55; cursor: not-allowed"><span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.05em; text-transform: uppercase; color: #FF2E88">Norms<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8C88A6">{{facLockTag}}</span></span><span style="font-size: 13px; line-height: 1.6; color: #A9A5C2">{{t.facNorms}}</span></div></sc-if>
-          <!-- Synth: written up, not playable yet (closed for everyone, admins included) -->
-          <div aria-disabled="true" title="{{t.synthSoonTip}}" style="min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 18px; background: #0B0A12; border: 1px dashed #3A3655; opacity: 0.55; cursor: not-allowed"><span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.05em; text-transform: uppercase; color: #C084FC">Synth<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8C88A6">{{t.synthSoon}}</span></span><span style="font-size: 13px; line-height: 1.6; color: #A9A5C2">{{t.facSynth}}</span></div>
+          <!-- Synth: site admins only for now -->
+          <sc-if value="{{facOpen}}" hint-placeholder-val="{{ true }}"><a href="character.html?factor=synth" style="min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 18px; background: #0B0A12; border: 1px solid #C084FC; text-decoration: none"><span style="font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.05em; text-transform: uppercase; color: #C084FC">Synth</span><span style="font-size: 13px; line-height: 1.6; color: #A9A5C2">{{t.facSynth}}</span></a></sc-if><sc-if value="{{facShut}}" hint-placeholder-val="{{ false }}"><div aria-disabled="true" title="{{t.synthSoonTip}}" style="min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 18px; background: #0B0A12; border: 1px dashed #3A3655; opacity: 0.55; cursor: not-allowed"><span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.05em; text-transform: uppercase; color: #C084FC">Synth<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8C88A6">{{t.synthSoon}}</span></span><span style="font-size: 13px; line-height: 1.6; color: #A9A5C2">{{t.facSynth}}</span></div></sc-if>
         </div>
         <p role="note" style="margin: 0; font-size: 12.5px; line-height: 1.5; color: #FFD400">{{t.pickLock}}</p>
       </section>
@@ -280,7 +280,7 @@ html{scroll-behavior:smooth}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../assets/dc.js?v=66d54ba4"></script>
 <script src="../assets/sp.js?v=feec6508"></script>
-<script src="../assets/beta-common.js?v=b447606a"></script>
+<script src="../assets/beta-common.js?v=9dc2a45e"></script>
 <script>
 class Component extends DCLogic {
   constructor(props) {
@@ -294,7 +294,7 @@ class Component extends DCLogic {
     const L = (a, b) => (th ? a : b);
     const on = 'min-width: 48px; min-height: 40px; border: 0; cursor: pointer; font-family: JetBrains Mono, monospace; font-size: 13px; font-weight: 500; background: #2EE6F0; color: #0B0A12';
     const off = 'min-width: 48px; min-height: 40px; border: 0; cursor: pointer; font-family: JetBrains Mono, monospace; font-size: 13px; font-weight: 500; background: transparent; color: #2EE6F0';
-    const C = { shifter: '#2EE6F0', norms: '#FF2E88', cpd: '#FFD400' };
+    const C = { shifter: '#2EE6F0', norms: '#FF2E88', cpd: '#FFD400', synth: '#C084FC' };
     const all = [
       { id: 'a', f: 'shifter', factor: 'SHIFTER', name: 'Kaew', portrait: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2314243A'/%3E%3Crect y='0' width='64' height='64' fill='url%28%23g%29'/%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%232EE6F0' stop-opacity='.25'/%3E%3Cstop offset='1' stop-color='%23FF2E88' stop-opacity='.2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='26' r='11' fill='%230B0A12'/%3E%3Cpath d='M12 64c2-14 10-20 20-20s18 6 20 20z' fill='%230B0A12'/%3E%3Cpath d='M22 24h20' stroke='%232EE6F0' stroke-width='2.5'/%3E%3C/svg%3E", sub: L('Job: Street Doc · Space Shifter', 'Job: Street Doc · Space Shifter'), ip: [8, 10], wm: [6, 10], stats: [['FOR', 1], ['TAC', 2], ['TRI', 3], ['SEN', 2]], rep: 'REP 3 / 3 · ' + L('แก้ไข 2 วันก่อน', 'edited 2 days ago') },
       { id: 'b', f: 'norms', factor: 'NORMS', name: 'Tum', sub: L('Job: Synth-Tech Mechanic', 'Job: Synth-Tech Mechanic'), ip: [10, 10], stats: [['FOR', 2], ['TAC', 3], ['TRI', 2], ['SEN', 1]], rep: 'REP 1 / 1 · ' + L('แก้ไขเมื่อวาน', 'edited yesterday') },
