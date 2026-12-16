@@ -461,15 +461,15 @@ html{scroll-behavior:smooth}
 
     <!-- a Faction whose book is not out yet -->
     <sc-if value="{{showLocked}}" hint-placeholder-val="{{ false }}">
-      <div role="tabpanel" class="tab-in" style="display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding: 56px 40px; background: #151225; border: 1px solid #2A2740; border-top: 3px solid #3A3655">
-        <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: #8C88A6">CHAPTER {{lockedCode}} // {{lockedLabel}}</p>
-        <span style="padding: 6px 14px; border: 1px solid #FF3D6E; font-family: 'JetBrains Mono', monospace; font-size: 16px; letter-spacing: 0.3em; color: #FF3D6E">CLASSIFIED</span>
-        <div aria-hidden="true" style="width: min(100%, 640px); display: flex; flex-direction: column; gap: 10px">
-          <span style="display: block; height: 14px; width: 96%; background: #2A2740"></span>
-          <span style="display: block; height: 14px; width: 88%; background: #2A2740"></span>
-          <span style="display: block; height: 14px; width: 72%; background: #2A2740"></span>
+      <div role="tabpanel" class="tab-in tv" style="display: flex; flex-direction: column; background: #0A0912; border: 1px solid #2A2740">
+        <div style="height: 12px; background: repeating-linear-gradient(45deg, #FF3D6E 0 12px, #0A0912 12px 24px)" aria-hidden="true"></div>
+        <div class="tv-in" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: 320px; padding: 48px 24px; text-align: center; background-image: repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 3px)">
+          <p class="tv-txt" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.2em; color: #FFD400">FILE // CHAPTER {{lockedCode}}</p>
+          <p class="tv-txt" style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: clamp(30px, 5vw, 44px); letter-spacing: 0.12em; color: #FFFFFF; animation-delay: -1.3s">CLASSIFIED</p>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 8px" aria-hidden="true"><span style="width: min(70vw, 340px); height: 12px; background: #2A2740"></span><span style="width: min(50vw, 240px); height: 12px; background: #2A2740"></span><span style="width: min(36vw, 170px); height: 12px; background: #2A2740"></span></div>
+          <p style="margin: 0; font-size: 14px; line-height: 1.7; color: #A9A5C2">{{t.classifiedNote}}</p>
         </div>
-        <p style="margin: 0; font-size: 15px; line-height: 1.7; color: #A9A5C2">{{t.classifiedNote}}</p>
+        <div style="height: 12px; background: repeating-linear-gradient(45deg, #FF3D6E 0 12px, #0A0912 12px 24px)" aria-hidden="true"></div>
       </div>
     </sc-if>
 
@@ -505,17 +505,24 @@ html{scroll-behavior:smooth}
       <h3 style="margin: 0; font-family: 'Orbitron', 'Chakra Petch', sans-serif; font-weight: 500; font-size: 24px; color: #FFFFFF">{{t.step1}}</h3>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px">
         <sc-for list="{{factors}}" as="fc" hint-placeholder-count="3">
+          <sc-if value="{{fc.open}}" hint-placeholder-val="{{ true }}">
           <div class="{{fc.cls}}" style="display: flex; flex-direction: column; gap: 10px; padding: 24px; background: #151225; border: 1px solid {{fc.accent}}; --d: {{fc.d}}">
             <p style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 24px; color: {{fc.accent}}">{{fc.name}}</p>
-            <sc-if value="{{fc.open}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 15px; line-height: 1.7; color: #C3C0D6">{{fc.desc}}</p></sc-if>
-            <sc-if value="{{fc.classified}}" hint-placeholder-val="{{ false }}">
-              <div role="img" aria-label="{{t.classifiedAria}}" style="display: flex; flex-direction: column; gap: 7px; padding-top: 4px">
-                <span style="align-self: flex-start; padding: 2px 8px; border: 1px solid #C084FC; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.18em; color: #C084FC">CLASSIFIED</span>
-                <span style="height: 12px; width: 92%; background: #2A2740"></span>
-                <span style="height: 12px; width: 78%; background: #2A2740"></span>
-              </div>
-            </sc-if>
+            <p style="margin: 0; font-size: 15px; line-height: 1.7; color: #C3C0D6">{{fc.desc}}</p>
           </div>
+          </sc-if>
+          <!-- a Faction whose book is not out yet: the whole card is a CLASSIFIED file -->
+          <sc-if value="{{fc.classified}}" hint-placeholder-val="{{ false }}">
+          <div class="{{fc.cls}} tv" role="img" aria-label="{{t.classifiedAria}}" style="display: flex; flex-direction: column; min-height: 150px; background: #0A0912; border: 1px solid #2A2740; --d: {{fc.d}}">
+            <div style="height: 10px; background: repeating-linear-gradient(45deg, #FF3D6E 0 10px, #0A0912 10px 20px)" aria-hidden="true"></div>
+            <div class="tv-in" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18px; text-align: center; background-image: repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 3px)">
+              <p class="tv-txt" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.2em; color: #FFD400">FILE // FACTION {{fc.no}}</p>
+              <p class="tv-txt" style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 24px; letter-spacing: 0.1em; color: #FFFFFF; animation-delay: {{fc.tvd}}">CLASSIFIED</p>
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 6px" aria-hidden="true"><span style="width: 120px; height: 10px; background: #2A2740"></span><span style="width: 84px; height: 10px; background: #2A2740"></span></div>
+            </div>
+            <div style="height: 10px; background: repeating-linear-gradient(45deg, #FF3D6E 0 10px, #0A0912 10px 20px)" aria-hidden="true"></div>
+          </div>
+          </sc-if>
         </sc-for>
       </div>
     </div>
@@ -756,7 +763,7 @@ class Component extends DCLogic {
     tabDefs.forEach((d) => { show[d.id] = cur === d.id && (insider || !LOCKED[d.id]); });
     const lockedTab = !insider && LOCKED[cur] ? tabDefs.filter((d) => d.id === cur)[0] : null;
     return {
-      showLocked: !!lockedTab, lockedCode: lockedTab ? lockedTab.code : '', lockedLabel: lockedTab ? String(lockedTab.label).toUpperCase() : '',
+      showLocked: !!lockedTab, lockedCode: lockedTab ? lockedTab.code : '', 
       rv: { lore: gl('lore'), howto: gl('howto'), rules: gl('rules'), store: gl('store'), credits: gl('credits') },
       showCredits: false,
       setTh: () => this.setState({ lang: 'th' }),
@@ -769,6 +776,8 @@ class Component extends DCLogic {
       tabs: tabDefs.map((d) => Object.assign({}, d, {
         selected: cur === d.id ? 'true' : 'false',
         style: cur === d.id ? tabOn : tabOff,
+        // a closed Faction's tab doesn't give its name away either
+        label: !insider && LOCKED[d.id] ? 'CLASSIFIED' : d.label,
         pick: () => this.setState({ tab: d.id })
       })),
       t: {
@@ -930,7 +939,7 @@ class Component extends DCLogic {
         { name: 'Norms', locked: true, accent: '#FF2E88', desc: L('มนุษย์ธรรมดาที่อยากใช้ชีวิตตามสิ่งที่ตนต้องการ และดิ้นรนเอาตัวรอดท่ามกลางความบิดเบี้ยวของสังคมในโลกใบนี้', 'Ordinary people who want to live life on their own terms, scraping to survive in a world bent out of shape.') },
         { name: 'C.P.D.', locked: true, accent: '#FFD400', desc: L('หน่วยงานที่ได้รับการฝึกฝนเพื่อรับมือกับพลังคอสมิค ยึดมั่นในอุดมการณ์กวาดล้างคอสมิคบนโลกให้หมดไม่ว่ากรณีใด', 'An agency trained to take on cosmic power, sworn to wipe every trace of the cosmic from the world, whatever it takes.') },
         { name: 'Synth', locked: true, accent: '#C084FC', desc: L('มนุษย์สังเคราะห์ที่ถูกสร้างมาเพื่อรับใช้ ขับเคลื่อนด้วยรังสีคอสมิค มีความคิดและจิตใจไม่ต่างจากมนุษย์', 'Synthetic humans built to serve and powered by cosmic radiation, who think and feel like any person.') }
-      ].map((f) => { const cl = !!f.locked && !insider; return Object.assign(f, { open: !cl, classified: cl }); }), 'rules', 0.15),
+      ].map((f, i) => { const cl = !!f.locked && !insider; return Object.assign(f, { open: !cl, classified: cl, no: '0' + (i + 1), tvd: (-0.9 * i).toFixed(1) + 's' }); }), 'rules', 0.15),
       abilities: [
         { name: 'Force', desc: L('พละกำลังทางกาย ทั้งโจมตีและป้องกัน', 'Physical power, for attack and defense.') },
         { name: 'Tactical', desc: L('ความคล่องตัว ความแม่นยำ และความชำนาญ', 'Agility, precision and skill.') },
