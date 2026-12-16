@@ -760,8 +760,9 @@ class Component extends DCLogic {
     // Factions whose books are not out yet stay CLASSIFIED, except for site admins and invited readers
     const insider = !!this.state.insider;
     const LOCKED = { cpd: 1, norms: 1, synth: 1 };
-    tabDefs.forEach((d) => { show[d.id] = cur === d.id && (insider || !LOCKED[d.id]); });
-    const lockedTab = !insider && LOCKED[cur] ? tabDefs.filter((d) => d.id === cur)[0] : null;
+    // the lore chapters stay open to everyone (story only); the Faction cards in the rules are what stay CLASSIFIED
+    tabDefs.forEach((d) => { show[d.id] = cur === d.id; });
+    const lockedTab = null;
     return {
       showLocked: !!lockedTab, lockedCode: lockedTab ? lockedTab.code : '', 
       rv: { lore: gl('lore'), howto: gl('howto'), rules: gl('rules'), store: gl('store'), credits: gl('credits') },
@@ -776,8 +777,6 @@ class Component extends DCLogic {
       tabs: tabDefs.map((d) => Object.assign({}, d, {
         selected: cur === d.id ? 'true' : 'false',
         style: cur === d.id ? tabOn : tabOff,
-        // a closed Faction's tab doesn't give its name away either
-        label: !insider && LOCKED[d.id] ? 'CLASSIFIED' : d.label,
         pick: () => this.setState({ tab: d.id })
       })),
       t: {
