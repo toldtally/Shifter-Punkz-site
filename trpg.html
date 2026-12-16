@@ -513,14 +513,14 @@ html{scroll-behavior:smooth}
           </sc-if>
           <!-- a Faction whose book is not out yet: the whole card is a CLASSIFIED file -->
           <sc-if value="{{fc.classified}}" hint-placeholder-val="{{ false }}">
-          <div class="{{fc.cls}} tv" role="img" aria-label="{{t.classifiedAria}}" style="display: flex; flex-direction: column; min-height: 150px; background: #0A0912; border: 1px solid #2A2740; --d: {{fc.d}}">
-            <div style="height: 10px; background: repeating-linear-gradient(45deg, #FF3D6E 0 10px, #0A0912 10px 20px)" aria-hidden="true"></div>
+          <div class="{{fc.cls}} tv" role="img" aria-label="{{t.classifiedAria}}" style="display: flex; flex-direction: column; min-height: 150px; background: #0A0912; border: 1px solid {{fc.accent}}; --d: {{fc.d}}">
+            <div style="height: 10px; background: repeating-linear-gradient(45deg, {{fc.accent}} 0 10px, #0A0912 10px 20px)" aria-hidden="true"></div>
             <div class="tv-in" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18px; text-align: center; background-image: repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 3px)">
-              <p class="tv-txt" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.2em; color: #FFD400">FILE // FACTION {{fc.no}}</p>
+              <p class="tv-txt" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.2em; color: {{fc.accent}}">FILE // FACTION {{fc.no}}</p>
               <p class="tv-txt" style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 24px; letter-spacing: 0.1em; color: #FFFFFF; animation-delay: {{fc.tvd}}">CLASSIFIED</p>
               <div style="display: flex; flex-direction: column; align-items: center; gap: 6px" aria-hidden="true"><span style="width: 120px; height: 10px; background: #2A2740"></span><span style="width: 84px; height: 10px; background: #2A2740"></span></div>
             </div>
-            <div style="height: 10px; background: repeating-linear-gradient(45deg, #FF3D6E 0 10px, #0A0912 10px 20px)" aria-hidden="true"></div>
+            <div style="height: 10px; background: repeating-linear-gradient(45deg, {{fc.accent}} 0 10px, #0A0912 10px 20px)" aria-hidden="true"></div>
           </div>
           </sc-if>
         </sc-for>
