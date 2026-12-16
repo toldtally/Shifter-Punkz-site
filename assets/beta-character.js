@@ -26,8 +26,8 @@
       var me = await SP.requireUser('characters.html');
       if (!me) return;
       this.setState({ user: me.user, profile: me.profile, role: me.profile.role });
-      // only Shifters for now (site admins excepted): a new sheet for another Faction goes back to Shifter
-      if (!this.state.charId && new URLSearchParams(location.search).get('factor') !== 'shifter') {
+      // only Shifters and Norms for now (site admins excepted): a new sheet for another Faction goes back to Shifter
+      if (!this.state.charId && ['shifter', 'outlaw'].indexOf(new URLSearchParams(location.search).get('factor')) < 0) {
         var adm = await sb.rpc('am_i_admin');
         if (adm.data !== true) { location.replace('character.html?factor=shifter'); return; }
       }

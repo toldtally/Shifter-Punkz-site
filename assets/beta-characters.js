@@ -54,7 +54,7 @@
       var open = !!this.state.isAdmin;
       v.facOpen = open; v.facShut = !open;
       v.facLockTag = L('ยังไม่เปิด', 'NOT OPEN YET');
-      v.facLockTip = L('ตอนนี้สร้างได้เฉพาะ Shifter', 'Only Shifters can be made for now');
+      v.facLockTip = L('ตอนนี้สร้างได้เฉพาะ Shifter และ Norms', 'Only Shifters and Norms can be made for now');
       var list = this.state.list.map((row) => {
         var s = row.sheet || {};
         var F = SP.FACTOR[row.factor] || SP.FACTOR.shifter;
