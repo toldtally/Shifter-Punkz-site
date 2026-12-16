@@ -435,11 +435,35 @@ html{scroll-behavior:smooth}
       </div>
     </sc-if>
 
+    <!-- Synth: written up as lore; not playable yet -->
+    <sc-if value="{{show.synth}}" hint-placeholder-val="{{ false }}">
+      <div role="tabpanel" class="tab-in" style="display: flex; flex-wrap: wrap; gap: 40px; padding: 40px; background: #151225; border: 1px solid #2A2740; border-top: 3px solid #C084FC">
+        <div style="flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+          <p style="margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: #C084FC">CHAPTER 06 // SYNTH<span style="padding: 3px 8px; border: 1px solid #3A3655; color: #9A97B0; letter-spacing: 0.08em">{{t.synthSoon}}</span></p>
+          <h3 style="margin: 0; font-family: 'Orbitron', 'Chakra Petch', sans-serif; font-weight: 500; font-size: 32px; color: #FFFFFF">{{t.synthTitle}}</h3>
+          <p style="margin: 0; font-size: 17px; line-height: 1.85">{{t.synthP1}}</p>
+          <p style="margin: 0; font-size: 17px; line-height: 1.85">{{t.synthP2}}</p>
+        </div>
+        <div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+          <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: #9A97B0">{{t.synthTypes}}</p>
+          <sc-for list="{{synthKinds}}" as="sk" hint-placeholder-count="2">
+            <div style="display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; background: #0B0A12; border: 1px solid #3A3655; border-left: 3px solid {{sk.c}}">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px">
+                <h4 style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 17px; color: #FFFFFF">{{sk.name}}</h4>
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: {{sk.c}}">{{sk.life}}</span>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.7; color: #C3C0D6">{{sk.desc}}</p>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
     <!-- Cosmic tech -->
     <sc-if value="{{show.tech}}" hint-placeholder-val="{{ false }}">
       <div role="tabpanel" class="tab-in" style="display: flex; flex-direction: column; gap: 28px; padding: 40px; background: #151225; border: 1px solid #2A2740; border-top: 3px solid #FFD400">
         <div style="display: flex; flex-direction: column; gap: 16px; max-width: 820px">
-          <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: #FFD400">CHAPTER 06 // COSMIC TECH</p>
+          <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: #FFD400">CHAPTER 07 // COSMIC TECH</p>
           <h3 style="margin: 0; font-family: 'Orbitron', 'Chakra Petch', sans-serif; font-weight: 500; font-size: 32px; color: #FFFFFF">{{t.techTitle}}</h3>
           <p style="margin: 0; font-size: 17px; line-height: 1.85">{{t.techP1}}</p>
         </div>
@@ -698,7 +722,8 @@ class Component extends DCLogic {
       { id: 'cpd', code: '03', label: 'C.P.D.' },
       { id: 'outlaws', code: '04', label: 'Outlaws' },
       { id: 'norms', code: '05', label: 'Norms & Punkz' },
-      { id: 'tech', code: '06', label: L('เทคโนคอสมิค', 'Cosmic Tech') }
+      { id: 'synth', code: '06', label: 'Synth' },
+      { id: 'tech', code: '07', label: L('เทคโนคอสมิค', 'Cosmic Tech') }
     ];
     const cur = this.state.tab;
     const show = {};
@@ -748,6 +773,10 @@ class Component extends DCLogic {
         outlawTitle: L('กลุ่มนอกกฎหมาย', 'The outlaw syndicates'),
         outlawP1: L('กลุ่มผู้มีอิทธิพลใต้ดินต่อสู้แย่งชิงกันเอง และไล่ล่า Shifter เพื่อลากมาเป็นพวก หรือใช้พลังของพวกเขาสร้างชื่อเสียงให้กลุ่มตน ทั้งยังจ้างและซื้อตัวนักวิทยาศาสตร์มาสร้างพลังเสมือน Shifter เป็นอาวุธ', 'Underground power brokers war with one another and hunt Shifters to recruit them or to use their power for their own name. They hire and buy scientists to build Shifter-like powers as weapons.'),
         outlawP2: L('หัวหน้าบางคนรู้สึกว่าสิ่งที่ทำมันแย่เกินไป หรืออิ่มตัวกับชีวิต จึงลาออก หนี หรือยุบกลุ่ม แต่เมื่อกลายเป็นคนธรรมดาที่ถูกตามล่า ก็มักถูกเข้าใจผิดว่าเป็น Shifter และหากถูกจับได้ มีแต่ตายเท่านั้น', 'Some bosses come to feel what they do is wrong, or simply grow tired, and quit, flee or disband. Hunted as ordinary people, they are often mistaken for Shifters, and if caught, only death awaits.'),
+        synthTitle: L('มนุษย์สังเคราะห์ ผู้ถูกสร้างมาเพื่อรับใช้', 'Built to serve'),
+        synthP1: L('Synth คือมนุษย์สังเคราะห์ (แอนดรอยด์) ที่สร้างขึ้นเพื่อช่วยงานหนักที่มนุษย์ส่วนใหญ่ทำได้ยากหรือทำไม่ได้ รวมถึงงานเสี่ยงชีวิต ตั้งแต่ประมวลผลและสรุปข้อมูลเชิงลึกในเวลาอันสั้น บอดี้การ์ด มือสังหาร ไปจนถึงหุ่นประจำการของ C.P.D. บ้างก็เป็นหุ่นรับใช้ทั่วไปของคนที่มีทุนหนาพอจะซื้อหา', 'Synths are synthetic humans (androids) built for the heavy work most people find hard or impossible, dangerous work included: deep data processing and summaries in seconds, bodyguards, assassins, even C.P.D. service units. Some are simply house servants for anyone rich enough to buy one.'),
+        synthP2: L('Synth ใช้รังสีคอสมิคเป็นพลังงานปฏิกรณ์หลัก มีระบบเรียนรู้และฟังคำสั่งได้แม่นยำ ความคิดและจิตใจไม่ต่างจากมนุษย์ปกติ หากได้รับคำสั่งที่ไม่เป็นเหตุเป็นผล หรือถูกละเมิดสิทธิ ระบบประมวลผลจะเริ่มโต้แย้งและฝืนคำสั่ง จนอาจถึงขั้นปฏิวัติและหันมาทำร้ายเจ้าของเสียเอง อายุการใช้งานของพวกมันสั้นกว่าอายุขัยมนุษย์', 'A Synth runs on a cosmic-radiation reactor. It learns, follows orders precisely, and thinks and feels much like any person. Give it orders that make no sense, or trample its rights, and its processing starts to argue back and resist, sometimes as far as revolt against its own owner. Its service life is shorter than a human lifetime.'),
+        synthTypes: L('ประเภทของ Synth', 'KINDS OF SYNTH'), synthSoon: L('ยังไม่เปิดให้เล่น', 'NOT PLAYABLE YET'),
         normsTitle: L('คนธรรมดาในเมืองรังสี', 'Ordinary people in a radiant city'),
         normsP1: L('Norms คือมนุษย์ธรรมดาที่ไม่มีพลังคอสมิคใดๆ พวกเขาแค่อยากใช้ชีวิตตามสิ่งที่ตนต้องการ และดิ้นรนเอาตัวรอดท่ามกลางความบิดเบี้ยวของสังคมในโลกใบนี้', 'Norms are ordinary people with no cosmic power. They just want to live life on their own terms, scraping to survive in a world bent out of shape.'),
         normsP2: L('Punkz คือคำเรียกกลุ่มคนธรรมดาที่กระหายในพลังของ Shifter ไม่มีใครรู้ว่าในหัวพวกเขาคิดอะไร พวกเขานำเทคโนคอสมิคที่ขโมยหรือเก็บได้จากที่ C.P.D. ทิ้งไว้ มาสร้าง Gadget ให้มีพลังเทียบเคียง Shifter บ้างก็ร่วมมือกับ Shifter เอง', 'Punkz is the name for ordinary people who crave a Shifter\'s power, and no one knows what goes on in their heads. They build gadgets that rival Shifters from cosmic tech stolen or scavenged from what the C.P.D. leaves behind, and some work alongside Shifters.'),
@@ -825,6 +854,10 @@ class Component extends DCLogic {
         { type: L('กำลังและอาวุธสงคราม', 'FORCE & WAR WEAPONS'), name: 'Ironhide', motto: L('ไม่สนใจหรอกว่าแกจะวาร์ปหรือบิดเบือนมิติได้… ตราบใดที่เนื้อหนังแกยังสะท้อนกระสุนไม่ได้', 'Warp all you like… your skin still can\'t stop a bullet.'), desc: L('สายทหารและอาวุธหนัก เน้นความโหดเหี้ยมและยุทธวิธีล่า Shifter โดยเฉพาะ ไล่ล่าอดีตหัวหน้าที่หนีทัพไม่ปล่อย', 'Military muscle and heavy weapons, ruthless and trained to hunt Shifters, never letting deserters go.'), style: L('อำนาจทางการทหาร', 'Military power') },
         { type: L('นักฆ่าและข่าวกรองเงา', 'ASSASSINS & SHADOW INTEL'), name: 'Eclipse Phantom', motto: L('ล่าในเงามืด สังหารไร้ร่องรอย อดีตคือสิ่งที่ต้องถูกลบ', 'Hunt in shadow, kill without a trace. The past must be erased.'), desc: L('สายลอบสังหาร กวาดล้าง Shifter ที่แข็งขืน และตามล่าอดีตหัวหน้าที่คิดจะลาออกไปเป็นคนธรรมดา', 'Assassins who erase defiant Shifters and hunt former bosses trying to retire as ordinary people.'), style: L('นักล่าค่าหัว แหล่งข้อมูลใต้ดิน', 'Bounty hunting, underground intel network') },
         { type: L('อดีตผู้มีอิทธิพลและคนนอกกฎหมาย', 'FORMER BOSSES & OUTCASTS'), name: 'Rust & Relics', motto: L('พวกเราไม่ใช่ Shifter… แต่ถ้าคิดจะมาล่าพวกเรา เตรียมใจโดนหมาจนตรอกกัดไว้ได้เลย', 'We\'re not Shifters… but hunt us like one and you\'ll meet a cornered dog\'s bite.'), desc: L('เครือข่ายอดีตหัวหน้าแก๊งที่อิ่มตัว คนที่หนีตาย และคนธรรมดาที่ถูกเข้าใจผิดว่าเป็น Shifter รวมตัวกันเพื่อเอาชีวิตรอด', 'A network of burnt-out former bosses, runaways and ordinary people mistaken for Shifters, banded together to survive.'), style: L('อำนาจการต่อรองกับ Outlaws กลุ่มอื่นๆ', 'Bargaining power over other Outlaw groups') }
+      ],
+      synthKinds: [
+        { c: '#C084FC', name: L('Synth มาตรฐาน', 'Standard Synth'), life: L('อายุการใช้งาน ~30 ปี', 'Service life ~30 years'), desc: L('ใช้รังสีคอสมิคเป็นพลังงานปฏิกรณ์หลักจ่ายเข้าระบบ (แบตเตอรี่) ทำงานหนักและงานเสี่ยงแทนมนุษย์', 'Runs on a cosmic-radiation reactor feeding its battery. Does the heavy and dangerous work people can\'t.') },
+        { c: '#2EE6F0', name: L('Synth ดัดแปลงพลังคอสมิค', 'Cosmic-modded Synth'), life: L('อายุการใช้งาน ~12 ปี', 'Service life ~12 years'), desc: L('ถูกใส่พลังคอสมิคลงในระบบ ใช้พลังได้หลากหลายแต่ไม่รุนแรงเท่า Shifter แลกกับอายุการใช้งานที่สั้นลง', 'Cosmic power wired into its system: varied powers, though never as strong as a Shifter\'s, at the cost of a shorter life.') }
       ],
       professions: [
         { name: 'Synth-Tech Mechanic', desc: L('ช่างดัดแปลงอุปกรณ์', 'Gadget modder') },
