@@ -143,14 +143,14 @@ html{scroll-behavior:smooth}
             <span style="font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.05em; text-transform: uppercase; color: #2EE6F0">Shifter</span>
             <span style="font-size: 13px; line-height: 1.6; color: #A9A5C2">{{t.facShifter}}</span>
           </a>
-          <a href="character.html?factor=cpd" style="min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 18px; background: #0B0A12; border: 1px solid #FFD400; text-decoration: none">
+          <sc-if value="{{facOpen}}" hint-placeholder-val="{{ true }}"><a href="character.html?factor=cpd" style="min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 18px; background: #0B0A12; border: 1px solid #FFD400; text-decoration: none">
             <span style="font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.05em; text-transform: uppercase; color: #FFD400">C.P.D.</span>
             <span style="font-size: 13px; line-height: 1.6; color: #A9A5C2">{{t.facCpd}}</span>
-          </a>
-          <a href="character.html?factor=outlaw" style="min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 18px; background: #0B0A12; border: 1px solid #FF2E88; text-decoration: none">
+          </a></sc-if><sc-if value="{{facShut}}" hint-placeholder-val="{{ false }}"><div aria-disabled="true" title="{{facLockTip}}" style="min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 18px; background: #0B0A12; border: 1px dashed #3A3655; opacity: 0.55; cursor: not-allowed"><span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.05em; text-transform: uppercase; color: #FFD400">C.P.D.<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8C88A6">{{facLockTag}}</span></span><span style="font-size: 13px; line-height: 1.6; color: #A9A5C2">{{t.facCpd}}</span></div></sc-if>
+          <sc-if value="{{facOpen}}" hint-placeholder-val="{{ true }}"><a href="character.html?factor=outlaw" style="min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 18px; background: #0B0A12; border: 1px solid #FF2E88; text-decoration: none">
             <span style="font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.05em; text-transform: uppercase; color: #FF2E88">Norms</span>
             <span style="font-size: 13px; line-height: 1.6; color: #A9A5C2">{{t.facNorms}}</span>
-          </a>
+          </a></sc-if><sc-if value="{{facShut}}" hint-placeholder-val="{{ false }}"><div aria-disabled="true" title="{{facLockTip}}" style="min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 18px; background: #0B0A12; border: 1px dashed #3A3655; opacity: 0.55; cursor: not-allowed"><span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.05em; text-transform: uppercase; color: #FF2E88">Norms<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8C88A6">{{facLockTag}}</span></span><span style="font-size: 13px; line-height: 1.6; color: #A9A5C2">{{t.facNorms}}</span></div></sc-if>
         </div>
         <p role="note" style="margin: 0; font-size: 12.5px; line-height: 1.5; color: #FFD400">{{t.pickLock}}</p>
       </section>
@@ -277,7 +277,7 @@ html{scroll-behavior:smooth}
 </template>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../assets/dc.js?v=66d54ba4"></script>
-<script src="../assets/sp.js?v=bdeb6517"></script>
+<script src="../assets/sp.js?v=30b77678"></script>
 <script src="../assets/beta-common.js?v=b447606a"></script>
 <script>
 class Component extends DCLogic {
@@ -457,6 +457,6 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script src="../assets/beta-characters.js?v=499bd536"></script>
+<script src="../assets/beta-characters.js?v=ea0faa3f"></script>
 </body>
 </html>

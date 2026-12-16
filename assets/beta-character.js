@@ -26,6 +26,8 @@
       var me = await SP.requireUser('characters.html');
       if (!me) return;
       this.setState({ user: me.user, profile: me.profile, role: me.profile.role });
+      // players make Shifters only for now: a new sheet for another Faction goes back to Shifter
+      if (!this.state.charId && me.profile.role !== 'gm' && new URLSearchParams(location.search).get('factor') !== 'shifter') { location.replace('character.html?factor=shifter'); return; }
       window.addEventListener('beforeunload', (e) => { if (this.state.dirty) { e.preventDefault(); e.returnValue = ''; } });
       if (this.state.charId) await this.loadChar();
       await this.loadSeat();

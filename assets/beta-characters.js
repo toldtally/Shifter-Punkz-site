@@ -48,6 +48,11 @@
       var th = this.state.lang !== 'en';
       var L = function (a, b) { return th ? a : b; };
       SP.menuVals(this, v);
+      // for now only CMs can make C.P.D. or Norms characters; players start with Shifters
+      var cm = this.state.role === 'gm';
+      v.facOpen = cm; v.facShut = !cm;
+      v.facLockTag = L('เปิดเฉพาะ CM ตอนนี้', 'CM ONLY FOR NOW');
+      v.facLockTip = L('ตอนนี้ผู้เล่นสร้างได้เฉพาะ Shifter', 'Players can make Shifters only for now');
       var list = this.state.list.map((row) => {
         var s = row.sheet || {};
         var F = SP.FACTOR[row.factor] || SP.FACTOR.shifter;
