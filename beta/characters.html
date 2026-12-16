@@ -339,6 +339,9 @@ class Component extends DCLogic {
       countLabel: all.length + ' / ' + this.charLimit() + L(' ตัวละคร', ' CHARACTERS'),
       canNew: all.length < this.charLimit(),
       pickShow: !!this.state.picking && all.length < this.charLimit(),
+      // C.P.D. and Norms are closed for now (the live site opens them for site admins)
+      facOpen: false, facShut: true,
+      facLockTag: L('ยังไม่เปิด', 'NOT OPEN YET'), facLockTip: L('ตอนนี้สร้างได้เฉพาะ Shifter', 'Only Shifters can be made for now'),
       pickOpen: this.state.picking ? 'true' : 'false',
       openNew: () => { this.setState({ picking: true }); setTimeout(() => { const el = document.getElementById('fac-pick'); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); },
       closeNew: () => this.setState({ picking: false }),
