@@ -459,6 +459,20 @@ html{scroll-behavior:smooth}
       </div>
     </sc-if>
 
+    <!-- a Faction whose book is not out yet -->
+    <sc-if value="{{showLocked}}" hint-placeholder-val="{{ false }}">
+      <div role="tabpanel" class="tab-in" style="display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding: 56px 40px; background: #151225; border: 1px solid #2A2740; border-top: 3px solid #3A3655">
+        <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: #8C88A6">CHAPTER {{lockedCode}} // {{lockedLabel}}</p>
+        <span style="padding: 6px 14px; border: 1px solid #FF3D6E; font-family: 'JetBrains Mono', monospace; font-size: 16px; letter-spacing: 0.3em; color: #FF3D6E">CLASSIFIED</span>
+        <div aria-hidden="true" style="width: min(100%, 640px); display: flex; flex-direction: column; gap: 10px">
+          <span style="display: block; height: 14px; width: 96%; background: #2A2740"></span>
+          <span style="display: block; height: 14px; width: 88%; background: #2A2740"></span>
+          <span style="display: block; height: 14px; width: 72%; background: #2A2740"></span>
+        </div>
+        <p style="margin: 0; font-size: 15px; line-height: 1.7; color: #A9A5C2">{{t.classifiedNote}}</p>
+      </div>
+    </sc-if>
+
     <!-- Cosmic tech -->
     <sc-if value="{{show.tech}}" hint-placeholder-val="{{ false }}">
       <div role="tabpanel" class="tab-in" style="display: flex; flex-direction: column; gap: 28px; padding: 40px; background: #151225; border: 1px solid #2A2740; border-top: 3px solid #FFD400">
@@ -692,6 +706,8 @@ class Component extends DCLogic {
     this.state = { lang: 'th', tab: 'origin', seen: {} };
   }
   componentDidMount() {
+    // signed-in admins and invited readers see the Factions that are still CLASSIFIED for everyone else
+    if (window.SP && SP.sb) SP.sb.rpc('can_read_classified').then((r) => { if (r && r.data === true) this.setState({ insider: true }); }, () => {});
     const all = { lore: 1, howto: 1, rules: 1, store: 1, credits: 1 };
     const start = () => {
       const els = document.querySelectorAll('[data-rv]');
@@ -734,8 +750,13 @@ class Component extends DCLogic {
     ];
     const cur = this.state.tab;
     const show = {};
-    tabDefs.forEach((d) => { show[d.id] = cur === d.id; });
+    // Factions whose books are not out yet stay CLASSIFIED, except for site admins and invited readers
+    const insider = !!this.state.insider;
+    const LOCKED = { cpd: 1, norms: 1, synth: 1 };
+    tabDefs.forEach((d) => { show[d.id] = cur === d.id && (insider || !LOCKED[d.id]); });
+    const lockedTab = !insider && LOCKED[cur] ? tabDefs.filter((d) => d.id === cur)[0] : null;
     return {
+      showLocked: !!lockedTab, lockedCode: lockedTab ? lockedTab.code : '', lockedLabel: lockedTab ? String(lockedTab.label).toUpperCase() : '',
       rv: { lore: gl('lore'), howto: gl('howto'), rules: gl('rules'), store: gl('store'), credits: gl('credits') },
       showCredits: false,
       setTh: () => this.setState({ lang: 'th' }),
@@ -799,6 +820,7 @@ class Component extends DCLogic {
         rulesTitle: L('กฎของ Shifter Punkz', 'The Shifter Punkz rules'),
         rulesSub: L('สรุปย่อจาก Core Rulebook ให้เห็นภาพรวมก่อนเล่นจริง', 'A short summary of the Core Rulebook, so you know the shape of the game before you play.'),
         step1: L('1 · เลือก Faction ของตัวละคร', '1 · Choose your Faction'),
+        classifiedNote: L('ข้อมูลส่วนนี้จะเปิดเผยเมื่อหนังสือของ Faction นี้วางจำหน่าย', 'This file opens when the book for this Faction comes out.'),
         classifiedAria: L('ข้อมูลลับ ยังไม่เปิดเผย', 'Classified, not released yet'),
         step2: L('2 · แจก 4 แต้มให้ Basic Ability', '2 · Spend 4 points on Basic Abilities'),
         step3: L('3 · ทอยเต๋า', '3 · Roll the dice'),
@@ -905,10 +927,10 @@ class Component extends DCLogic {
       ],
       factors: stag([
         { name: 'Shifter', accent: '#2EE6F0', desc: L('มนุษย์ที่มีพลังคอสมิค ใช้พลังเหนือมนุษย์ทั่วไปได้ แต่ต้องคอยหลบซ่อนตัวจากกลุ่มนอกกฎหมายและหน่วย C.P.D.', 'Humans with cosmic power, able to do what ordinary people cannot, but always hiding from outlaw gangs and the C.P.D.') },
-        { name: 'Norms', accent: '#FF2E88', desc: L('มนุษย์ธรรมดาที่อยากใช้ชีวิตตามสิ่งที่ตนต้องการ และดิ้นรนเอาตัวรอดท่ามกลางความบิดเบี้ยวของสังคมในโลกใบนี้', 'Ordinary people who want to live life on their own terms, scraping to survive in a world bent out of shape.') },
-        { name: 'C.P.D.', accent: '#FFD400', desc: L('หน่วยงานที่ได้รับการฝึกฝนเพื่อรับมือกับพลังคอสมิค ยึดมั่นในอุดมการณ์กวาดล้างคอสมิคบนโลกให้หมดไม่ว่ากรณีใด', 'An agency trained to take on cosmic power, sworn to wipe every trace of the cosmic from the world, whatever it takes.') },
-        { name: 'Synth', accent: '#C084FC', desc: L('มนุษย์สังเคราะห์ที่ถูกสร้างมาเพื่อรับใช้ ขับเคลื่อนด้วยรังสีคอสมิค มีความคิดและจิตใจไม่ต่างจากมนุษย์', 'Synthetic humans built to serve and powered by cosmic radiation, who think and feel like any person.') }
-      ].map((f) => Object.assign(f, { open: !f.classified })), 'rules', 0.15),
+        { name: 'Norms', locked: true, accent: '#FF2E88', desc: L('มนุษย์ธรรมดาที่อยากใช้ชีวิตตามสิ่งที่ตนต้องการ และดิ้นรนเอาตัวรอดท่ามกลางความบิดเบี้ยวของสังคมในโลกใบนี้', 'Ordinary people who want to live life on their own terms, scraping to survive in a world bent out of shape.') },
+        { name: 'C.P.D.', locked: true, accent: '#FFD400', desc: L('หน่วยงานที่ได้รับการฝึกฝนเพื่อรับมือกับพลังคอสมิค ยึดมั่นในอุดมการณ์กวาดล้างคอสมิคบนโลกให้หมดไม่ว่ากรณีใด', 'An agency trained to take on cosmic power, sworn to wipe every trace of the cosmic from the world, whatever it takes.') },
+        { name: 'Synth', locked: true, accent: '#C084FC', desc: L('มนุษย์สังเคราะห์ที่ถูกสร้างมาเพื่อรับใช้ ขับเคลื่อนด้วยรังสีคอสมิค มีความคิดและจิตใจไม่ต่างจากมนุษย์', 'Synthetic humans built to serve and powered by cosmic radiation, who think and feel like any person.') }
+      ].map((f) => { const cl = !!f.locked && !insider; return Object.assign(f, { open: !cl, classified: cl }); }), 'rules', 0.15),
       abilities: [
         { name: 'Force', desc: L('พละกำลังทางกาย ทั้งโจมตีและป้องกัน', 'Physical power, for attack and defense.') },
         { name: 'Tactical', desc: L('ความคล่องตัว ความแม่นยำ และความชำนาญ', 'Agility, precision and skill.') },

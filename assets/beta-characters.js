@@ -29,6 +29,7 @@
       if (!me) return;
       this.setState({ user: me.user, profile: me.profile, role: me.profile.role });
       sb.rpc('am_i_admin').then((a) => { if (a.data === true) this.setState({ isAdmin: true }); });
+      sb.rpc('can_read_classified').then((a) => { if (a.data === true) this.setState({ insider: true }); });
       await this.load();
       // sent here to pick a Faction for a new character
       if (location.hash === '#new') { history.replaceState(null, '', 'characters.html'); this.setState({ picking: true }); }
