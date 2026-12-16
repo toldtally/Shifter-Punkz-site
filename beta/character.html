@@ -1175,8 +1175,8 @@ const WHELM = [
 const whelmRow = (r) => ['Size ' + (r[0] || '—'), 'Range ' + r[1], 'Area ' + (r[2] || '—'), 'Speed ' + r[3], 'Mass ' + r[4], '±' + r[5] + '°C'].join(' · ');
 /* Shifters track Strain 0–5 in place of IP (C.P.D. and Outlaw keep IP) */
 const isShifter = (s) => s.factor === 'shifter';
-/* add (or take off) strain. Filling it to 5 gives the next Cosmic Overwhelm stage and drops strain back:
-   Infected → 1, Stigma → 2, Outburst → 0. With Outburst already on, strain stays at 5 (crisis).
+/* add (or take off) strain. Filling it to 5 gives the next Cosmic Overwhelm stage and strain goes back to 0.
+   With Outburst already on, strain stays at 5 (crisis).
    Writes into patch (if given) and returns it; reads patch.strain / patch.inj first */
 function strainPatch(s, add, patch) {
   patch = patch || {};
@@ -1188,8 +1188,8 @@ function strainPatch(s, add, patch) {
     else if (inj['Cosmic Infected']) {
       inj['Cosmic Stigma'] = true;
       if (!inj.Hallucinated) { inj.Hallucinated = true; patch.stigHal = true; }
-      patch.inj = inj; v = 2;
-    } else { inj['Cosmic Infected'] = true; patch.inj = inj; v = 1; }
+      patch.inj = inj; v = 0;
+    } else { inj['Cosmic Infected'] = true; patch.inj = inj; v = 0; }
   }
   patch.strain = String(v);
   return patch;
@@ -2172,8 +2172,7 @@ class Component extends DCLogic {
       strainHint: (() => {
         const nx = strainNext(s);
         if (!nx) return L('อยู่ใน Cosmic Outburst: เทิร์นไหนไม่ใช้พลังคอสมิค +2 strain · strain เต็ม 5 = วิกฤต', 'In Cosmic Outburst: +2 strain in any turn with no cosmic power · strain full at 5 = crisis');
-        const back = { 'Cosmic Infected': 1, 'Cosmic Stigma': 2, 'Cosmic Outburst': 0 }[nx];
-        return L('ครบ 5 ครั้งถัดไป: ', 'Next time it fills: ') + nx + L(' แล้ว strain เหลือ ', ', then strain drops to ') + back;
+        return L('ครบ 5 ครั้งถัดไป: ', 'Next time it fills: ') + nx + L(' แล้ว strain รีเซ็ตเป็น 0', ', then strain resets to 0');
       })(),
       hpPct: (hpMax ? Math.round(hpCur / hpMax * 100) : 0) + '%',
       hpNums: hpCur + ' / ' + hpMax,
