@@ -589,14 +589,12 @@ html{scroll-behavior:smooth}
             <div class="field" style="margin-top: 12px">
               <span class="lbl" id="factor-l">Faction</span>
               <!-- the Faction is picked when the character is created and stays with it for good -->
-              <!-- badge (with the lock note under it) and the Faction's description side by side; they stack on a narrow screen -->
-              <div aria-labelledby="factor-l" style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px 14px">
-                <div style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
-                  <span style="display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; background: #1D1930; border: 1px solid {{factorColor}}; color: {{factorColor}}; box-shadow: inset 0 0 0 1px {{factorColor}}; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.05em; text-transform: uppercase">{{factorName}}</span>
-                  <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; line-height: 1.5; color: #8C88A6"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2 M1.5 6h9v7h-9z" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>{{t.factorFixed}}</span>
-                </div>
-                <p style="flex: 1 1 240px; min-width: 0; margin: 0; padding: 8px 10px; background: #0B0A12; border-left: 2px solid {{factorColor}}; font-size: 12.5px; line-height: 1.6; color: #A9A5C2">{{factorDesc}}</p>
+              <!-- badge and the Faction's description on one line (they stack only on a very narrow screen); the lock note sits under them -->
+              <div aria-labelledby="factor-l" style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px 12px">
+                <span style="flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 16px; background: #1D1930; border: 1px solid {{factorColor}}; color: {{factorColor}}; box-shadow: inset 0 0 0 1px {{factorColor}}; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.05em; text-transform: uppercase">{{factorName}}</span>
+                <p style="flex: 1 1 180px; min-width: 0; margin: 0; padding: 8px 10px; background: #0B0A12; border-left: 2px solid {{factorColor}}; font-size: 12.5px; line-height: 1.6; color: #A9A5C2">{{factorDesc}}</p>
               </div>
+              <p style="margin: 6px 0 0"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; line-height: 1.5; color: #8C88A6"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2 M1.5 6h9v7h-9z" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>{{t.factorFixed}}</span></p>
             </div>
           </div>
         </div>
