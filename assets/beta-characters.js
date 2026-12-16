@@ -28,6 +28,7 @@
       var me = await SP.requireUser('characters.html');
       if (!me) return;
       this.setState({ user: me.user, profile: me.profile, role: me.profile.role });
+      sb.rpc('am_i_admin').then((a) => { if (a.data === true) this.setState({ isAdmin: true }); });
       await this.load();
       // sent here to pick a Faction for a new character
       if (location.hash === '#new') { history.replaceState(null, '', 'characters.html'); this.setState({ picking: true }); }
@@ -48,11 +49,11 @@
       var th = this.state.lang !== 'en';
       var L = function (a, b) { return th ? a : b; };
       SP.menuVals(this, v);
-      // for now only CMs can make C.P.D. or Norms characters; players start with Shifters
-      var cm = this.state.role === 'gm';
-      v.facOpen = cm; v.facShut = !cm;
-      v.facLockTag = L('เปิดเฉพาะ CM ตอนนี้', 'CM ONLY FOR NOW');
-      v.facLockTip = L('ตอนนี้ผู้เล่นสร้างได้เฉพาะ Shifter', 'Players can make Shifters only for now');
+      // for now only site admins can make C.P.D. or Norms characters; everyone else starts with Shifters
+      var open = !!this.state.isAdmin;
+      v.facOpen = open; v.facShut = !open;
+      v.facLockTag = L('ยังไม่เปิด', 'NOT OPEN YET');
+      v.facLockTip = L('ตอนนี้สร้างได้เฉพาะ Shifter', 'Only Shifters can be made for now');
       var list = this.state.list.map((row) => {
         var s = row.sheet || {};
         var F = SP.FACTOR[row.factor] || SP.FACTOR.shifter;
