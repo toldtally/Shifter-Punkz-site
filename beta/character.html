@@ -958,7 +958,8 @@ html{scroll-behavior:smooth}
           </div>
         </div>
 
-        <!-- Inventory: weapons, outfits and gear in one list, name + effect -->
+        <!-- Inventory: weapons, outfits and gear in one list, name + effect (Synth uses Body Slots instead) -->
+        <sc-if value="{{notSynth}}" hint-placeholder-val="{{ true }}">
         <div class="panel pk">
           <div class="ph"><h2>Inventory</h2></div>
           <div class="pb">
@@ -973,6 +974,7 @@ html{scroll-behavior:smooth}
             <button type="button" class="add" onClick="{{addInv}}" disabled="{{invFull}}">{{t.addInv}}</button>
           </div>
         </div>
+        </sc-if>
         <!-- Synth: one Utility or (not too large) weapon installed per body part -->
         <sc-if value="{{isSynth}}" hint-placeholder-val="{{ false }}">
         <div class="panel" style="border-top-color: #C084FC">
@@ -2082,6 +2084,7 @@ class Component extends DCLogic {
       factorName: f.label,
       factorDesc: f.desc,
       isSynth: fk === 'synth',
+      notSynth: fk !== 'synth',
       comaWord: comaWord(s),
       kiaWord: fk === 'synth' ? 'BRICKED' : 'KIA', // Synth: a machine that can't be brought back
       injTitle: fk === 'synth' ? 'Viruses' : 'Injuries',
