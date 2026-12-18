@@ -561,24 +561,6 @@ html{scroll-behavior:smooth}
                       <textarea class="fld" rows="2" maxlength="400" aria-label="{{en.noteLabel}}" placeholder="{{t.encNotePh}}" onInput="{{en.onNote}}" style="width: 100%; resize: vertical; min-height: 44px; padding: 6px 8px; font-size: 12.5px; line-height: 1.5">{{en.note}}</textarea>
                       <!-- the NPC's status from the NPC page: CM only, never sent to players -->
                       <sc-if value="{{en.hasSt}}" hint-placeholder-val="{{ false }}">
-                        <div style="display: flex; flex-wrap: wrap; gap: 6px">
-                          <sc-for list="{{en.bars}}" as="br" hint-placeholder-count="2">
-                            <div role="group" aria-label="{{br.aria}}" style="display: flex; align-items: center; gap: 6px; padding: 3px 4px 3px 8px; border: 1px solid #2A2740; border-left: 3px solid {{br.c}}">
-                              <span style="font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 13px; color: {{br.c}}">{{br.k}}</span>
-                              <button type="button" onClick="{{br.dec}}" disabled="{{br.decOff}}" aria-label="{{br.decLabel}}" style="width: 28px; height: 28px; border: 1px solid #3A3655; background: transparent; color: #D8D6E8; cursor: pointer">−</button>
-                              <span style="min-width: 44px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #FFFFFF">{{br.v}}<span style="color: #8C88A6">{{br.of}}</span></span>
-                              <button type="button" onClick="{{br.inc}}" disabled="{{br.incOff}}" aria-label="{{br.incLabel}}" style="width: 28px; height: 28px; border: 1px solid #3A3655; background: transparent; color: #D8D6E8; cursor: pointer">+</button>
-                            </div>
-                          </sc-for>
-                        </div>
-                        <div role="group" aria-label="Basic Ability" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
-                          <sc-for list="{{en.abil}}" as="ab" hint-placeholder-count="4">
-                            <div style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; background: #151225; border: 1px solid {{ab.c}}; border-top-width: 3px">
-                              <span style="font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 0.03em; text-transform: uppercase; color: {{ab.c}}; max-width: 100%; overflow: hidden; text-overflow: ellipsis">{{ab.k}}</span>
-                              <span style="font-family: 'JetBrains Mono', monospace; font-size: 24px; line-height: 1; color: #FFFFFF">{{ab.v}}</span>
-                            </div>
-                          </sc-for>
-                        </div>
                         <dl style="margin: 0; padding-top: 6px; border-top: 1px dashed #2A2740; display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); gap: 3px 10px; font-size: 12px; line-height: 1.5">
                           <sc-for list="{{en.rows}}" as="rw" hint-placeholder-count="3">
                             <dt style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.06em; color: {{rw.lc}}; padding-top: 1px">{{rw.lk}}</dt>
