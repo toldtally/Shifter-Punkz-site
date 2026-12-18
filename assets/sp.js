@@ -18,7 +18,7 @@
     CHARACTER_LIMIT: ['สร้างตัวละครครบจำนวนแล้ว (ผู้เล่น 5 ตัว · ผู้ที่ปลดล็อก CM 10 ตัว · ไม่นับตัวที่ KIA) ลบตัวละครเก่าก่อนจึงจะสร้างใหม่ได้', 'You\'ve reached your character limit (5 for players, 10 once CM is unlocked; KIA characters don\'t count). Delete one to make room.'],
     DIVISION_LOCKED: ['CM เริ่ม session แล้ว เปลี่ยน Division ไม่ได้จนกว่า CM จะพักหรือหยุด session', 'The session has started, so the Division can\'t change until the CM pauses or stops it.'],
     FACTION_SHIFTER_ONLY: ['ตอนนี้สร้างได้เฉพาะตัวละคร Shifter และ Norms', 'Only Shifter and Norms characters can be made for now'],
-    FACTOR_LOCKED: ['CM เริ่ม session แล้ว เปลี่ยน Faction ไม่ได้จนกว่า CM จะพักหรือหยุด session', 'The session has started, so the Faction can\'t change until the CM pauses or stops it.'],
+    FACTOR_LOCKED: ['Faction ล็อกไว้ตั้งแต่สร้างตัวละคร เปลี่ยนภายหลังไม่ได้', 'A character\'s Faction is set when it\'s created and can\'t be changed.'],
     'Invalid login credentials': ['อีเมลหรือรหัสผ่านไม่ถูกต้อง', 'Wrong email or password.'],
     'Email not confirmed': ['ยังไม่ได้ยืนยันอีเมล ลองเช็กกล่องจดหมาย', 'Email not confirmed yet. Check your inbox.'],
     'Signups not allowed for this instance': ['ช่วงทดสอบเปิดเฉพาะคนที่ได้รับเชิญทางอีเมล', 'During the beta, accounts are invite-only.'],

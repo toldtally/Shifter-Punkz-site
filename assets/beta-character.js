@@ -405,10 +405,12 @@
         if (!data || typeof data !== 'object') throw new Error('bad');
         var s = mergeInv(Object.assign(initialSheet(), data, { portrait: this.state.s.portrait }));
         s.inj = fixInj(s.inj);
-        if (['shifter', 'outlaw', 'cpd', 'synth'].indexOf(s.factor) === -1) s.factor = 'shifter';
-        if (this.factorLocked()) { s.factor = this.state.s.factor; if (s.factor === 'cpd') s.traitName = this.state.s.traitName; }
+        // the Faction is set when the character is created: a file from another Faction can't be loaded into this sheet
+        if (data.factor && data.factor !== this.state.s.factor) throw new Error('FACTION');
+        s.factor = this.state.s.factor;
+        if (this.factorLocked() && s.factor === 'cpd') s.traitName = this.state.s.traitName;
         this.setState({ s: s, dirty: true, msg: L('นำเข้าแล้ว กด "บันทึกตัวละคร" เพื่อเก็บลงบัญชี', 'Imported. Press "Save character" to keep it.') });
-      }).catch((e) => { if (e && e.message !== 'NONE') this.setState({ msg: L('อ่านไฟล์นี้ไม่ได้ ต้องเป็น .json ที่ Export จากใบตัวละคร', 'Couldn\'t read that file; use a .json exported from a sheet.') }); });
+      }).catch((e) => { if (e && e.message === 'FACTION') this.setState({ msg: L('ไฟล์นี้เป็นตัวละครคนละ Faction นำเข้าใบนี้ไม่ได้ (Faction ล็อกไว้ตั้งแต่สร้างตัวละคร)', 'That file is a character from another Faction, so it can\'t go into this sheet (the Faction is set when the character is created).') }); else if (e && e.message !== 'NONE') this.setState({ msg: L('อ่านไฟล์นี้ไม่ได้ ต้องเป็น .json ที่ Export จากใบตัวละคร', 'Couldn\'t read that file; use a .json exported from a sheet.') }); });
       if (this.state.loading) v.saveStatus = L('กำลังโหลด…', 'Loading…');
       return v;
     }
