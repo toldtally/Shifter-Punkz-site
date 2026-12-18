@@ -534,6 +534,16 @@ html{scroll-behavior:smooth}
                 <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #A9A5C2">{{t.encNow}}</span>
                 <span role="status" aria-live="polite" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; color: {{encStatusColor}}">{{encStatus}}</span>
               </div>
+              <!-- encounter outcomes by the player's roll (CM only) -->
+              <details style="background: #0B0A12; border: 1px solid #2A2740; border-left: 3px solid #FFD400">
+                <summary style="cursor: pointer; padding: 8px 10px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #FFD400">{{t.encGuide}}</summary>
+                <dl style="margin: 0; padding: 4px 10px 10px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; font-size: 13px; line-height: 1.5">
+                  <sc-for list="{{encOutcomes}}" as="eo" hint-placeholder-count="5">
+                    <dt style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: {{eo.c}}; white-space: nowrap">{{eo.k}}</dt>
+                    <dd style="margin: 0; min-width: 0; color: #D8D6E8">{{eo.v}}</dd>
+                  </sc-for>
+                </dl>
+              </details>
               <sc-if value="{{encNone}}" hint-placeholder-val="{{ false }}">
                 <p style="margin: 0; padding: 22px 12px; border: 1px dashed #3A3655; text-align: center; font-size: 13px; line-height: 1.7; color: #8C88A6">{{t.encEmpty}}</p>
               </sc-if>
@@ -547,11 +557,8 @@ html{scroll-behavior:smooth}
                         <button type="button" onClick="{{en.dup}}" disabled="{{en.dupOff}}" aria-label="{{en.dupLabel}}" title="{{en.dupLabel}}" style="min-height: 32px; padding: 0 8px; flex-shrink: 0; border: 1px solid #FF3D6E; background: transparent; color: #FF3D6E; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 12px; opacity: {{en.dupOp}}">+1</button>
                         <button type="button" onClick="{{en.remove}}" aria-label="{{en.removeLabel}}" title="{{en.removeLabel}}" style="width: 32px; min-height: 32px; flex-shrink: 0; border: 1px solid #3A3655; background: transparent; color: #D8D6E8; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 13px">✕</button>
                       </div>
-                      <div role="group" aria-label="{{en.statusLabel}}" style="display: flex; flex-wrap: wrap; gap: 4px">
-                        <sc-for list="{{en.statuses}}" as="es" hint-placeholder-count="6">
-                          <button type="button" onClick="{{es.toggle}}" aria-pressed="{{es.pressed}}" style="{{es.style}}">{{es.n}}</button>
-                        </sc-for>
-                      </div>
+                      <!-- NPCs carry no abnormal statuses: the CM keeps a note instead (CM only, never sent to players) -->
+                      <textarea class="fld" rows="2" maxlength="400" aria-label="{{en.noteLabel}}" placeholder="{{t.encNotePh}}" onInput="{{en.onNote}}" style="width: 100%; resize: vertical; min-height: 44px; padding: 6px 8px; font-size: 12.5px; line-height: 1.5">{{en.note}}</textarea>
                       <!-- the NPC's status from the NPC page: CM only, never sent to players -->
                       <sc-if value="{{en.hasSt}}" hint-placeholder-val="{{ false }}">
                         <div style="display: flex; flex-wrap: wrap; gap: 6px">
@@ -989,6 +996,21 @@ class Component extends DCLogic {
     if (saved) this.npcStatSave(id, saved);
   }
   npcStatSave() {}
+  /* the CM's note on an encounter NPC (or one of its henchman copies): kept in the NPC's status, CM only */
+  encNote(x, text) {
+    const base = x.npc || x.id, copy = x.id !== base;
+    let saved = null;
+    const lib = (this.state.npcLib || []).map((n) => {
+      if (n.id !== base) return n;
+      const st = Object.assign({}, n.stat || {});
+      if (copy) { const all = Object.assign({}, st.copies || {}); all[x.id] = Object.assign({}, all[x.id] || {}, { note: String(text).slice(0, 400) }); st.copies = all; }
+      else st.encNote = String(text).slice(0, 400);
+      saved = st;
+      return Object.assign({}, n, { stat: st });
+    });
+    this.setState({ npcLib: lib });
+    if (saved) this.npcStatSave(base, saved);
+  }
   /* an NPC's status from the NPC page as CM-only lines plus current IP / WM counters */
   /* the live site sends it with send_clue; here it just confirms */
   sendClue(c, text, img) {
@@ -1269,15 +1291,19 @@ class Component extends DCLogic {
             dup: () => this.encDup(x), dupOff: enc.length >= 8, dupOp: enc.length >= 8 ? '0.4' : '1',
             dupLabel: L('เพิ่ม ' + (x.name || 'NPC') + ' อีก 1 ตัว (ลิ่วล้อ)', 'One more ' + (x.name || 'NPC') + ' (henchman)'),
             remove: () => this.encDrop(x.id), removeLabel: L('เอาออกจาก Encounter: ', 'Take out of the encounter: ') + (x.name || ''),
-            statusLabel: L('สถานะผิดปกติของ ', 'Abnormal statuses of ') + (x.name || ''),
             ...(() => { const n = all.find((y) => y.id === (x.npc || x.id)); return n ? Object.assign({ hasSt: true }, this.npcStatView(n, x.id !== (x.npc || x.id) ? x : null)) : { hasSt: false, stLines: [], bars: [], abil: [], rows: [] }; })(),
-            statuses: ENC_STATUS.map((st) => {
-              const onS = x.status.indexOf(st) !== -1;
-              return { n: (this.state.lang !== 'en' && INJ_TH[st]) || st, pressed: onS ? 'true' : 'false', toggle: () => this.encToggle(x.id, st),
-                style: 'min-height: 28px; padding: 0 7px; cursor: pointer; font-family: JetBrains Mono, monospace; font-size: 10.5px; letter-spacing: 0.02em; border: 1px solid ' + (onS ? '#FF3D6E' : '#3A3655') + '; background: ' + (onS ? '#FF3D6E' : 'transparent') + '; color: ' + (onS ? '#0B0A12' : '#A9A5C2') };
-            })
+            note: (() => { const n = all.find((y) => y.id === (x.npc || x.id)) || {}, st = n.stat || {}; return x.id !== (x.npc || x.id) ? ((st.copies || {})[x.id] || {}).note || '' : st.encNote || ''; })(),
+            noteLabel: L('โน้ตของ CM สำหรับ ', 'CM note for ') + (x.name || ''), onNote: (e) => this.encNote(x, e && e.target ? e.target.value : ''),
           })),
           encNone: enc.length === 0,
+          // what the player's roll result means against an NPC (CM only)
+          encOutcomes: [
+            { k: '0–1', c: '#FF3D6E', v: L('PC ถูกโจมตีแบบ Critical', 'The PC takes a critical hit') },
+            { k: '2–3', c: '#FF7A3D', v: L('PC ถูกโจมตีด้วยอาวุธปกติของ NPC ตัวนั้น', 'The PC is hit with that NPC\'s usual weapon') },
+            { k: '4–5', c: '#FFD400', v: L('แลก DMG ซึ่งกันและกันทั้ง PC และ NPC', 'PC and NPC trade damage') },
+            { k: '6–7', c: '#2EE6F0', v: L('PC โจมตีด้วย DMG ปกติของอาวุธ หรือพลังคอสมิคตามค่า WM', 'The PC hits for the weapon\'s usual DMG, or cosmic power by WM') },
+            { k: '8', c: '#4ADE80', v: L('PC โจมตี NPC แบบ Critical หรือ One-hit kill', 'The PC lands a critical hit or a one-hit kill') }
+          ],
           encStatus: enc.length ? L('● ผู้เล่นเห็น ' + enc.length + ' NPC', '● ' + enc.length + ' NPC ON PLAYERS\' SHEETS') : L('ยังไม่มี Encounter', 'NO ENCOUNTER'),
           encStatusColor: enc.length ? '#FF3D6E' : '#8C88A6',
           encClear: () => this.encSet([]), encClearOff: !enc.length,
@@ -1305,7 +1331,7 @@ class Component extends DCLogic {
               scene: () => (onScene ? this.sceneHide('npc-' + n.id) : this.sceneShow({ id: 'npc-' + n.id, url: n.pic, title: n.name || '' })),
               encText: inEnc ? L('✕ ออกจาก Enc.', '✕ Leave enc.') : '+ Encounter', encPressed: inEnc ? 'true' : 'false',
               encBg: inEnc ? '#FF3D6E' : 'transparent', encFg: inEnc ? '#0B0A12' : '#FF3D6E',
-              encTip: L('ดึงเข้าแถบ Encounter บนชีทผู้เล่น พร้อมสถานะผิดปกติ', 'Bring into the Encounter strip on players\' sheets, with abnormal statuses'),
+              encTip: L('ดึงเข้าแถบ Encounter บนชีทผู้เล่น', 'Bring into the Encounter strip on players\' sheets'),
               enc: () => (inEnc ? this.encSet(enc.filter((x) => (x.npc || x.id) !== n.id)) : this.encAdd(n))
             };
           })
@@ -1681,6 +1707,8 @@ class Component extends DCLogic {
         npcSub: L('ขึ้นภาพ NPC หรือดึงเข้า Encounter', 'SHOW A PICTURE OR START AN ENCOUNTER'),
         npcManage: L('จัดการ NPC →', 'Manage NPCs →'),
         encNow: L('ENCOUNTER ตอนนี้', 'ENCOUNTER NOW'),
+        encGuide: L('▸ ผลการทอยของ PC ต่อ NPC (เห็นเฉพาะ CM)', '▸ PC ROLL vs NPC (CM ONLY)'),
+        encNotePh: L('โน้ตของ CM เช่น บาดเจ็บ หนีไปแล้ว อ่อนแรง (ผู้เล่นไม่เห็น)', 'CM note: hurt, fled, weakened… (players don\'t see it)'),
         encEmpty: L('ยังไม่มี NPC ใน Encounter กด "+ Encounter" ที่การ์ด NPC ทางขวา', 'No NPC in the encounter. Press "+ Encounter" on an NPC card.'),
         encClear: L('จบ Encounter', 'End encounter'),
         npcSearch: L('ค้นหา NPC', 'Search NPCs'),
@@ -1688,7 +1716,7 @@ class Component extends DCLogic {
         peekTip: L('ดูสถานะ NPC สำหรับทอยเต๋านอก Encounter (เห็นเฉพาะ CM)', 'See this NPC\'s status for rolls outside an encounter (CM only)'),
         peekClose: L('ปิดสถานะ NPC', 'Close NPC status'), peekGmOnly: L('เห็นเฉพาะ CM', 'CM ONLY'),
         npcLib: L('คลัง NPC', 'NPC library'),
-        npcHint: L('"ขึ้นภาพ" ส่งแค่รูป NPC ขึ้นจอผู้เล่นแบบ Scene · "+ Encounter" ใส่ NPC ลงแถบ Encounter บนใบตัวละครผู้เล่น ผู้เล่นเห็นรูป ชื่อ และสถานะผิดปกติที่ CM กดไว้เท่านั้น', '"Show picture" puts only the NPC\'s picture on players\' screens, like a scene. "+ Encounter" adds them to the Encounter strip on players\' sheets: players see the picture, the name and the abnormal statuses you switch on, nothing else.'),
+        npcHint: L('"ขึ้นภาพ" ส่งแค่รูป NPC ขึ้นจอผู้เล่นแบบ Scene · "+ Encounter" ใส่ NPC ลงแถบ Encounter บนใบตัวละครผู้เล่น ผู้เล่นเห็นแค่รูปกับชื่อ (โน้ตของ CM ผู้เล่นไม่เห็น)', '"Show picture" puts only the NPC\'s picture on players\' screens, like a scene. "+ Encounter" adds them to the Encounter strip on players\' sheets: players see only the picture and the name (the CM note stays hidden)'),
         sceneNow: L('บนจอผู้เล่นตอนนี้', 'ON PLAYERS\' SCREENS NOW'),
         sceneOff: L('ยังไม่ได้ขึ้นภาพ กดภาพในคลังเพื่อขึ้นจอ', 'Nothing up yet. Pick a picture from the library.'),
         sceneClear: L('■ เอาภาพลงทั้งหมด', '■ Take all down'),
@@ -1719,6 +1747,6 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script src="../assets/beta-gm.js?v=da989e0e"></script>
+<script src="../assets/beta-gm.js?v=d5f03dcf"></script>
 </body>
 </html>

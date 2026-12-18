@@ -524,12 +524,6 @@ html{scroll-behavior:smooth}
               </div>
               <div style="padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 6px">
                 <span style="font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 14px; color: #FFFFFF; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ec.name}}</span>
-                <sc-if value="{{ec.noStatus}}" hint-placeholder-val="{{ false }}"><span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #8C88A6">{{t.encFine}}</span></sc-if>
-                <div style="display: flex; flex-wrap: wrap; gap: 4px">
-                  <sc-for list="{{ec.status}}" as="st" hint-placeholder-count="1">
-                    <span title="{{st.tip}}" style="padding: 1px 6px; background: #FF3D6E; color: #0B0A12; font-family: 'JetBrains Mono', monospace; font-size: 10.5px">{{st.n}}</span>
-                  </sc-for>
-                </div>
               </div>
             </li>
           </sc-for>
@@ -1900,9 +1894,7 @@ class Component extends DCLogic {
       encOn: encList.length > 0,
       encCount: encList.length + ' NPC',
       encCards: encList.map((x) => ({
-        name: x.name || '?', url: x.url || '', hasPic: !!x.url, noPic: !x.url, initial: (((x.name || '').match(/[ก-ฮA-Za-z0-9]/) || ['?'])[0]).toUpperCase(),
-        noStatus: !(x.status || []).length,
-        status: (x.status || []).map((n) => ({ n: n, tip: tipOf[n] || '' }))
+        name: x.name || '?', url: x.url || '', hasPic: !!x.url, noPic: !x.url, initial: (((x.name || '').match(/[ก-ฮA-Za-z0-9]/) || ['?'])[0]).toUpperCase()
       })),
       ...(() => {
         // clues (newest last); the live site fills state.clues from session_clues
