@@ -223,7 +223,7 @@ html{scroll-behavior:smooth}
     <!-- the character's fate: COMA (out for this session) or KIA -->
     <sc-if value="{{deadOn}}" hint-placeholder-val="{{ false }}">
       <div role="status" style="margin-bottom: 14px; padding: 14px 16px; background: #1A0710; border: 1px solid #4A1630; border-left: 3px solid #FF3D6E; display: flex; flex-direction: column; gap: 4px">
-        <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.16em; color: #FF3D6E">KIA // {{t.deadTag}}</p>
+        <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.16em; color: #FF3D6E">{{kiaWord}} // {{t.deadTag}}</p>
         <p style="margin: 0; font-size: 13.5px; line-height: 1.6; color: #D8D6E8">{{t.deadBody}}</p>
       </div>
     </sc-if>
@@ -442,7 +442,7 @@ html{scroll-behavior:smooth}
     <sc-if value="{{deathAsk}}" hint-placeholder-val="{{ false }}">
       <div aria-hidden="true" style="position: fixed; inset: 0; z-index: 2147480000; background: rgba(40,4,14,0.86)"></div>
       <div role="alertdialog" aria-modal="true" aria-labelledby="death-h" aria-describedby="death-b" class="trd-in" style="position: fixed; z-index: 2147480001; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, calc(100vw - 24px)); padding: 22px 22px 20px; background: #151225; border: 1px solid #4A1630; border-top: 3px solid #FF3D6E; box-shadow: 0 24px 64px rgba(0,0,0,0.7); display: flex; flex-direction: column; gap: 12px; text-align: center">
-        <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.16em; color: #FF3D6E">KIA // {{t.deathTag}}</p>
+        <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.16em; color: #FF3D6E">{{kiaWord}} // {{t.deathTag}}</p>
         <h2 id="death-h" style="margin: 0; font-family: 'Orbitron', 'Chakra Petch', sans-serif; font-weight: 500; font-size: 22px; letter-spacing: 0.04em; color: #FFFFFF">{{t.deathTitle}}</h2>
         <p id="death-b" style="margin: 0; font-size: 13.5px; line-height: 1.7; color: #D8D6E8">{{t.deathBody}}</p>
         <div style="display: flex; justify-content: center; margin-top: 4px">
@@ -2080,6 +2080,7 @@ class Component extends DCLogic {
       factorName: f.label,
       factorDesc: f.desc,
       isSynth: fk === 'synth',
+      kiaWord: fk === 'synth' ? 'BRICKED' : 'KIA', // Synth: a machine that can't be brought back
       injTitle: fk === 'synth' ? 'Viruses' : 'Injuries',
       subOpts: [['', L('— ยังไม่เลือก —', '— Not chosen —')], ['shifter', 'Shifter'], ['outlaw', 'Norms'], ['cpd', 'C.P.D.']].map((o) => ({ v: o[0], label: o[1], sel: (s.sub || '') === o[0] })),
       onSub: (e) => { if (this.factorLocked()) return; this.upd({ sub: e && e.target ? e.target.value : '' }); },
