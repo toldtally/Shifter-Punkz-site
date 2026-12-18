@@ -449,7 +449,7 @@
           slots: String(SP.num(s.slots) || 5),
           loadout: [
             grp('BONDED ITEM', '#FF2E88', named(s.bonded).map((b) => ({ name: b.name, meta: '', fx: b.effect || '' }))),
-            ...(c.f === 'cpd' ? [] : [grp(c.f === 'norms' ? 'COSMIC GADGETS' : 'COSMIC ABILITIES', '#C084FC', named(s.cosmic).map((x) => ({ name: (x.type ? x.type + ' · ' : '') + x.name, meta: 'CD ' + (x.cd || 0), fx: (x.fx || '') + (x.passive ? (x.fx ? ' · ' : '') + 'Passive: ' + x.passive : '') })))]),
+            ...(c.f === 'cpd' ? [] : [grp(c.f === 'norms' ? 'COSMIC GADGETS' : 'COSMIC ABILITIES', '#C084FC', named(s.cosmic).map((x) => ({ name: (x.type ? x.type + ' · ' : '') + x.name, meta: c.f === 'norms' ? 'BAT ' + (isNaN(parseInt(x.bat, 10)) ? 3 : Math.max(0, Math.min(3, parseInt(x.bat, 10)))) + '/3 CD' : 'CD ' + (x.cd || 0), fx: (x.fx || '') + (x.passive ? (x.fx ? ' · ' : '') + 'Passive: ' + x.passive : '') })))]),
             // Inventory (weapons and gear in one list); older sheets may still hold separate weapons / gears
             grp('INVENTORY', '#2EE6F0', named(mergeInvRows(s)).map((x) => ({ name: x.name, meta: '', fx: x.fx || '' })))
           ],

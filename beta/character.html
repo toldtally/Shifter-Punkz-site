@@ -890,6 +890,9 @@ html{scroll-behavior:smooth}
                   <sc-if value="{{r.cdFree}}" hint-placeholder-val="{{ false }}">
                     <input class="fld" type="number" min="0" max="3" aria-label="Cosmic dice" placeholder="Dice" value="{{r.cd}}" onInput="{{r.on_cd}}">
                   </sc-if>
+                  <sc-if value="{{r.batShow}}" hint-placeholder-val="{{ false }}">
+                    <span title="Battery (Cosmic Dice)" style="min-height: 36px; display: flex; align-items: center; justify-content: center; border: 1px solid #2A2740; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 15px; color: #FF2E88">{{r.batText}}</span>
+                  </sc-if>
                   <sc-if value="{{r.cdShow}}" hint-placeholder-val="{{ true }}">
                     <span title="Cosmic Dice" style="min-height: 36px; display: flex; align-items: center; justify-content: center; border: 1px solid #2A2740; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 15px; color: #C084FC">{{r.cdText}}</span>
                   </sc-if>
@@ -900,6 +903,14 @@ html{scroll-behavior:smooth}
                     <span class="lbl">Cosmic Dice</span>
                     <sc-if value="{{r.cdDownShow}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn sm" onClick="{{r.cdDown}}" disabled="{{r.cdDownOff}}" style="border-color: #A9A5C2; color: #D8D6E8">{{r.cdDownText}}</button></sc-if>
                     <button type="button" class="btn sm" onClick="{{r.cdUp}}" disabled="{{r.cdUpOff}}" style="border-color: #C084FC; color: #C084FC">{{r.cdUpText}}</button>
+                  </div>
+                </sc-if>
+                <sc-if value="{{r.batShow}}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+                    <span class="lbl">{{t.batLbl}}</span>
+                    <button type="button" class="btn sm" onClick="{{r.batUse}}" disabled="{{r.batUseOff}}" style="border-color: #FF2E88; color: #FF2E88">{{t.batUse}}</button>
+                    <button type="button" class="btn sm" onClick="{{r.batAdd}}" disabled="{{r.batAddOff}}" style="border-color: #A9A5C2; color: #D8D6E8">{{t.batAdd}}</button>
+                    <span style="font-size: 12px; line-height: 1.5; color: #8C88A6">{{r.batNote}}</span>
                   </div>
                 </sc-if>
                 <label style="display: flex; flex-direction: column; gap: 4px"><span class="lbl">Active</span>
@@ -973,7 +984,7 @@ html{scroll-behavior:smooth}
 <script src="../assets/sp.js?v=913b8beb"></script>
 <script src="../assets/beta-common.js?v=9dc2a45e"></script>
 <script src="../assets/bgm.js?v=6a3e39b9"></script>
-<script src="../assets/dice.js?v=e85e0147"></script>
+<script src="../assets/dice.js?v=cffe1f48"></script>
 <script>
 /* a new sheet's Faction-specific starting values; the Faction is picked before the sheet opens and never changes */
 const FACTIONS = ['shifter', 'cpd', 'outlaw', 'synth'];
@@ -1096,6 +1107,8 @@ function cosmicFill(row, patch, cosmicDice) {
   });
   return next;
 }
+/* a Norms gadget's battery: Cosmic Dice (D4) left in it, starts and tops out at 3 (3D4); rows saved before the battery count as full */
+function gadgetBat(row) { const b = parseInt(row && row.bat, 10); return isNaN(b) ? 3 : Math.max(0, Math.min(3, b)); }
 /* C.P.D. Divisions and the Basic Ability each one adds +1 to */
 /* browsers without CSS field-sizing: size .grow text boxes to their content after typing and after each render */
 (function () {
@@ -1320,6 +1333,10 @@ class Component extends DCLogic {
       if (inj['Cosmic Outburst'] && !s.cosUsed) patch.hpCur = String(Math.max(0, (parseInt(patch.hpCur != null ? patch.hpCur : s.hpCur, 10) || 0) - 2));
     }
     if (s.cosUsed) patch.cosUsed = false;
+    // Norms: each gadget not used this turn gets 1D4 of battery back (up to 3D4); a used one just clears its mark
+    if (s.factor === 'outlaw' && (s.cosmic || []).some((r) => r && (r.used || (r.type && r.name && gadgetBat(r) < 3)))) {
+      patch.cosmic = s.cosmic.map((r) => !r ? r : r.used ? Object.assign({}, r, { used: false }) : r.type && r.name ? Object.assign({}, r, { bat: String(Math.min(3, gadgetBat(r) + 1)) }) : r);
+    }
     // RGN+: current IP / WM come back by their RGN+ (after Fever / Bleeding), never past MAX; then each RGN+ drops by 1, down to 0
     if (!s.dead && !s.coma) {
       const n = (v) => parseInt(v, 10) || 0;
@@ -1416,7 +1433,8 @@ class Component extends DCLogic {
       base: Math.max(0, val + m),
       baseNote: '(' + name + ' ' + val + (m ? (m > 0 ? ' + Mod ' : ' − Mod ') + Math.abs(m) : '') + (noMod && (parseInt(mod, 10) || 0) ? (th ? ' · Stigma: ใช้ Mod ไม่ได้' : ' · Stigma: no Mod') : '') + ')',
       enervated: !!(s.inj && s.inj.Enervated),
-      cosmic: s.factor === 'cpd' ? [] : (s.cosmic || []).map((r) => ({ name: r.name || r.type || 'Cosmic', n: Math.max(0, Math.min(3, parseInt(r.cd, 10) || 0)) })),
+      // a Norms gadget rolls the Cosmic Dice left in its battery (an empty one can't be picked)
+      cosmic: s.factor === 'cpd' ? [] : (s.cosmic || []).map((r) => ({ name: r.name || r.type || 'Cosmic', n: s.factor === 'outlaw' ? (r.type && r.name ? gadgetBat(r) : 0) : Math.max(0, Math.min(3, parseInt(r.cd, 10) || 0)) })),
       ex: s.ex || 0, dc: s.inj && s.inj.Hallucinated ? [{ n: this.state.lang !== 'en' ? 'ภาพหลอน' : 'Hallucinated', v: 1 }] : [], adv: Math.max(0, parseInt(s.adv, 10) || 0), source: this.diceRoller(),
       cosReplace: !!(s.inj && (s.inj['Cosmic Infected'] || s.inj['Cosmic Stigma'])),
       whelm: s.factor === 'shifter' ? { rows: WHELM.map(whelmRow), outburst: !!(s.inj && s.inj['Cosmic Outburst']), add: s.inj && s.inj['Cosmic Outburst'] ? (parseInt(s.outN, 10) || 0) : 0, wm: parseInt(s.spCur, 10) || 0 } : null,
@@ -1442,6 +1460,12 @@ class Component extends DCLogic {
           const g = big ? 0 : tb >= 7 ? 3 : tb >= 4 ? 1 : 0;
           if (big) this._senseCheck = true;
           if (g) patch = Object.assign(patch, this.exGain(g, Object.assign({}, cur, patch)));
+        }
+        // a Norms gadget: each use takes 1D4 out of its battery and marks it used this turn (no battery back at End turn)
+        if (cur.factor === 'outlaw' && sp.cosIdx != null && sp.cosIdx >= 0 && cur.cosmic && cur.cosmic[sp.cosIdx]) {
+          const arr = cur.cosmic.slice();
+          arr[sp.cosIdx] = Object.assign({}, arr[sp.cosIdx], { bat: String(Math.max(0, gadgetBat(arr[sp.cosIdx]) - 1)), used: true });
+          patch.cosmic = arr;
         }
         // SE spent on extra dice: the first point in a turn is free, each one past it adds 1 EX; a pair of [8] gives SE back
         if (sp.se || sp.seUse) patch.se = Math.min(3, Math.max(0, cur.se - (sp.seUse || 0)) + (sp.se || 0));
@@ -2367,7 +2391,13 @@ class Component extends DCLogic {
         };
         const cosLock = shifterCd && this.statLocked() && !!(r.type && r.name);
         return {
-          cdFree: !shifterCd, cdShow: shifterCd, cdText: cdN ? cdN + ' CD' : '—', rmOff: cosLock,
+          cdFree: !shifterCd && !gadget, cdShow: shifterCd, cdText: cdN ? cdN + ' CD' : '—', rmOff: cosLock,
+          // Norms gadget: a battery of 3 Cosmic Dice; rolling it from the dice tray takes 1D4 out, End turn puts 1D4 back if it wasn't used
+          batShow: gadget, batText: gadgetBat(r) + '/3',
+          batNote: L('แบต ' + gadgetBat(r) + 'D4 / 3D4 · ทอยจากปุ่มทอยเต๋าแล้วแบตลด 1D4 เอง · จบเทิร์นที่ไม่ได้ใช้ชิ้นนี้ แบตคืน 1D4', 'Battery ' + gadgetBat(r) + 'D4 / 3D4 · rolling it from the dice tray takes 1D4 out · ending a turn without using it puts 1D4 back'),
+          batUseOff: gadgetBat(r) <= 0, batAddOff: gadgetBat(r) >= 3,
+          batUse: () => { const arr = this.state.s.cosmic.slice(); arr[i] = Object.assign({}, arr[i], { bat: String(Math.max(0, gadgetBat(arr[i]) - 1)), used: true }); this.upd({ cosmic: arr }); },
+          batAdd: () => { const arr = this.state.s.cosmic.slice(); arr[i] = Object.assign({}, arr[i], { bat: String(Math.min(3, gadgetBat(arr[i]) + 1)) }); this.upd({ cosmic: arr }); },
           cdUpText: cdN >= 3 ? L('CD สูงสุดแล้ว', 'Max CD') : L('อัปเป็น ' + (cdN + 1) + ' CD · ' + upCost + ' REP', 'Up to ' + (cdN + 1) + ' CD · ' + upCost + ' REP'),
           cdUpOff: !cdN || cdN >= 3 || repCur < upCost,
           cdUp: () => { const c = Math.max(0, Math.min(3, parseInt(this.state.s.cosmic[i].cd, 10) || 0)), cost = c === 1 ? 5 : c === 2 ? 12 : 0; if (!cost || num(this.state.s.repCur) < cost) return; setCd(c + 1, -cost); },
@@ -2436,6 +2466,7 @@ class Component extends DCLogic {
       actionMsg: this.state.msg,
       t: {
         endTurn: L('จบเทิร์น', 'End turn'),
+        batLbl: L('แบต', 'Battery'), batUse: L('ใช้ −1D4', 'Use −1D4'), batAdd: L('คืน +1D4', 'Recharge +1D4'),
         injPick: L('เลือกสถานะ', 'Add status'), injHeal: L('รักษาแล้ว', 'Treated'), injNone: L('ไม่มีสถานะ', 'No status'),
         factorFixed: L('Faction ล็อกไว้ตั้งแต่สร้างตัวละคร', 'Faction is set when the character is created'),
         turnOrder: L('ลำดับเทิร์น', 'Turn order'), turnOrderTip: L('ลำดับเทิร์น • ผู้เล่นเลื่อนลำดับตัวละครผู้เล่นได้ด้วย ▲▼ • ตำแหน่ง NPC CM เป็นคนจัด', 'Turn order • players move player characters with ▲▼ • the CM places NPCs'),

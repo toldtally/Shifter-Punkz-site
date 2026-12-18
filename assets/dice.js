@@ -444,7 +444,7 @@
       st.rolling = true;
       var pl = payload('roll');
       if (o.onRoll) o.onRoll(pl, { ex: st.exUsed, se: SE_ON && pl.p8 ? 1 : 0, seUse: o.enervated ? 0 : st.se, secret: st.secret,
-        whelm: o.whelm && st.cosName ? Math.min(10, st.tier + (o.whelm.add || 0)) : null, whelmBase: o.whelm && st.cosName ? st.tier : null, over: whelmOver() && st.overOk });
+        whelm: o.whelm && st.cosName ? Math.min(10, st.tier + (o.whelm.add || 0)) : null, whelmBase: o.whelm && st.cosName ? st.tier : null, over: whelmOver() && st.overOk, cosIdx: st.cosName ? st.cos : -1 });
       o.se = Math.max(0, (o.se || 0) - (o.enervated ? 0 : st.se)) + (SE_ON && pl.p8 ? 1 : 0); st.se = 0;
       render();
     }
