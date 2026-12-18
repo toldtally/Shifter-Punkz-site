@@ -230,7 +230,7 @@ html{scroll-behavior:smooth}
     <sc-if value="{{comaOn}}" hint-placeholder-val="{{ false }}">
       <div role="status" style="margin-bottom: 14px; padding: 14px 16px; background: #120F1E; border: 1px solid #3A3655; border-left: 3px solid #A9A5C2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px">
         <div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
-          <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.16em; color: #A9A5C2">COMA // {{t.comaTag}}</p>
+          <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.16em; color: #A9A5C2">{{comaWord}} // {{t.comaTag}}</p>
           <p style="margin: 0; font-size: 13.5px; line-height: 1.6; color: #D8D6E8">{{t.comaBody}}</p>
         </div>
         <sc-if value="{{comaWakeReady}}" hint-placeholder-val="{{ false }}">
@@ -734,7 +734,7 @@ html{scroll-behavior:smooth}
         </sc-if>
 
         <div class="panel" style="border-top-color: #FF3D6E">
-          <div class="ph"><h2>{{injTitle}}</h2><label class="chk" style="color: #FF3D6E; font-family: 'Chakra Petch', sans-serif; font-weight: 700; letter-spacing: .06em"><input type="checkbox" checked="{{s.coma}}" onChange="{{on.coma}}"> COMA</label></div>
+          <div class="ph"><h2>{{injTitle}}</h2><label class="chk" style="color: #FF3D6E; font-family: 'Chakra Petch', sans-serif; font-weight: 700; letter-spacing: .06em"><input type="checkbox" checked="{{s.coma}}" onChange="{{on.coma}}"> {{comaWord}}</label></div>
           <div class="pb" style="padding: 10px 14px">
             <sc-for list="{{injuries}}" as="g" hint-placeholder-count="3">
               <!-- each injury group: the statuses on show as chips (× when treated); the dropdown lists the group's statuses to switch on, several at once -->
@@ -1016,6 +1016,8 @@ html{scroll-behavior:smooth}
 <script>
 /* a new sheet's Faction-specific starting values; the Faction is picked before the sheet opens and never changes */
 const FACTIONS = ['shifter', 'cpd', 'outlaw', 'synth'];
+/* Synth: CRASHED in place of COMA (a machine knocked out, not dead) */
+function comaWord(s) { return s && s.factor === 'synth' ? 'CRASHED' : 'COMA'; }
 function factionSheet(k) {
   const wm = k === 'shifter';
   return { factor: k, spMax: wm ? '10' : '0', spCur: wm ? '10' : '0', spRgn: wm ? '1' : '0', spPwr: '0', job: k === 'cpd' ? '1' : '', hpAmr: k === 'synth' ? '1' : '0' };
@@ -1398,7 +1400,7 @@ class Component extends DCLogic {
     const th = this.state.lang !== 'en';
     this.openRoll(name, val, mod, {
       label: name + (th ? ' · วิกฤต' : ' · crisis'), once: true,
-      note: th ? 'ทอยให้ได้ 8 เพื่อรอดแบบ COMA (EX เต็ม 3) · ไม่ถึง 8 ตัวละครจะเสียชีวิต · ใช้ Advance pts ปรับหน้าเต๋าได้' : 'Roll an 8 to survive in a COMA (EX fills to 3) · anything less and the character dies · Advance pts work as usual',
+      note: th ? 'ทอยให้ได้ 8 เพื่อรอดแบบ ' + comaWord(this.state.s) + ' (EX เต็ม 3) · ไม่ถึง 8 ตัวละครจะเสียชีวิต · ใช้ Advance pts ปรับหน้าเต๋าได้' : 'Roll an 8 to survive in a ' + comaWord(this.state.s) + ' (EX fills to 3) · anything less and the character dies · Advance pts work as usual',
       onFinal: (p) => {
         const was = this.state.dirty;
         const patch = p.r >= 8 ? { ex: 3, coma: true, comaAt: this.sessionMark() } : { deathPending: true }; // a failed roll asks for confirmation before KIA
@@ -1412,7 +1414,7 @@ class Component extends DCLogic {
     const n = Math.max(0, parseInt(s.ex, 10) || 0), was = this.state.dirty;
     if (!n || !window.SPDice) { const patch = { coma: false, comaAt: null, crisisSafe: crisisCond(s), ex: 0, restat: 'pick' }; this.upd(patch); this.rollSaved(patch, was); return; }
     window.SPDice.tray({ th: th, free: true, once: true, fixed: Array(n).fill(8), who: (s.name || '').trim() || (th ? 'ตัวละคร' : 'Character'), color: '#A9A5C2',
-      label: th ? 'ฟื้นจาก COMA · ทอย EX' : 'Wake from COMA · roll EX', source: this.diceRoller(),
+      label: th ? 'ฟื้นจาก ' + comaWord(this.state.s) + ' · ทอย EX' : 'Wake from ' + comaWord(this.state.s) + ' · roll EX', source: this.diceRoller(),
       note: th ? 'ทอย EX ทั้งหมด ' + n + ' ลูก เก็บไว้เฉพาะลูกที่ออก [1] เป็น EX ติดตัวใน session นี้' : 'Roll all ' + n + ' EX; only the [1]s stay as EX this session',
       onFinal: (p, dice) => {
         const patch = { coma: false, comaAt: null, crisisSafe: crisisCond(this.state.s), ex: Math.min(3, dice.filter((d) => d.v === 1).length), restat: 'pick' };
@@ -2080,6 +2082,7 @@ class Component extends DCLogic {
       factorName: f.label,
       factorDesc: f.desc,
       isSynth: fk === 'synth',
+      comaWord: comaWord(s),
       kiaWord: fk === 'synth' ? 'BRICKED' : 'KIA', // Synth: a machine that can't be brought back
       injTitle: fk === 'synth' ? 'Viruses' : 'Injuries',
       subOpts: [['', L('— ยังไม่เลือก —', '— Not chosen —')], ['shifter', 'Shifter'], ['outlaw', 'Norms'], ['cpd', 'C.P.D.']].map((o) => ({ v: o[0], label: o[1], sel: (s.sub || '') === o[0] })),
@@ -2346,7 +2349,7 @@ class Component extends DCLogic {
           restatOn: !!r, restatPicking: r === 'pick', restatActive: !!r && r !== 'pick',
           restatTag: r === 'pick' ? L('เลือก 1 อย่าง', 'pick one') : names[r] || '',
           restatBody: r === 'pick'
-            ? L('ฟื้นจาก COMA แล้ว เลือกปรับค่าถาวรได้ 1 อย่าง หรือเลือกไม่เปลี่ยนอะไร · ระหว่าง re-stat ลด Cosmic Dice เพื่อคืน REP ได้ด้วย', 'Back from COMA: permanently change one of these, or keep everything. While re-statting you can also lower Cosmic Dice to get REP back.')
+            ? L('ฟื้นจาก ' + comaWord(this.state.s) + ' แล้ว เลือกปรับค่าถาวรได้ 1 อย่าง หรือเลือกไม่เปลี่ยนอะไร · ระหว่าง re-stat ลด Cosmic Dice เพื่อคืน REP ได้ด้วย', 'Back from ' + comaWord(this.state.s) + ': permanently change one of these, or keep everything. While re-statting you can also lower Cosmic Dice to get REP back.')
             : r === 'ba' ? L('ปรับ Basic Ability ได้อิสระ · แต้มที่ซื้อด้วย REP ลดแล้วได้คืนแต้มละ 5 · กด "เสร็จสิ้น" เมื่อปรับเสร็จ', 'Move Basic Ability points freely; points bought with REP refund 5 each. Press Done when finished.')
             : r === 'trait' ? L('เปลี่ยน ' + names.trait + ' ได้ · กด "เสร็จสิ้น" เมื่อเปลี่ยนเสร็จ', 'Change your ' + names.trait + '. Press Done when finished.')
             : L('ลบหรือเปลี่ยน General skill ได้ · สกิลที่ลบจะคืน REP ที่จ่ายไป · กด "เสร็จสิ้น" เมื่อปรับเสร็จ', 'Remove or change General skills; a removed skill refunds the REP it cost. Press Done when finished.'),
@@ -2520,12 +2523,12 @@ class Component extends DCLogic {
         turnOrder: L('ลำดับเทิร์น', 'Turn order'), turnOrderTip: L('ลำดับเทิร์น • ผู้เล่นเลื่อนลำดับตัวละครผู้เล่นได้ด้วย ▲▼ • ตำแหน่ง NPC CM เป็นคนจัด', 'Turn order • players move player characters with ▲▼ • the CM places NPCs'),
         turnUp: L('เลื่อนขึ้น', 'Move up'), turnDown: L('เลื่อนลง', 'Move down'),
         crisisTitle: L('ตัวละครอยู่ในขั้นวิกฤต', 'Your character is going down'),
-        crisisBody: L('เลือกทอย Force หรือ Sense (ใช้ Mod และ Advance pts ได้ตามปกติ) · ได้ 8 = รอดแต่ติด COMA และได้ EX เต็ม 3 · ไม่ถึง 8 = ตัวละครเสียชีวิต', 'Roll Force or Sense (Mod and Advance pts work as usual) · an 8 = you survive in a COMA with EX filled to 3 · less = your character dies'),
+        crisisBody: L('เลือกทอย Force หรือ Sense (ใช้ Mod และ Advance pts ได้ตามปกติ) · ได้ 8 = รอดแต่ติด ' + comaWord(this.state.s) + ' และได้ EX เต็ม 3 · ไม่ถึง 8 = ตัวละครเสียชีวิต', 'Roll Force or Sense (Mod and Advance pts work as usual) · an 8 = you survive in a ' + comaWord(this.state.s) + ' with EX filled to 3 · less = your character dies'),
         crisisForce: L('ทอย Force', 'Roll Force'),
         crisisSense: L('ทอย Sense', 'Roll Sense'),
         comaTag: L('ใช้ไม่ได้ใน session นี้', 'out for this session'),
-        comaBody: L('ตัวละครนี้ติด COMA และเล่นต่อไม่ได้ใน session นี้ · เมื่อนำมาเล่นใน session ถัดไป ให้ทอย EX ทั้งหมด เก็บไว้เฉพาะลูกที่ออก [1]', 'This character is in a COMA and can\'t act for the rest of this session · in the next session, roll all EX and keep only the [1]s'),
-        comaWake: L('ฟื้นจาก COMA · ทอย EX', 'Wake up · roll EX'),
+        comaBody: L('ตัวละครนี้ติด ' + comaWord(this.state.s) + ' และเล่นต่อไม่ได้ใน session นี้ · เมื่อนำมาเล่นใน session ถัดไป ให้ทอย EX ทั้งหมด เก็บไว้เฉพาะลูกที่ออก [1]', 'This character is in a ' + comaWord(this.state.s) + ' and can\'t act for the rest of this session · in the next session, roll all EX and keep only the [1]s'),
+        comaWake: L('ฟื้นจาก ' + comaWord(this.state.s) + ' · ทอย EX', 'Wake up · roll EX'),
         restatDone: L('เสร็จสิ้น', 'Done'),
         deadTag: L('ตัวละครเสียชีวิต', 'character lost'),
         deathTag: L('ทอยไม่ถึง 8', 'the roll fell short'),
