@@ -589,6 +589,17 @@ html{scroll-behavior:smooth}
                 <p style="flex: 1 1 180px; min-width: 0; margin: 0; padding: 8px 10px; background: #0B0A12; border-left: 2px solid {{factorColor}}; font-size: 12.5px; line-height: 1.6; color: #A9A5C2">{{factorDesc}}</p>
               </div>
               <p style="margin: 6px 0 0"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; line-height: 1.5; color: #8C88A6"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2 M1.5 6h9v7h-9z" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>{{t.factorFixed}}</span></p>
+              <!-- Synth: a sub-Faction label (no rules yet) -->
+              <sc-if value="{{isSynth}}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+                  <label class="lbl" for="fSub" style="margin: 0">{{t.subLabel}}</label>
+                  <select id="fSub" class="fld" style="flex: 0 1 220px; min-height: 36px" onChange="{{onSub}}" disabled="{{factorLocked}}">
+                    <template data-sc="for" list="{{subOpts}}" as="so" hint-placeholder-count="4">
+                      <option value="{{so.v}}" selected="{{so.sel}}">{{so.label}}</option>
+                    </template>
+                  </select>
+                </div>
+              </sc-if>
             </div>
           </div>
         </div>
@@ -723,7 +734,7 @@ html{scroll-behavior:smooth}
         </sc-if>
 
         <div class="panel" style="border-top-color: #FF3D6E">
-          <div class="ph"><h2>Injuries</h2><label class="chk" style="color: #FF3D6E; font-family: 'Chakra Petch', sans-serif; font-weight: 700; letter-spacing: .06em"><input type="checkbox" checked="{{s.coma}}" onChange="{{on.coma}}"> COMA</label></div>
+          <div class="ph"><h2>{{injTitle}}</h2><label class="chk" style="color: #FF3D6E; font-family: 'Chakra Petch', sans-serif; font-weight: 700; letter-spacing: .06em"><input type="checkbox" checked="{{s.coma}}" onChange="{{on.coma}}"> COMA</label></div>
           <div class="pb" style="padding: 10px 14px">
             <sc-for list="{{injuries}}" as="g" hint-placeholder-count="3">
               <!-- each injury group: the statuses on show as chips (× when treated); the dropdown lists the group's statuses to switch on, several at once -->
@@ -962,6 +973,23 @@ html{scroll-behavior:smooth}
             <button type="button" class="add" onClick="{{addInv}}" disabled="{{invFull}}">{{t.addInv}}</button>
           </div>
         </div>
+        <!-- Synth: one Utility or (not too large) weapon installed per body part -->
+        <sc-if value="{{isSynth}}" hint-placeholder-val="{{ false }}">
+        <div class="panel" style="border-top-color: #C084FC">
+          <div class="ph"><h2>Body Slots</h2></div>
+          <div class="pb">
+            <p style="margin: 0 0 8px; font-size: 12px; line-height: 1.6; color: #8C88A6">{{t.partsNote}}</p>
+            <div class="thead" style="grid-template-columns: 84px 1fr 1fr"><div>{{t.partCol}}</div><div>Name</div><div>Effect</div></div>
+            <sc-for list="{{parts}}" as="pt" hint-placeholder-count="6">
+              <div class="rowline" style="grid-template-columns: 84px 1fr 1fr">
+                <span style="align-self: center; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 13px; color: #C084FC">{{pt.label}}</span>
+                <input class="fld" type="text" aria-label="{{pt.nameLabel}}" placeholder="{{t.phPart}}" value="{{pt.name}}" onInput="{{pt.on_name}}">
+                <input class="fld" type="text" aria-label="{{pt.fxLabel}}" placeholder="{{t.phFx}}" value="{{pt.fx}}" onInput="{{pt.on_fx}}">
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        </sc-if>
       </div>
     </div>
   </div>
@@ -990,7 +1018,7 @@ html{scroll-behavior:smooth}
 const FACTIONS = ['shifter', 'cpd', 'outlaw', 'synth'];
 function factionSheet(k) {
   const wm = k === 'shifter';
-  return { factor: k, spMax: wm ? '10' : '0', spCur: wm ? '10' : '0', spRgn: wm ? '1' : '0', spPwr: '0', job: k === 'cpd' ? '1' : '' };
+  return { factor: k, spMax: wm ? '10' : '0', spCur: wm ? '10' : '0', spRgn: wm ? '1' : '0', spPwr: '0', job: k === 'cpd' ? '1' : '', hpAmr: k === 'synth' ? '1' : '0' };
 }
 /* Inventory replaced the separate Weapons and Gears boxes: older sheets fold their weapons
    (range / DMG / ammo go into the effect) and gears into inv, once */
@@ -1781,7 +1809,17 @@ class Component extends DCLogic {
 
     // injury names shown in Thai; the keys stay English in sheets and code
     const INJ_TH = { Fever: 'เป็นไข้', Bleeding: 'เลือดออก', Enervated: 'อ่อนแรง', Insane: 'คุ้มคลั่ง', Fainted: 'หมดสติ', Hallucinated: 'ภาพหลอน', 'Cosmic Infected': 'ไข้รังสี', 'Cosmic Stigma': 'รอยรังสี', 'Cosmic Outburst': 'รังสีปะทุ' }, injName = (n) => (this.state.lang !== 'en' && INJ_TH[n]) || n;
-    const injDefs = [
+    const isSy = s.factor === 'synth';
+    // Synth: Viruses instead of Injuries, one list; each virus works like the injury it stands for
+    const VIRUS = [
+      { n: 'Fever', label: 'Cryptojacker', tip: L('ถูกแอบใช้พลังประมวลผล เครื่องร้อนจัด • ได้รับ +1 Exhaustion (EX) เมื่อจบเทิร์น', 'Hijacked processing, the frame runs hot • Gain +1 Exhaustion (EX) at end of turn') },
+      { n: 'Bleeding', label: 'Wiper', tip: L('ข้อมูลและระบบถูกลบทีละส่วน • เสีย -1 IP (Integrity Point) เมื่อจบเทิร์น', 'Data and systems erased bit by bit • Lose 1 IP (Integrity Point) at end of turn') },
+      { n: 'Enervated', label: 'DoS', tip: L('ระบบถูกถล่มด้วยคำสั่งจนทำงานช้าลง • ทุกแอคชั่นจะทอยได้เพียง 1D8 เท่านั้น', 'Flooded with requests, everything slows • Every action rolls only 1D8') },
+      { n: 'Insane', label: 'RAT', tip: L('ถูกควบคุมจากระยะไกล (Remote Access Trojan) • เมื่อเริ่มเทิร์น ทอย Sense หากไม่ผ่าน โจมตีเป้าหมายที่ใกล้ที่สุด • +2 Force', 'Remote Access Trojan takes the controls • At the start of your turn, roll Sense; if it fails, attack the nearest target • +2 Force') },
+      { n: 'Fainted', label: 'Ransomware', tip: L('ระบบถูกล็อกจนสั่งการไม่ได้ • เมื่อเริ่มเทิร์น ทอยค่า Sense ให้มากกว่า DC เพื่อปลดล็อก', 'The system is locked • At the start of your turn, roll Sense over the DC to unlock'), dc: true },
+      { n: 'Hallucinated', label: 'Rootkit', tip: L('เซนเซอร์ถูกปลอมข้อมูล เห็นศัตรูเป็นมิตร และมิตรเป็นศัตรู • DC+1', 'Sensors fed false data: foes look like friends and friends like foes • DC+1') }
+    ];
+    const injDefs = isSy ? [{ group: '', items: VIRUS }] : [
       { group: 'Physical', items: [
         { n: 'Fever', old: 'Poisoned', tip: L('ได้รับ +1 Exhaustion (EX) เมื่อจบเทิร์น', 'Gain +1 Exhaustion (EX) at end of turn') },
         { n: 'Bleeding', tip: isSh ? L('+1 Strain เมื่อจบเทิร์น', '+1 Strain at end of turn') : L('เสีย -1 IP (Integrity Point) เมื่อจบเทิร์น', 'Lose 1 IP (Integrity Point) at end of turn') },
@@ -2041,6 +2079,15 @@ class Component extends DCLogic {
       })),
       factorName: f.label,
       factorDesc: f.desc,
+      isSynth: fk === 'synth',
+      injTitle: fk === 'synth' ? 'Viruses' : 'Injuries',
+      subOpts: [['', L('— ยังไม่เลือก —', '— Not chosen —')], ['shifter', 'Shifter'], ['outlaw', 'Norms'], ['cpd', 'C.P.D.']].map((o) => ({ v: o[0], label: o[1], sel: (s.sub || '') === o[0] })),
+      onSub: (e) => { if (this.factorLocked()) return; this.upd({ sub: e && e.target ? e.target.value : '' }); },
+      parts: [['head', 'หัว', 'Head'], ['torso', 'ลำตัว', 'Torso'], ['armL', 'แขนซ้าย', 'Left arm'], ['armR', 'แขนขวา', 'Right arm'], ['legL', 'ขาซ้าย', 'Left leg'], ['legR', 'ขาขวา', 'Right leg']].map((p) => {
+        const cur = (s.parts || {})[p[0]] || {}, lb = L(p[1], p[2]);
+        const setP = (k) => (e) => { const v = e && e.target ? e.target.value : ''; const all = Object.assign({}, this.state.s.parts || {}); all[p[0]] = Object.assign({}, all[p[0]] || {}, { [k]: v.slice(0, 80) }); this.upd({ parts: all }); };
+        return { label: lb, name: cur.name || '', fx: cur.fx || '', on_name: setP('name'), on_fx: setP('fx'), nameLabel: L('ชื่อของที่ติดตั้งที่', 'Installed at') + ' ' + lb, fxLabel: L('เอฟเฟคของที่ติดตั้งที่', 'Effect of what is installed at') + ' ' + lb };
+      }),
       factorColor: f.color,
       jobLabel: cpd ? 'RANK' : 'Job',
       jobType: cpd ? 'number' : 'text',
@@ -2204,7 +2251,7 @@ class Component extends DCLogic {
       injuries: injDefs.map((g) => ({
         group: g.group,
         ...(() => {
-          const on = g.items.filter((it) => s.inj[it.n] || (it.old && s.inj[it.old])).map((it) => injName(it.n));
+          const on = g.items.filter((it) => s.inj[it.n] || (it.old && s.inj[it.old])).map((it) => it.label || injName(it.n));
           const open = !!(this.state.injOpen || {})[g.group];
           return { open, expanded: open ? 'true' : 'false', rot: open ? '180' : '0', active: on.join(' • '), none: !on.length,
             color: on.length ? '#FF3D6E' : '#8C88A6', bd: on.length ? '#5A1F33' : '#2A2740',
@@ -2212,7 +2259,7 @@ class Component extends DCLogic {
         })(),
         items: g.items.map((it) => ({
           // a renamed injury (Poisoned → Fever) still reads the old key from older sheets and JSON imports
-          n: injName(it.n) + (it.n === 'Cosmic Outburst' && s.inj && s.inj[it.n] && num(s.outN) ? ' · Tier +' + num(s.outN) : ''), tip: it.tip, hasDc: !!it.dc, checked: !!(s.inj[it.n] || (it.old && s.inj[it.old])),
+          n: (it.label || injName(it.n)) + (it.n === 'Cosmic Outburst' && s.inj && s.inj[it.n] && num(s.outN) ? ' · Tier +' + num(s.outN) : ''), tip: it.tip, hasDc: !!it.dc, checked: !!(s.inj[it.n] || (it.old && s.inj[it.old])),
           toggle: () => {
             const cur = this.state.s, inj = Object.assign({}, cur.inj), was = !!(inj[it.n] || (it.old && inj[it.old]));
             if (it.old) delete inj[it.old];
@@ -2555,6 +2602,9 @@ class Component extends DCLogic {
         rmGear: L('ลบชุด/เกราะ', 'Remove outfit / armor'),
         addGear: L('+ เพิ่มชุด/เกราะ', '+ Add outfit / armor'),
         phInv: L('อาวุธ / ชุด / อุปกรณ์', 'Weapon / outfit / gear'), invName: L('ชื่อของใน Inventory', 'Inventory item name'), invFx: L('เอฟเฟคของใน Inventory', 'Inventory item effect'),
+        subLabel: L('Faction ย่อย', 'Sub-Faction'),
+        partsNote: L('ติดตั้ง Utility หรืออาวุธที่ไม่ใหญ่เกินไปได้ส่วนละ 1 ชิ้น', 'Install one Utility or not-too-large weapon per body part'),
+        partCol: L('ส่วน', 'Part'), phPart: L('Utility / อาวุธ', 'Utility / weapon'),
         rmInv: L('ลบออกจาก Inventory', 'Remove from inventory'), addInv: L('+ เพิ่มของ', '+ Add item'),
         addItem: L('+ เพิ่มไอเทม', '+ Add item'),
         itemQty: L('จำนวน', 'Qty'), itemQtyAria: L('จำนวนไอเทม', 'Item amount'), itemSlotAria: L('Slot ที่ใช้ต่อชิ้น', 'Slot cost per item'),

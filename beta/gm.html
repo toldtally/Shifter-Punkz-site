@@ -812,6 +812,8 @@ const NPC_DEMO = [
 ];
 /* abnormal statuses an encounter can show players (same names as the Injuries panel on the sheet) */
 const INJ_TH = { Fever: 'เป็นไข้', Bleeding: 'เลือดออก', Enervated: 'อ่อนแรง', Insane: 'คุ้มคลั่ง', Fainted: 'หมดสติ', Hallucinated: 'ภาพหลอน', 'Cosmic Infected': 'ไข้รังสี', 'Cosmic Stigma': 'รอยรังสี', 'Cosmic Outburst': 'รังสีปะทุ' };
+/* Synth sheets keep injuries under the usual keys but call them Viruses */
+const VIRUS_OF = { Fever: 'Cryptojacker', Bleeding: 'Wiper', Enervated: 'DoS', Insane: 'RAT', Fainted: 'Ransomware', Hallucinated: 'Rootkit' };
 const ENC_STATUS = ['Fever', 'Bleeding', 'Enervated', 'Insane', 'Fainted', 'Hallucinated', 'Cosmic Infected', 'Cosmic Stigma', 'Cosmic Outburst'];
 class Component extends DCLogic {
   constructor(props) {
@@ -1596,7 +1598,7 @@ class Component extends DCLogic {
         boost: c.boost || '', boostTip: L('บัฟจาก Surge Energy หมดเมื่อเลื่อนเทิร์น', 'Surge Energy boost, ends when the turn moves on'),
         slots: loadout(c).slots,
         loadout: loadout(c).groups,
-        inj: c.inj.map((n) => ({ n: (this.state.lang !== 'en' && INJ_TH[n]) || n })),
+        inj: c.inj.map((n) => ({ n: (c.f === 'synth' && VIRUS_OF[n]) || (this.state.lang !== 'en' && INJ_TH[n]) || n })),
         noInj: c.inj.length === 0,
         detail: [
           { k: c.f === 'cpd' ? 'Division' : 'Trait', v: c.f === 'cpd' ? 'Division 1: Aegis Containment Unit' : '—' },
@@ -1729,6 +1731,6 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script src="../assets/beta-gm.js?v=03f9c8de"></script>
+<script src="../assets/beta-gm.js?v=65c1e72b"></script>
 </body>
 </html>

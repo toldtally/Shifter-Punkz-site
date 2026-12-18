@@ -4,6 +4,8 @@
   var sb = SP.sb;
   var KEYS = { strain: 'Strain', hpCur: 'IP', hpMax: 'IP max', spCur: 'WM', spMax: 'WM max', se: 'SE', ex: 'EX', adv: 'ADV', coins: 'Coins', coma: 'Coma', inj: 'Injury' };
 
+  // Synth sheets keep injuries under the usual keys but call them Viruses
+  var VIRUS_OF = { Fever: 'Cryptojacker', Bleeding: 'Wiper', Enervated: 'DoS', Insane: 'RAT', Fainted: 'Ransomware', Hallucinated: 'Rootkit' };
   var toCard = function (ch, player, online) {
     var s = ch.sheet || {}, F = SP.FACTOR[ch.factor] || SP.FACTOR.shifter, ba = s.ba || {}, inj = s.inj || {};
     return {
@@ -12,7 +14,7 @@
       ba: ['force', 'tactical', 'trick', 'sense'].map(function (k) { return SP.baOf(s, ch.factor, k); }),
       se: SP.num(s.se), ex: SP.num(s.ex), adv: SP.num(s.adv), coins: SP.num(s.coins),
       boost: s.boost && s.boost.kind ? (s.boost.kind === 'dice' ? 'D8' : s.boost.kind === 'pwr' ? 'PWR+' : String(((s.skills || [])[s.boost.sk] || {}).name || 'SKILL').slice(0, 24)) + ' +' + SP.num(s.boost.n) : '',
-      inj: (s.dead ? ['KIA'] : s.coma ? ['COMA'] : []).concat(Object.keys(inj).filter(function (k) { return inj[k]; })),
+      inj: (s.dead ? ['KIA'] : s.coma ? ['COMA'] : []).concat(Object.keys(inj).filter(function (k) { return inj[k]; }).map(function (k) { return ch.factor === 'synth' && VIRUS_OF[k] || k; })),
       at: new Date(ch.updated_at).getTime(), portrait: ch.portrait_path ? SP.imageUrl(ch.portrait_path) : '', sheet: s, factor: ch.factor
     };
   };
