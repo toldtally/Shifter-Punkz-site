@@ -1812,7 +1812,7 @@ class Component extends DCLogic {
     const isSy = s.factor === 'synth';
     // Synth: Viruses instead of Injuries, one list; each virus works like the injury it stands for
     const VIRUS = [
-      { n: 'Fever', label: 'Cryptojacker', tip: L('ถูกแอบใช้พลังประมวลผล เครื่องร้อนจัด • ได้รับ +1 Exhaustion (EX) เมื่อจบเทิร์น', 'Hijacked processing, the frame runs hot • Gain +1 Exhaustion (EX) at end of turn') },
+      { n: 'Fever', label: 'Power Virus', tip: L('ถูกสั่งให้ประมวลผลเต็มกำลังจนเครื่องร้อนจัด • ได้รับ +1 Exhaustion (EX) เมื่อจบเทิร์น', 'Driven to full power until the frame runs hot • Gain +1 Exhaustion (EX) at end of turn') },
       { n: 'Bleeding', label: 'Wiper', tip: L('ข้อมูลและระบบถูกลบทีละส่วน • เสีย -1 IP (Integrity Point) เมื่อจบเทิร์น', 'Data and systems erased bit by bit • Lose 1 IP (Integrity Point) at end of turn') },
       { n: 'Enervated', label: 'DoS', tip: L('ระบบถูกถล่มด้วยคำสั่งจนทำงานช้าลง • ทุกแอคชั่นจะทอยได้เพียง 1D8 เท่านั้น', 'Flooded with requests, everything slows • Every action rolls only 1D8') },
       { n: 'Insane', label: 'RAT', tip: L('ถูกควบคุมจากระยะไกล (Remote Access Trojan) • เมื่อเริ่มเทิร์น ทอย Sense หากไม่ผ่าน โจมตีเป้าหมายที่ใกล้ที่สุด • +2 Force', 'Remote Access Trojan takes the controls • At the start of your turn, roll Sense; if it fails, attack the nearest target • +2 Force') },

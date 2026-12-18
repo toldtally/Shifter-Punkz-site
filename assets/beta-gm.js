@@ -5,7 +5,7 @@
   var KEYS = { strain: 'Strain', hpCur: 'IP', hpMax: 'IP max', spCur: 'WM', spMax: 'WM max', se: 'SE', ex: 'EX', adv: 'ADV', coins: 'Coins', coma: 'Coma', inj: 'Injury' };
 
   // Synth sheets keep injuries under the usual keys but call them Viruses
-  var VIRUS_OF = { Fever: 'Cryptojacker', Bleeding: 'Wiper', Enervated: 'DoS', Insane: 'RAT', Fainted: 'Ransomware', Hallucinated: 'Rootkit' };
+  var VIRUS_OF = { Fever: 'Power Virus', Bleeding: 'Wiper', Enervated: 'DoS', Insane: 'RAT', Fainted: 'Ransomware', Hallucinated: 'Rootkit' };
   var toCard = function (ch, player, online) {
     var s = ch.sheet || {}, F = SP.FACTOR[ch.factor] || SP.FACTOR.shifter, ba = s.ba || {}, inj = s.inj || {};
     return {
