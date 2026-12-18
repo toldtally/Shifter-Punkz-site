@@ -2090,7 +2090,7 @@ class Component extends DCLogic {
       injTitle: fk === 'synth' ? 'Viruses' : 'Injuries',
       subOpts: [['', L('— ยังไม่เลือก —', '— Not chosen —')], ['shifter', 'Shifter'], ['outlaw', 'Norms'], ['cpd', 'C.P.D.']].map((o) => ({ v: o[0], label: o[1], sel: (s.sub || '') === o[0] })),
       onSub: (e) => { if (this.factorLocked()) return; this.upd({ sub: e && e.target ? e.target.value : '' }); },
-      parts: [['head', 'หัว', 'Head'], ['torso', 'ลำตัว', 'Torso'], ['armL', 'แขนซ้าย', 'Left arm'], ['armR', 'แขนขวา', 'Right arm'], ['legL', 'ขาซ้าย', 'Left leg'], ['legR', 'ขาขวา', 'Right leg']].map((p) => {
+      parts: [['head', 'หัว', 'Head'], ['back', 'หลัง', 'Back'], ['armL', 'แขนซ้าย', 'Left arm'], ['armR', 'แขนขวา', 'Right arm'], ['legL', 'ขาซ้าย', 'Left leg'], ['legR', 'ขาขวา', 'Right leg']].map((p) => {
         const cur = (s.parts || {})[p[0]] || {}, lb = L(p[1], p[2]);
         const setP = (k) => (e) => { const v = e && e.target ? e.target.value : ''; const all = Object.assign({}, this.state.s.parts || {}); all[p[0]] = Object.assign({}, all[p[0]] || {}, { [k]: v.slice(0, 80) }); this.upd({ parts: all }); };
         return { label: lb, name: cur.name || '', fx: cur.fx || '', on_name: setP('name'), on_fx: setP('fx'), nameLabel: L('ชื่อของที่ติดตั้งที่', 'Installed at') + ' ' + lb, fxLabel: L('เอฟเฟคของที่ติดตั้งที่', 'Effect of what is installed at') + ' ' + lb };
