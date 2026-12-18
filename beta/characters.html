@@ -359,7 +359,9 @@ class Component extends DCLogic {
       atLimit: all.length >= this.charLimit(),
       limitText: L('ครบ ' + this.charLimit() + ' ตัวแล้ว', 'Limit of ' + this.charLimit() + ' reached'),
       limitTip: L('ผู้เล่นสร้างได้สูงสุด 5 ตัว · ผู้ที่ปลดล็อก CM แล้วสร้างได้ 10 ตัว · ตัวละคร KIA ไม่นับ', 'Players can keep 5 characters · 10 once CM is unlocked · KIA characters do not count'),
-      filters: fdefs.map((d) => ({
+      // C.P.D. and Synth tabs only show for site admins (those Factions aren't open to players yet)
+      filters: fdefs.filter((d) => this.state.isAdmin || (d.id !== 'cpd' && d.id !== 'synth')).map((d) => ({
+        id: d.id,
         label: d.label,
         count: String(d.id === 'all' ? all.length : all.filter((c) => c.f === d.id).length),
         pressed: d.id === cur ? 'true' : 'false',
@@ -474,6 +476,6 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script src="../assets/beta-characters.js?v=7315e137"></script>
+<script src="../assets/beta-characters.js?v=aa5d0fe9"></script>
 </body>
 </html>

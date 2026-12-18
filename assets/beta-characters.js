@@ -67,8 +67,8 @@
       v.countLabel = alive + ' / ' + lim + L(' ตัวละคร', ' CHARACTERS') + (alive < list.length ? L(' (+' + (list.length - alive) + ' KIA)', ' (+' + (list.length - alive) + ' KIA)') : '');
       v.canNew = alive < lim; v.atLimit = !v.canNew;
       v.limitText = L('ครบ ' + lim + ' ตัวแล้ว', 'Limit of ' + lim + ' reached');
-      v.filters = v.filters.map((fl, i) => {
-        var id = ['all', 'shifter', 'norms', 'cpd', 'synth'][i];
+      v.filters = v.filters.map((fl) => {
+        var id = fl.id;
         return Object.assign({}, fl, { count: String(id === 'all' ? list.length : list.filter((c) => c.f === id).length) });
       });
       var seats = this.state.seats || [];
