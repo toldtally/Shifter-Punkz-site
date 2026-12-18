@@ -68,7 +68,7 @@
       v.canNew = alive < lim; v.atLimit = !v.canNew;
       v.limitText = L('ครบ ' + lim + ' ตัวแล้ว', 'Limit of ' + lim + ' reached');
       v.filters = v.filters.map((fl, i) => {
-        var id = ['all', 'shifter', 'norms', 'cpd'][i];
+        var id = ['all', 'shifter', 'norms', 'cpd', 'synth'][i];
         return Object.assign({}, fl, { count: String(id === 'all' ? list.length : list.filter((c) => c.f === id).length) });
       });
       var seats = this.state.seats || [];
