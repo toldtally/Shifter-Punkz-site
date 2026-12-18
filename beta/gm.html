@@ -561,12 +561,10 @@ html{scroll-behavior:smooth}
                       <textarea class="fld" rows="2" maxlength="400" aria-label="{{en.noteLabel}}" placeholder="{{t.encNotePh}}" onInput="{{en.onNote}}" style="width: 100%; resize: vertical; min-height: 44px; padding: 6px 8px; font-size: 12.5px; line-height: 1.5">{{en.note}}</textarea>
                       <!-- the NPC's status from the NPC page: CM only, never sent to players -->
                       <sc-if value="{{en.hasSt}}" hint-placeholder-val="{{ false }}">
-                        <dl style="margin: 0; padding-top: 6px; border-top: 1px dashed #2A2740; display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); gap: 3px 10px; font-size: 12px; line-height: 1.5">
-                          <sc-for list="{{en.rows}}" as="rw" hint-placeholder-count="3">
-                            <dt style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.06em; color: {{rw.lc}}; padding-top: 1px">{{rw.lk}}</dt>
-                            <dd style="margin: 0; min-width: 0; color: #D8D6E8; overflow-wrap: anywhere">{{rw.lv}}</dd>
-                            <dt style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.06em; color: {{rw.rc}}; padding-top: 1px">{{rw.rk}}</dt>
-                            <dd style="margin: 0; min-width: 0; color: #D8D6E8; overflow-wrap: anywhere">{{rw.rv}}</dd>
+                        <dl style="margin: 0; padding-top: 6px; border-top: 1px dashed #2A2740; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; font-size: 12px; line-height: 1.5">
+                          <sc-for list="{{en.items}}" as="it" hint-placeholder-count="5">
+                            <dt style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.06em; color: {{it.c}}; padding-top: 1px; white-space: nowrap">{{it.k}}</dt>
+                            <dd style="margin: 0; min-width: 0; color: #D8D6E8; overflow-wrap: anywhere">{{it.v}}</dd>
                           </sc-for>
                         </dl>
                         <dl style="margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 10px; font-size: 12px; line-height: 1.5">
@@ -1026,7 +1024,9 @@ class Component extends DCLogic {
         decOff: v <= 0, incOff: v >= max, decLabel: L('ลด ', 'Lower ') + k, incLabel: L('เพิ่ม ', 'Raise ') + k };
     };
     const abil = [['Force', 'force', '#FF3D6E'], ['Tactical', 'tactical', '#2EE6F0'], ['Trick', 'trick', '#C084FC'], ['Sense', 'sense', '#FFD400']].map((a) => ({ k: a[0], v: String(b1(a[1])), c: a[2] }));
-    return { abil: abil, rows: rows, stLines: ln, bars: [bar('IP', 'ipCur', '#FFFFFF', 10, 10, ' / 10')].concat(fk === 'shifter' ? [bar('WM', 'wmCur', '#C084FC', 10, 10, ' / 10')] : []).concat([bar('Slots', 'slots', '#FFD400', 99, fk === 'norms' ? 8 : 5, '')]) };
+    // one heading per line (encounter card): left column first, then right
+    const items = rows.map((r) => ({ k: r.lk, v: r.lv, c: r.lc })).concat(rows.map((r) => ({ k: r.rk, v: r.rv, c: r.rc }))).filter((x) => x.v);
+    return { abil: abil, rows: rows, items: items, stLines: ln, bars: [bar('IP', 'ipCur', '#FFFFFF', 10, 10, ' / 10')].concat(fk === 'shifter' ? [bar('WM', 'wmCur', '#C084FC', 10, 10, ' / 10')] : []).concat([bar('Slots', 'slots', '#FFD400', 99, fk === 'norms' ? 8 : 5, '')]) };
   }
   encDrop(id) { this.encSet((this.state.encounter || []).filter((x) => x.id !== id)); }
   encToggle(id, st) {
@@ -1273,7 +1273,7 @@ class Component extends DCLogic {
             dup: () => this.encDup(x), dupOff: enc.length >= 8, dupOp: enc.length >= 8 ? '0.4' : '1',
             dupLabel: L('เพิ่ม ' + (x.name || 'NPC') + ' อีก 1 ตัว (ลิ่วล้อ)', 'One more ' + (x.name || 'NPC') + ' (henchman)'),
             remove: () => this.encDrop(x.id), removeLabel: L('เอาออกจาก Encounter: ', 'Take out of the encounter: ') + (x.name || ''),
-            ...(() => { const n = all.find((y) => y.id === (x.npc || x.id)); return n ? Object.assign({ hasSt: true }, this.npcStatView(n, x.id !== (x.npc || x.id) ? x : null)) : { hasSt: false, stLines: [], bars: [], abil: [], rows: [] }; })(),
+            ...(() => { const n = all.find((y) => y.id === (x.npc || x.id)); return n ? Object.assign({ hasSt: true }, this.npcStatView(n, x.id !== (x.npc || x.id) ? x : null)) : { hasSt: false, stLines: [], bars: [], abil: [], rows: [], items: [] }; })(),
             note: (() => { const n = all.find((y) => y.id === (x.npc || x.id)) || {}, st = n.stat || {}; return x.id !== (x.npc || x.id) ? ((st.copies || {})[x.id] || {}).note || '' : st.encNote || ''; })(),
             noteLabel: L('โน้ตของ CM สำหรับ ', 'CM note for ') + (x.name || ''), onNote: (e) => this.encNote(x, e && e.target ? e.target.value : ''),
           })),
