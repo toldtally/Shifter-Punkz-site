@@ -12,7 +12,7 @@
     box.innerHTML = '';
     token = '';
     wid = window.turnstile.render(box, {
-      sitekey: SITEKEY, theme: 'dark', language: document.documentElement.lang === 'en' ? 'en' : 'th',
+      sitekey: SITEKEY, theme: 'dark', language: ({ en: 'en', ja: 'ja' })[document.documentElement.lang] || 'th',
       callback: function (t) { token = t; say(true); },
       'expired-callback': function () { token = ''; say(false); },
       'error-callback': function () { token = ''; say(false); }

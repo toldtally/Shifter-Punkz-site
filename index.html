@@ -191,9 +191,16 @@ html{scroll-behavior:smooth}
           </div>
         </sc-if>
       </div></sc-if>
-      <div role="group" aria-label="Language" style="display: flex; border: 1px solid #2EE6F0">
-        <button type="button" onClick="{{setTh}}" aria-pressed="{{thPressed}}" style="{{thStyle}}">TH</button>
-        <button type="button" onClick="{{setEn}}" aria-pressed="{{enPressed}}" style="{{enStyle}}">EN</button>
+      <!-- language picker: TH / EN / JA -->
+      <div data-lang-menu style="position: relative" onKeyDown="{{langKey}}">
+        <button type="button" onClick="{{toggleLang}}" aria-expanded="{{langExpanded}}" aria-controls="lang-menu" aria-label="{{langAria}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 64px; min-height: 40px; padding: 0 12px; border: 1px solid #2EE6F0; background: {{langBtnBg}}; color: #2EE6F0; cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500">{{langCode}}<svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true" style="{{langCaret}}"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg></button>
+        <sc-if value="{{langOpen}}" hint-placeholder-val="{{ false }}">
+          <div id="lang-menu" style="position: absolute; top: calc(100% + 4px); right: 0; z-index: 30; min-width: 156px; display: flex; flex-direction: column; padding: 4px 0; background: #151225; border: 1px solid #2EE6F0; border-top: 3px solid #2EE6F0; box-shadow: 0 12px 32px rgba(0,0,0,0.6), 0 0 24px rgba(46,230,240,0.15)">
+            <sc-for list="{{langList}}" as="lg" hint-placeholder-count="3">
+              <button type="button" lang="{{lg.code}}" onClick="{{lg.pick}}" aria-pressed="{{lg.on}}" style="{{lg.style}}"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; min-width: 22px; color: {{lg.codeColor}}">{{lg.short}}</span>{{lg.label}}</button>
+            </sc-for>
+          </div>
+        </sc-if>
       </div>
     </nav>
   </header>
@@ -439,13 +446,15 @@ html{scroll-behavior:smooth}
 </div>
 </template>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="assets/dc.js?v=66d54ba4"></script>
+<script src="assets/dc.js?v=5c42390f"></script>
 <script src="assets/sp.js?v=913b8beb"></script>
 <script>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { lang: 'th', gameOpen: false, seen: {} };
+    this.state = { lang: 'th', langs: ['th', 'en', 'ja'], langOpen: false, gameOpen: false, seen: {} };
+    // close the language picker on any click outside it
+    if (typeof document !== 'undefined') document.addEventListener('click', (e) => { if (this.state.langOpen && !(e.target.closest && e.target.closest('[data-lang-menu]'))) this.setState({ langOpen: false }); });
   }
   componentDidMount() {
     const all = { hub: 1, world: 1, fac: 1, shift: 1, chars: 1, board: 1, trpg: 1 };
@@ -476,8 +485,8 @@ class Component extends DCLogic {
       cls: o.isCpd ? (seen[k] ? 'cpd-play' : 'cpd-wait') : gl(k),
       d: ((base || 0.12) + i * 0.07).toFixed(2) + 's'
     }));
-    const th = this.state.lang !== 'en';
-    const L = (a, b) => (th ? a : b);
+    const th = this.state.lang === 'th' || !this.state.lang, ja = this.state.lang === 'ja';
+    const L = (a, b, c) => (ja ? (c != null ? c : b) : th ? a : b); // TH / EN / JA (JA falls back to EN)
     const on = 'min-width: 48px; min-height: 40px; border: 0; cursor: pointer; font-family: JetBrains Mono, monospace; font-size: 13px; font-weight: 500; background: #2EE6F0; color: #0B0A12';
     const off = 'min-width: 48px; min-height: 40px; border: 0; cursor: pointer; font-family: JetBrains Mono, monospace; font-size: 13px; font-weight: 500; background: transparent; color: #2EE6F0';
     const soon = '#9A97B0';
@@ -490,83 +499,94 @@ class Component extends DCLogic {
       toggleGame: () => this.setState({ gameOpen: !this.state.gameOpen }),
       closeGame: () => this.setState({ gameOpen: false }),
       gameMenu: [
-        { label: 'TRPG', href: 'trpg.html', accent: '#2EE6F0', sub: L('Shifter Punkz · TRPG', 'Shifter Punkz · TRPG') },
-        { label: 'DIGITAL', href: '#hub', accent: '#FFD400', sub: L('เกมดิจิทัล · เร็วๆ นี้', 'Digital game · Coming soon') },
-        { label: 'BOARDGAME', href: '#boardgame', accent: '#FFD400', sub: L('บอร์ดเกม · เร็วๆ นี้', 'Board game · Coming soon') }
+        { label: 'TRPG', href: 'trpg.html', accent: '#2EE6F0', sub: L('Shifter Punkz · TRPG', 'Shifter Punkz · TRPG', 'Shifter Punkz · TRPG') },
+        { label: 'DIGITAL', href: '#hub', accent: '#FFD400', sub: L('เกมดิจิทัล · เร็วๆ นี้', 'Digital game · Coming soon', 'デジタルゲーム · 近日公開') },
+        { label: 'BOARDGAME', href: '#boardgame', accent: '#FFD400', sub: L('บอร์ดเกม · เร็วๆ นี้', 'Board game · Coming soon', 'ボードゲーム · 近日公開') }
       ],
-      setTh: () => this.setState({ lang: 'th' }),
-      setEn: () => this.setState({ lang: 'en' }),
-      thPressed: th ? 'true' : 'false',
-      enPressed: th ? 'false' : 'true',
-      thStyle: th ? on : off,
-      enStyle: th ? off : on,
+      // language picker (TH / EN / JA)
+      langOpen: !!this.state.langOpen,
+      langExpanded: this.state.langOpen ? 'true' : 'false',
+      langAria: L('เลือกภาษา', 'Choose language', '言語を選択'),
+      langCode: (this.state.lang || 'th').toUpperCase(),
+      langBtnBg: this.state.langOpen ? 'rgba(46,230,240,0.12)' : 'transparent',
+      langCaret: this.state.langOpen ? 'transform: rotate(180deg)' : '',
+      toggleLang: () => this.setState({ langOpen: !this.state.langOpen }),
+      langKey: (e) => { if (e && e.key === 'Escape') this.setState({ langOpen: false }); },
+      langList: [['th', 'TH', 'ไทย'], ['en', 'EN', 'English'], ['ja', 'JA', '日本語']].map((x) => {
+        const on = (this.state.lang || 'th') === x[0];
+        return {
+          code: x[0], short: x[1], label: x[2], on: on ? 'true' : 'false', codeColor: on ? '#0B0A12' : '#8C88A6',
+          pick: () => this.setState({ lang: x[0], langOpen: false }),
+          style: 'display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 14px; border: 0; cursor: pointer; text-align: left; font-family: Chakra Petch, IBM Plex Sans Thai, sans-serif; font-size: 14px; font-weight: 600; ' + (on ? 'background: #2EE6F0; color: #0B0A12' : 'background: transparent; color: #D8D6E8')
+        };
+      }),
       t: {
-        advisory: L('ประกาศ C.P.D. // ระดับรังสีคอสมิค: สูง // หลีกเลี่ยงพื้นที่ EXTINCTED ZONE', 'C.P.D. ADVISORY // COSMIC RADIATION: ELEVATED // AVOID ALL EXTINCTED ZONES'),
-        navWorld: L('โลก', 'WORLD'),
-        navLogin: L('เข้าสู่ระบบ', 'LOG IN'),
-        navFactions: L('ฝ่าย', 'FACTIONS'),
-        heroSub: L('เมื่อคลื่นรังสีคอสมิคพัดผ่านโลก ชีวิตต้องปรับเปลี่ยนเพื่อเอาตัวรอด อำนาจถูกแบ่งแยกด้วยชนชั้น และพลังคอสมิคต้องแลกมาด้วยความเป็นมนุษย์', 'When a wave of cosmic radiation swept over Earth, life had to change to survive, power split along class lines, and cosmic power came at the price of being human.'),
-        ctaWorld: L('สำรวจโลก', 'EXPLORE THE WORLD'),
-        ctaTrpg: L('เริ่มเล่น TRPG', 'PLAY THE TRPG'),
-        keyArt: L('[ FULL-BLEED KEY ART ]\nภาพหลักคลุมเต็ม section', '[ FULL-BLEED KEY ART ]\nHero image'),
-        seriesSoon: L('ซีรีส์แอนิเมชันเรื่องแรกของจักรวาล Shifter Punkz กำลังอยู่ระหว่างการผลิต ติดตามการเปิดตัวได้เร็วๆ นี้', 'The first animated series in the Shifter Punkz universe is in production. Stay tuned for the reveal.'),
-        trpgPitch: L('เกมเล่นตามบทบาทบนโต๊ะในจักรวาล Shifter Punkz รับบทเป็น Shifter, Norms หรือ C.P.D. แล้วเอาตัวรอดในกรุงเทพฯ ปี 26xx ตอนนี้เปิดให้ลอง playtest แล้ว พร้อมเครื่องมือออนไลน์สำหรับผู้เล่นและ CM', 'A tabletop roleplaying game set in the Shifter Punkz universe. Play a Shifter, a Norm or a C.P.D. agent and survive Bangkok, 26xx. Playtesting is open now, with online tools for players and CMs.'),
-        trpgGo: L('อ่านกฎและ Lore →', 'Read the rules & lore →'),
-        ctaChar: L('สร้างตัวละคร', 'Create a character'),
-        boardSoon: L('บอร์ดเกมจากจักรวาล Shifter Punkz กำลังอยู่ระหว่างการพัฒนา ชวนเพื่อนมานั่งล้อมโต๊ะ แล้วออกไปลุยบนถนนของเมืองนี้ด้วยกัน ติดตามการเปิดตัวได้เร็วๆ นี้', 'A Shifter Punkz board game is in development. Gather your crew around the table and take to the streets of this city together. Watch for the reveal.'),
-        boardLocked: L('กล่องเกมยังถูกปิดผนึก', 'The box is still sealed.'),
-        seriesLocked: L('ข้อมูลตัวละครยังไม่เปิดเผย', 'Character files are still sealed.'),
-        hubTitle: L('จักรวาลเดียว หลายรูปแบบ', 'One universe, every format'),
-        hubSub: L('ติดตามเรื่องราวของ Shifter Punkz ผ่านแอนิเมชัน TRPG เกมดิจิทัล และบอร์ดเกม', 'Follow Shifter Punkz across animation, TRPG, digital games and board games.'),
-        worldTitle: L('พ.ศ. 26xx: รังสีที่เปลี่ยนมนุษย์', '26xx B.E.: The radiation that changed humanity'),
-        worldP1: L('รังสีคอสมิคกลายเป็นพลังงานทดแทนมหาศาลที่ขับเคลื่อนเมือง แต่ในความลับ นักลงทุนโรงพยาบาลเอกชนบีบบังคับนักวิทยาศาสตร์ให้ทดลองฝังรังสีนี้ในตัวผู้ป่วยไร้ญาติ', 'Cosmic radiation became a vast new energy source powering the city. In secret, a private-hospital investor forced a scientist to implant it into patients no one would miss.'),
-        worldP2: L('ผู้รอดชีวิตจากการทดลองควบคุมพลังคอสมิคได้ จึงถูกเรียกว่า Shifter เมื่อจำนวนเพิ่มขึ้น สังคมเริ่มมองพวกเขาเป็นตัวประหลาด รัฐบาลจึงก่อตั้ง C.P.D. ขึ้นมาปราบปราม', 'The survivors could control cosmic power and were named Shifters. As their numbers grew, society branded them freaks, and the government founded the C.P.D. to contain them.'),
-        zone: L('พื้นที่ที่ถูกรังสีทำลายสิ้นเชิง คนธรรมดาที่รับรังสีมากเกินไปอาจผิวละลายหรือเห็นภาพหลอน ส่วน Shifter เสี่ยงเข้าสู่สภาวะ Cosmic Outburst', 'Land wholly destroyed by radiation. Ordinary people exposed too long risk melting skin and hallucinations; Shifters risk a Cosmic Outburst.'),
-        factionTitle: L('ใครคือผู้ล่า ใครคือเหยื่อ', 'Who hunts, and who is hunted'),
-        outlaws: L('กลุ่มนอกกฎหมาย //', 'OUTLAW SYNDICATES //'),
-        shiftTitle: L('8 สายพลัง Shifter', 'The 8 Shifter types'),
-        shiftSub: L('พลังคอสมิคกัดกินผู้ใช้ทุกครั้งที่ใช้เกินขีดจำกัด', 'Every Shifter power eats at its user when pushed past the limit.'),
-        backTop: L('กลับด้านบน', 'BACK TO TOP'),
-        kofiP1: L('Shifter Punkz เป็นโปรเจกต์อิสระของ Rollaholic Games ทุกแก้วกาแฟที่เลี้ยงเราผ่าน Ko-fi ช่วยให้แอนิเมชัน TRPG บอร์ดเกม และเครื่องมือออนไลน์บนเว็บนี้เดินหน้าต่อได้', 'Shifter Punkz is an independent project by Rollaholic Games. Every coffee you buy us on Ko-fi keeps the animation, the TRPG, the board game and the online tools on this site moving.'),
-        kofiP2: L('ในเมืองที่พลังงานคือทุกอย่าง กาแฟของคุณคือเชื้อเพลิงของเรา', 'In a city where energy is everything, your coffee is our fuel.'),
-        kofiBtn: L('เลี้ยงกาแฟเราที่ Ko-fi', 'Buy us a coffee on Ko-fi'), kofiArt: L('ป้ายนีออนรูปแก้วกาแฟ กลางเมืองกรุงเทพฯ ยามค่ำคืน', 'A neon coffee-cup sign in night-time Bangkok'),
-        contact: L('ติดต่อเรา', 'CONTACT US'), support: L('สนับสนุนเรา', 'SUPPORT US')
+        advisory: L('ประกาศ C.P.D. // ระดับรังสีคอสมิค: สูง // หลีกเลี่ยงพื้นที่ EXTINCTED ZONE', 'C.P.D. ADVISORY // COSMIC RADIATION: ELEVATED // AVOID ALL EXTINCTED ZONES', 'C.P.D. 警報 // コズミック放射線：上昇中 // すべてのエクスティンクトゾーンに近づかないこと'),
+        navWorld: L('โลก', 'WORLD', 'ワールド'),
+        navLogin: L('เข้าสู่ระบบ', 'LOG IN', 'ログイン'),
+        navFactions: L('ฝ่าย', 'FACTIONS', 'ファクション'),
+        heroSub: L('เมื่อคลื่นรังสีคอสมิคพัดผ่านโลก ชีวิตต้องปรับเปลี่ยนเพื่อเอาตัวรอด อำนาจถูกแบ่งแยกด้วยชนชั้น และพลังคอสมิคต้องแลกมาด้วยความเป็นมนุษย์', 'When a wave of cosmic radiation swept over Earth, life had to change to survive, power split along class lines, and cosmic power came at the price of being human.', 'コズミック放射線の波が地球を覆ったとき、生き残るために生命は変わらざるを得なかった。権力は階級で分かれ、コズミックの力は人間であることと引き換えになった。'),
+        ctaWorld: L('สำรวจโลก', 'EXPLORE THE WORLD', '世界を探索する'),
+        ctaTrpg: L('เริ่มเล่น TRPG', 'PLAY THE TRPG', 'TRPGをプレイ'),
+        keyArt: L('[ FULL-BLEED KEY ART ]\nภาพหลักคลุมเต็ม section', '[ FULL-BLEED KEY ART ]\nHero image', '[ フルブリード キーアート ]\nヒーロー画像'),
+        seriesSoon: L('ซีรีส์แอนิเมชันเรื่องแรกของจักรวาล Shifter Punkz กำลังอยู่ระหว่างการผลิต ติดตามการเปิดตัวได้เร็วๆ นี้', 'The first animated series in the Shifter Punkz universe is in production. Stay tuned for the reveal.', 'Shifter Punkz ユニバース初のアニメシリーズを制作中。発表をお楽しみに。'),
+        trpgPitch: L('เกมเล่นตามบทบาทบนโต๊ะในจักรวาล Shifter Punkz รับบทเป็น Shifter, Norms หรือ C.P.D. แล้วเอาตัวรอดในกรุงเทพฯ ปี 26xx ตอนนี้เปิดให้ลอง playtest แล้ว พร้อมเครื่องมือออนไลน์สำหรับผู้เล่นและ CM', 'A tabletop roleplaying game set in the Shifter Punkz universe. Play a Shifter, a Norm or a C.P.D. agent and survive Bangkok, 26xx. Playtesting is open now, with online tools for players and CMs.', 'Shifter Punkz ユニバースを舞台にしたテーブルトークRPG。シフター、ノーム、またはC.P.D.エージェントとなり、26xx年のバンコクを生き抜こう。現在プレイテスト公開中。プレイヤーとCM向けのオンラインツールも用意しています。'),
+        trpgGo: L('อ่านกฎและ Lore →', 'Read the rules & lore →', 'ルールと世界観を読む →'),
+        ctaChar: L('สร้างตัวละคร', 'Create a character', 'キャラクターを作成'),
+        boardSoon: L('บอร์ดเกมจากจักรวาล Shifter Punkz กำลังอยู่ระหว่างการพัฒนา ชวนเพื่อนมานั่งล้อมโต๊ะ แล้วออกไปลุยบนถนนของเมืองนี้ด้วยกัน ติดตามการเปิดตัวได้เร็วๆ นี้', 'A Shifter Punkz board game is in development. Gather your crew around the table and take to the streets of this city together. Watch for the reveal.', 'Shifter Punkz のボードゲームを開発中。仲間をテーブルに集めて、この街の通りへ一緒に繰り出そう。発表をお楽しみに。'),
+        boardLocked: L('กล่องเกมยังถูกปิดผนึก', 'The box is still sealed.', '箱はまだ開封されていない。'),
+        seriesLocked: L('ข้อมูลตัวละครยังไม่เปิดเผย', 'Character files are still sealed.', 'キャラクターファイルはまだ封印されている。'),
+        hubTitle: L('จักรวาลเดียว หลายรูปแบบ', 'One universe, every format', 'ひとつのユニバース、あらゆるフォーマット'),
+        hubSub: L('ติดตามเรื่องราวของ Shifter Punkz ผ่านแอนิเมชัน TRPG เกมดิจิทัล และบอร์ดเกม', 'Follow Shifter Punkz across animation, TRPG, digital games and board games.', 'アニメ、TRPG、デジタルゲーム、ボードゲームで Shifter Punkz を追いかけよう。'),
+        worldTitle: L('พ.ศ. 26xx: รังสีที่เปลี่ยนมนุษย์', '26xx B.E.: The radiation that changed humanity', '仏暦26xx年：人類を変えた放射線'),
+        worldP1: L('รังสีคอสมิคกลายเป็นพลังงานทดแทนมหาศาลที่ขับเคลื่อนเมือง แต่ในความลับ นักลงทุนโรงพยาบาลเอกชนบีบบังคับนักวิทยาศาสตร์ให้ทดลองฝังรังสีนี้ในตัวผู้ป่วยไร้ญาติ', 'Cosmic radiation became a vast new energy source powering the city. In secret, a private-hospital investor forced a scientist to implant it into patients no one would miss.', 'コズミック放射線は街を動かす巨大な新エネルギー源となった。その裏で、ある私立病院の投資家が科学者に命じ、誰にも惜しまれない患者たちにそれを移植させた。'),
+        worldP2: L('ผู้รอดชีวิตจากการทดลองควบคุมพลังคอสมิคได้ จึงถูกเรียกว่า Shifter เมื่อจำนวนเพิ่มขึ้น สังคมเริ่มมองพวกเขาเป็นตัวประหลาด รัฐบาลจึงก่อตั้ง C.P.D. ขึ้นมาปราบปราม', 'The survivors could control cosmic power and were named Shifters. As their numbers grew, society branded them freaks, and the government founded the C.P.D. to contain them.', '生き延びた者たちはコズミックの力を操れるようになり、シフターと呼ばれた。その数が増えると社会は彼らを化け物と烙印し、政府は彼らを封じ込めるためにC.P.D.を設立した。'),
+        zone: L('พื้นที่ที่ถูกรังสีทำลายสิ้นเชิง คนธรรมดาที่รับรังสีมากเกินไปอาจผิวละลายหรือเห็นภาพหลอน ส่วน Shifter เสี่ยงเข้าสู่สภาวะ Cosmic Outburst', 'Land wholly destroyed by radiation. Ordinary people exposed too long risk melting skin and hallucinations; Shifters risk a Cosmic Outburst.', '放射線で完全に破壊された土地。長く曝された普通の人は皮膚が溶け、幻覚を見る危険がある。シフターはコズミック・アウトバーストの危険がある。'),
+        factionTitle: L('ใครคือผู้ล่า ใครคือเหยื่อ', 'Who hunts, and who is hunted', '狩る者と、狩られる者'),
+        outlaws: L('กลุ่มนอกกฎหมาย //', 'OUTLAW SYNDICATES //', 'アウトロー・シンジケート //'),
+        shiftTitle: L('8 สายพลัง Shifter', 'The 8 Shifter types', '8つのシフタータイプ'),
+        shiftSub: L('พลังคอสมิคกัดกินผู้ใช้ทุกครั้งที่ใช้เกินขีดจำกัด', 'Every Shifter power eats at its user when pushed past the limit.', 'シフターの力はどれも、限界を超えて使えば使い手自身を蝕む。'),
+        backTop: L('กลับด้านบน', 'BACK TO TOP', 'トップへ戻る'),
+        kofiP1: L('Shifter Punkz เป็นโปรเจกต์อิสระของ Rollaholic Games ทุกแก้วกาแฟที่เลี้ยงเราผ่าน Ko-fi ช่วยให้แอนิเมชัน TRPG บอร์ดเกม และเครื่องมือออนไลน์บนเว็บนี้เดินหน้าต่อได้', 'Shifter Punkz is an independent project by Rollaholic Games. Every coffee you buy us on Ko-fi keeps the animation, the TRPG, the board game and the online tools on this site moving.', 'Shifter Punkz は Rollaholic Games によるインディープロジェクトです。Ko-fi でおごってもらうコーヒー一杯一杯が、アニメ、TRPG、ボードゲーム、そしてこのサイトのオンラインツールを前へ進めます。'),
+        kofiP2: L('ในเมืองที่พลังงานคือทุกอย่าง กาแฟของคุณคือเชื้อเพลิงของเรา', 'In a city where energy is everything, your coffee is our fuel.', 'エネルギーがすべての街で、あなたのコーヒーが私たちの燃料になる。'),
+        kofiBtn: L('เลี้ยงกาแฟเราที่ Ko-fi', 'Buy us a coffee on Ko-fi', 'Ko-fi でコーヒーをおごる'), kofiArt: L('ป้ายนีออนรูปแก้วกาแฟ กลางเมืองกรุงเทพฯ ยามค่ำคืน', 'A neon coffee-cup sign in night-time Bangkok', '夜のバンコクに光るネオンのコーヒーカップ看板'),
+        contact: L('ติดต่อเรา', 'CONTACT US', 'お問い合わせ'), support: L('สนับสนุนเรา', 'SUPPORT US', 'サポートする')
       },
       media: [
-        { kind: 'ANIMATION', accent: '#FF2E88', status: L('เร็วๆ นี้', 'COMING SOON'), statusColor: soon, thumb: '[ CLASSIFIED ]', title: L('[ ซีรีส์แอนิเมชัน ]', '[ Animated series ]'), desc: L('ซีรีส์แอนิเมชันเรื่องแรกของจักรวาล Shifter Punkz รายละเอียดจะประกาศเร็วๆ นี้', 'The first animated series in the Shifter Punkz universe. Details coming soon.'), cta: L('ติดตาม', 'FOLLOW'), href: '#hub' },
-        { kind: 'TRPG', accent: '#2EE6F0', status: L('เพลย์เทสต์', 'PLAYTESTING'), statusColor: '#2EE6F0', thumb: '[ RULEBOOK COVER ]', title: 'Shifter Punkz TRPG', desc: L('ระบบ D8 Dice Pool เล่นเป็น Shifter, Norms หรือ C.P.D. ใช้ Advance pts, Surge Energy และ Cosmic Dice พลิกสถานการณ์', 'A D8 dice-pool system. Play a Shifter, a Norm or a C.P.D. agent, and bend fate with Advance pts, Surge Energy and Cosmic Dice.'), cta: L('อ่านกฎ', 'READ THE RULES'), href: 'trpg.html' },
-        { kind: 'DIGITAL GAME', accent: '#FFD400', status: L('เร็วๆ นี้', 'COMING SOON'), statusColor: soon, thumb: '[ GAME KEY ART ]', title: '[ ชื่อเกม ]', desc: L('[ คำอธิบายเกมดิจิทัล ]', '[ Digital game description ]'), cta: L('ติดตาม', 'FOLLOW'), href: '#hub' },
-        { kind: 'BOARDGAME', accent: '#FFD400', status: L('เร็วๆ นี้', 'COMING SOON'), statusColor: soon, thumb: '[ BOX ART ]', title: '[ ชื่อบอร์ดเกม ]', desc: L('[ คำอธิบายบอร์ดเกม ]', '[ Board game description ]'), cta: L('ติดตาม', 'FOLLOW'), href: '#hub' }
+        { kind: 'ANIMATION', accent: '#FF2E88', status: L('เร็วๆ นี้', 'COMING SOON', '近日公開'), statusColor: soon, thumb: '[ CLASSIFIED ]', title: L('[ ซีรีส์แอนิเมชัน ]', '[ Animated series ]', '[ アニメシリーズ ]'), desc: L('ซีรีส์แอนิเมชันเรื่องแรกของจักรวาล Shifter Punkz รายละเอียดจะประกาศเร็วๆ นี้', 'The first animated series in the Shifter Punkz universe. Details coming soon.', 'Shifter Punkz ユニバース初のアニメシリーズ。詳細は近日公開。'), cta: L('ติดตาม', 'FOLLOW', 'フォロー'), href: '#hub' },
+        { kind: 'TRPG', accent: '#2EE6F0', status: L('เพลย์เทสต์', 'PLAYTESTING', 'プレイテスト中'), statusColor: '#2EE6F0', thumb: '[ RULEBOOK COVER ]', title: 'Shifter Punkz TRPG', desc: L('ระบบ D8 Dice Pool เล่นเป็น Shifter, Norms หรือ C.P.D. ใช้ Advance pts, Surge Energy และ Cosmic Dice พลิกสถานการณ์', 'A D8 dice-pool system. Play a Shifter, a Norm or a C.P.D. agent, and bend fate with Advance pts, Surge Energy and Cosmic Dice.', 'D8ダイスプール・システム。シフター、ノーム、またはC.P.D.エージェントとなり、アドバンスポイント、サージエナジー、コズミックダイスで運命をねじ曲げよう。'), cta: L('อ่านกฎ', 'READ THE RULES', 'ルールを読む'), href: 'trpg.html' },
+        { kind: 'DIGITAL GAME', accent: '#FFD400', status: L('เร็วๆ นี้', 'COMING SOON', '近日公開'), statusColor: soon, thumb: '[ GAME KEY ART ]', title: L('[ ชื่อเกม ]', '[ Game title ]', '[ ゲームタイトル ]'), desc: L('[ คำอธิบายเกมดิจิทัล ]', '[ Digital game description ]', '[ デジタルゲームの説明 ]'), cta: L('ติดตาม', 'FOLLOW', 'フォロー'), href: '#hub' },
+        { kind: 'BOARDGAME', accent: '#FFD400', status: L('เร็วๆ นี้', 'COMING SOON', '近日公開'), statusColor: soon, thumb: '[ BOX ART ]', title: L('[ ชื่อบอร์ดเกม ]', '[ Board game title ]', '[ ボードゲームタイトル ]'), desc: L('[ คำอธิบายบอร์ดเกม ]', '[ Board game description ]', '[ ボードゲームの説明 ]'), cta: L('ติดตาม', 'FOLLOW', 'フォロー'), href: '#hub' }
       ],
       timeline: [
-        { step: 'PHASE 01', title: L('คลื่นรังสีคอสมิค', 'The cosmic wave'), desc: L('รังสีปนเปื้อนโลก ผู้คนป่วยด้วยมะเร็งไร้สาเหตุและอาการคลุ้มคลั่ง', 'Radiation contaminates Earth; people fall to unexplained cancers and madness.') },
-        { step: 'PHASE 02', title: L('พลังงานทดแทน', 'A new energy'), desc: L('นักวิทยาศาสตร์ค้นพบว่ารังสีเพียงเล็กน้อยให้พลังงานมหาศาล', 'A scientist finds a trace of radiation yields enormous power.') },
-        { step: 'PHASE 03', title: L('การทดลองลับ', 'The secret trials'), desc: L('ผู้ป่วยไร้บ้านและติดเตียงถูกใช้เป็นหนูทดลองหลายสิบชีวิต', 'Dozens of homeless and bedridden patients become test subjects.') },
-        { step: 'PHASE 04', title: L('กำเนิด Shifter และ C.P.D.', 'Shifters and the C.P.D.'), desc: L('ผู้รอดชีวิตมีลูกหลาน Shifter เพิ่มขึ้น รัฐตอบโต้ด้วยการตั้ง C.P.D.', 'Survivors have Shifter children; the state answers with the C.P.D.') }
+        { step: 'PHASE 01', title: L('คลื่นรังสีคอสมิค', 'The cosmic wave', 'コズミックの波'), desc: L('รังสีปนเปื้อนโลก ผู้คนป่วยด้วยมะเร็งไร้สาเหตุและอาการคลุ้มคลั่ง', 'Radiation contaminates Earth; people fall to unexplained cancers and madness.', '放射線が地球を汚染し、人々は原因不明のがんや狂気に倒れていく。') },
+        { step: 'PHASE 02', title: L('พลังงานทดแทน', 'A new energy', '新たなエネルギー'), desc: L('นักวิทยาศาสตร์ค้นพบว่ารังสีเพียงเล็กน้อยให้พลังงานมหาศาล', 'A scientist finds a trace of radiation yields enormous power.', 'ある科学者が、微量の放射線から莫大な力が得られることを発見する。') },
+        { step: 'PHASE 03', title: L('การทดลองลับ', 'The secret trials', '秘密の実験'), desc: L('ผู้ป่วยไร้บ้านและติดเตียงถูกใช้เป็นหนูทดลองหลายสิบชีวิต', 'Dozens of homeless and bedridden patients become test subjects.', '数十人のホームレスや寝たきりの患者が被験者にされる。') },
+        { step: 'PHASE 04', title: L('กำเนิด Shifter และ C.P.D.', 'Shifters and the C.P.D.', 'シフターとC.P.D.'), desc: L('ผู้รอดชีวิตมีลูกหลาน Shifter เพิ่มขึ้น รัฐตอบโต้ด้วยการตั้ง C.P.D.', 'Survivors have Shifter children; the state answers with the C.P.D.', '生存者からシフターの子が生まれ、国家はC.P.D.で応える。') }
       ],
       factions: [
-        { tag: 'SHIFTER', accent: '#2EE6F0', name: 'Shifter', desc: L('มนุษย์ผู้มีพลังมิติคอสมิค ถูกผู้มีอิทธิพลไล่ล่าเพื่อเป็นอาวุธและ “แบตเตอรี่มนุษย์” และพลังจะกัดกินพวกเขาทุกครั้งที่ใช้เกินตัว', 'Humans wielding cosmic dimensional power, hunted by power brokers as weapons and “human batteries”, and eaten away by their own power when they overreach.') },
-        { tag: 'NORMS', accent: '#FF2E88', name: 'Punkz', desc: L('คนธรรมดาไร้พลัง ที่นำเทคโนคอสมิคที่ขโมยหรือเก็บได้มาสร้าง Gadget ให้มีพลังเทียบเคียง Shifter', 'Powerless ordinary people who build gadgets from stolen or scavenged cosmic tech to rival a Shifter.') },
-        { tag: 'AUTHORITY', accent: '#FFD400', isCpd: true, name: 'C.P.D.', desc: L('Cosmic Protection Department มองว่า Shifter คือผู้ป่วยที่ต้องได้รับการบำบัด มีหน่วยหลัก 4 Division: Aegis Containment, Infiltrater Investigation, Black Iris Observations และ Re-Genesis Research & Rehab', 'The Cosmic Protection Department sees Shifters as patients in need of treatment. Its four main Divisions: Aegis Containment, Infiltrater Investigation, Black Iris Observations and Re-Genesis Research & Rehab.') }
+        { tag: 'SHIFTER', accent: '#2EE6F0', name: 'Shifter', desc: L('มนุษย์ผู้มีพลังมิติคอสมิค ถูกผู้มีอิทธิพลไล่ล่าเพื่อเป็นอาวุธและ “แบตเตอรี่มนุษย์” และพลังจะกัดกินพวกเขาทุกครั้งที่ใช้เกินตัว', 'Humans wielding cosmic dimensional power, hunted by power brokers as weapons and “human batteries”, and eaten away by their own power when they overreach.', 'コズミック次元の力を操る人間。有力者に兵器や「人間バッテリー」として狙われ、力を使いすぎれば自らの力に蝕まれる。') },
+        { tag: 'NORMS', accent: '#FF2E88', name: 'Punkz', desc: L('คนธรรมดาไร้พลัง ที่นำเทคโนคอสมิคที่ขโมยหรือเก็บได้มาสร้าง Gadget ให้มีพลังเทียบเคียง Shifter', 'Powerless ordinary people who build gadgets from stolen or scavenged cosmic tech to rival a Shifter.', '力を持たない普通の人々。盗んだり拾い集めたりしたコズミックテックでガジェットを作り、シフターに対抗する。') },
+        { tag: 'AUTHORITY', accent: '#FFD400', isCpd: true, name: 'C.P.D.', desc: L('Cosmic Protection Department มองว่า Shifter คือผู้ป่วยที่ต้องได้รับการบำบัด มีหน่วยหลัก 4 Division: Aegis Containment, Infiltrater Investigation, Black Iris Observations และ Re-Genesis Research & Rehab', 'The Cosmic Protection Department sees Shifters as patients in need of treatment. Its four main Divisions: Aegis Containment, Infiltrater Investigation, Black Iris Observations and Re-Genesis Research & Rehab.', 'コズミック保護局（C.P.D.）は、シフターを治療が必要な患者とみなす。主なディビジョンは4つ：イージス封じ込め、インフィルトレーター捜査、ブラックアイリス監視、そしてリ・ジェネシス研究・更生。') }
       ],
       syndicates: [ { name: 'Apex Cybernetics' }, { name: 'Golden Crown' }, { name: 'Ironhide' }, { name: 'Eclipse Phantom' }, { name: 'Rust & Relics' } ],
       shifters: [
-        { code: 'TYPE-01 // FORCE', name: 'Shape', desc: L('เปลี่ยนรูปร่างและสภาพร่างกาย', 'Reshapes the body and its form.') },
-        { code: 'TYPE-02 // FORCE', name: 'Heat', desc: L('ควบคุมความร้อนและความเย็น', 'Controls heat and cold.') },
-        { code: 'TYPE-03 // TACTICAL', name: 'Energy', desc: L('ควบคุมพลังงานรอบตัว', 'Controls the energy around you.') },
-        { code: 'TYPE-04 // TACTICAL', name: 'Velocity', desc: L('เร่งหรือหน่วงความเร็วและเวลา', 'Speeds up or slows down motion and time.') },
-        { code: 'TYPE-05 // TRICK', name: 'Space', desc: L('บิดพื้นที่และตำแหน่ง', 'Bends space and position.') },
-        { code: 'TYPE-06 // TRICK', name: 'Impulse', desc: L('เล่นกับจิตใจและความรู้สึก', 'Plays with minds and feelings.') },
-        { code: 'TYPE-07 // SENSE', name: 'Entropy', desc: L('ย้อนสภาพและความเสื่อม', 'Rewinds state and decay.') },
-        { code: 'TYPE-08 // SENSE', name: 'Density', desc: L('เปลี่ยนน้ำหนักและความหนาแน่น', 'Changes weight and density.') }
+        { code: 'TYPE-01 // FORCE', name: 'Shape', desc: L('เปลี่ยนรูปร่างและสภาพร่างกาย', 'Reshapes the body and its form.', '肉体とその形を作り変える。') },
+        { code: 'TYPE-02 // FORCE', name: 'Heat', desc: L('ควบคุมความร้อนและความเย็น', 'Controls heat and cold.', '熱と冷気を操る。') },
+        { code: 'TYPE-03 // TACTICAL', name: 'Energy', desc: L('ควบคุมพลังงานรอบตัว', 'Controls the energy around you.', '周囲のエネルギーを操る。') },
+        { code: 'TYPE-04 // TACTICAL', name: 'Velocity', desc: L('เร่งหรือหน่วงความเร็วและเวลา', 'Speeds up or slows down motion and time.', '動きと時間を加速・減速させる。') },
+        { code: 'TYPE-05 // TRICK', name: 'Space', desc: L('บิดพื้นที่และตำแหน่ง', 'Bends space and position.', '空間と位置をねじ曲げる。') },
+        { code: 'TYPE-06 // TRICK', name: 'Impulse', desc: L('เล่นกับจิตใจและความรู้สึก', 'Plays with minds and feelings.', '心と感情をもてあそぶ。') },
+        { code: 'TYPE-07 // SENSE', name: 'Entropy', desc: L('ย้อนสภาพและความเสื่อม', 'Rewinds state and decay.', '状態と劣化を巻き戻す。') },
+        { code: 'TYPE-08 // SENSE', name: 'Density', desc: L('เปลี่ยนน้ำหนักและความหนาแน่น', 'Changes weight and density.', '重さと密度を変える。') }
       ],
       chars: [],
     };
     out.trpgFeatures = [
-      { code: 'TOOL-01', title: L('ใบตัวละครออนไลน์', 'Online character sheet'), desc: L('สร้างและเก็บตัวละครไว้ในบัญชี คำนวณค่าต่างๆ ให้อัตโนมัติ เปิดต่อได้จากทุกเครื่อง', 'Build and keep characters in your account. The math is done for you, on any device.') },
-      { code: 'TOOL-02', title: L('เข้าร่วม session', 'Join a session'), desc: L('กรอกรหัสเชิญ SP-XXXX จาก CM แล้วตัวละครก็พร้อมลงเล่นทันที', 'Enter your CM\'s SP-XXXX invite code and your character is at the table.') },
-      { code: 'TOOL-03', title: 'CM Monitor', desc: L('CM เห็นค่าพลังและเหตุการณ์ของทุกคนแบบเรียลไทม์ จัดลำดับเทิร์น และจดบันทึกเนื้อเรื่องของแคมเปญ', 'Your CM sees everyone\'s stats and moves live, runs the turn order and keeps the campaign log.') },
-      { code: 'TOOL-04', title: 'BGM BOT', desc: L('เพลงประกอบและเสียงบรรยากาศที่ CM เลือก ดังพร้อมกันในเครื่องของผู้เล่นทุกคน', 'Music and ambience picked by the CM, playing on every player\'s device at once.') }
+      { code: 'TOOL-01', title: L('ใบตัวละครออนไลน์', 'Online character sheet', 'オンラインキャラクターシート'), desc: L('สร้างและเก็บตัวละครไว้ในบัญชี คำนวณค่าต่างๆ ให้อัตโนมัติ เปิดต่อได้จากทุกเครื่อง', 'Build and keep characters in your account. The math is done for you, on any device.', 'アカウントにキャラクターを作成・保存。計算は自動、どの端末からでも。') },
+      { code: 'TOOL-02', title: L('เข้าร่วม session', 'Join a session', 'セッションに参加'), desc: L('กรอกรหัสเชิญ SP-XXXX จาก CM แล้วตัวละครก็พร้อมลงเล่นทันที', 'Enter your CM\'s SP-XXXX invite code and your character is at the table.', 'CMから受け取った SP-XXXX の招待コードを入力すれば、あなたのキャラクターが卓につく。') },
+      { code: 'TOOL-03', title: 'CM Monitor', desc: L('CM เห็นค่าพลังและเหตุการณ์ของทุกคนแบบเรียลไทม์ จัดลำดับเทิร์น และจดบันทึกเนื้อเรื่องของแคมเปญ', 'Your CM sees everyone\'s stats and moves live, runs the turn order and keeps the campaign log.', 'CMは全員のステータスと行動をリアルタイムで確認し、手番を回し、キャンペーンログを記録できる。') },
+      { code: 'TOOL-04', title: 'BGM BOT', desc: L('เพลงประกอบและเสียงบรรยากาศที่ CM เลือก ดังพร้อมกันในเครื่องของผู้เล่นทุกคน', 'Music and ambience picked by the CM, playing on every player\'s device at once.', 'CMが選んだ音楽と環境音が、全プレイヤーの端末で同時に流れる。') }
     ];
     out.media = stag(out.media, 'hub').map((m, i) => {
       const locked = m.kind !== 'TRPG';
@@ -581,6 +601,6 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script src="assets/session-nav.js?v=3357c418"></script>
+<script src="assets/session-nav.js?v=f5b18536"></script>
 </body>
 </html>

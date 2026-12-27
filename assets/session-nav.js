@@ -39,7 +39,8 @@
 
     renderVals() {
       var v = super.renderVals();
-      var th = this.state.lang !== 'en';
+      var th = this.state.lang === 'th' || !this.state.lang, ja = this.state.lang === 'ja';
+      var L = function (a, b, c) { return ja ? c : th ? a : b; }; // TH / EN / JA
       var u = this.state.spUser;
       v.spSignedIn = !!u;
       if (v.books) {
@@ -49,8 +50,8 @@
           return Object.assign({}, bk, {
             dlColor: owns ? '#4ADE80' : '#FFD400',
             dlText: owns
-              ? (th ? 'ไฟล์ One-Shot กำลังเตรียมอยู่ จะเปิดให้ดาวน์โหลดที่นี่เร็วๆ นี้' : 'The One-Shot files are being prepared. Downloads open here soon.')
-              : (th ? '🔒 เปิดให้ดาวน์โหลดฟรีสำหรับผู้ที่ซื้อหนังสือแล้วเท่านั้น' : '🔒 Free download for book owners only.') + (u ? (th ? ' ลงทะเบียนรหัสหนังสือได้ที่หน้าตั้งค่าบัญชี' : ' Register your book code in Settings.') : (th ? ' เข้าสู่ระบบแล้วลงทะเบียนรหัสหนังสือที่หน้าตั้งค่าบัญชี' : ' Sign in and register your book code in Settings.'))
+              ? (L('ไฟล์ One-Shot กำลังเตรียมอยู่ จะเปิดให้ดาวน์โหลดที่นี่เร็วๆ นี้', 'The One-Shot files are being prepared. Downloads open here soon.', 'ワンショットのファイルを準備中です。まもなくここからダウンロードできます。'))
+              : (L('🔒 เปิดให้ดาวน์โหลดฟรีสำหรับผู้ที่ซื้อหนังสือแล้วเท่านั้น', '🔒 Free download for book owners only.', '🔒 書籍購入者のみ無料ダウンロード。')) + (u ? (L(' ลงทะเบียนรหัสหนังสือได้ที่หน้าตั้งค่าบัญชี', ' Register your book code in Settings.', ' 書籍コードはアカウント設定で登録できます。')) : L(' เข้าสู่ระบบแล้วลงทะเบียนรหัสหนังสือที่หน้าตั้งค่าบัญชี', ' Sign in and register your book code in Settings.', ' ログインして、アカウント設定で書籍コードを登録してください。'))
           });
         });
       }
@@ -69,17 +70,17 @@
       v.spWarn = !!this.state.spWarn;
       v.spWarnExpanded = this.state.spWarn ? 'true' : 'false';
       v.spAskSessions = u && u.gmAllowed ? () => { location.href = 'beta/sessions.html'; } : () => this.setState({ spWarn: !this.state.spWarn, spCharWarn: false });
-      v.spWarnText = this.state.spErr || (th ? 'Session ของฉัน ใช้ได้เฉพาะบทบาท CM ตอนนี้บัญชีของคุณเป็น "ผู้เล่น" เปลี่ยนเป็น CM ก่อนเข้า (1 บัญชีเป็นได้ทีละ 1 บทบาท)' : 'My Sessions is for the CM role. Your account is a Player right now; switch to CM first (one role at a time).');
+      v.spWarnText = this.state.spErr || (L('Session ของฉัน ใช้ได้เฉพาะบทบาท CM ตอนนี้บัญชีของคุณเป็น "ผู้เล่น" เปลี่ยนเป็น CM ก่อนเข้า (1 บัญชีเป็นได้ทีละ 1 บทบาท)', 'My Sessions is for the CM role. Your account is a Player right now; switch to CM first (one role at a time).', 'マイセッションはCMロール専用です。現在このアカウントは「プレイヤー」です。先にCMに切り替えてください（1アカウントにつき1ロールずつ）。'));
       v.spSwitchedGm = this.state.spSwitched === 'gm';
       v.spSwitchedPlayer = this.state.spSwitched === 'player';
-      v.spSwitchedLabel = th ? '✓ เปลี่ยนบทบาทเป็น CM แล้ว' : '✓ You are now a CM';
-      v.spSwitchedPlayerLabel = th ? '✓ เปลี่ยนบทบาทเป็นผู้เล่นแล้ว' : '✓ You are now a Player';
+      v.spSwitchedLabel = L('✓ เปลี่ยนบทบาทเป็น CM แล้ว', '✓ You are now a CM', '✓ CMに切り替えました');
+      v.spSwitchedPlayerLabel = L('✓ เปลี่ยนบทบาทเป็นผู้เล่นแล้ว', '✓ You are now a Player', '✓ プレイヤーに切り替えました');
       v.spCharWarn = !!this.state.spCharWarn;
       v.spCharWarnExpanded = this.state.spCharWarn ? 'true' : 'false';
       // a CM can play at another CM's table without switching roles
       v.spAskChars = () => { location.href = 'beta/characters.html'; };
-      v.spCharWarnText = this.state.spErr || (th ? 'ตัวละครของฉัน ใช้ได้เฉพาะบทบาทผู้เล่น ตอนนี้บัญชีของคุณเป็น "CM" เปลี่ยนเป็นผู้เล่นก่อนเข้า (1 บัญชีเป็นได้ทีละ 1 บทบาท)' : 'My Characters is for the Player role. Your account is a CM right now; switch to Player first (one role at a time).');
-      v.spSwitchPlayerLabel = th ? 'เปลี่ยนเป็นผู้เล่น' : 'Switch to Player';
+      v.spCharWarnText = this.state.spErr || (L('ตัวละครของฉัน ใช้ได้เฉพาะบทบาทผู้เล่น ตอนนี้บัญชีของคุณเป็น "CM" เปลี่ยนเป็นผู้เล่นก่อนเข้า (1 บัญชีเป็นได้ทีละ 1 บทบาท)', 'My Characters is for the Player role. Your account is a CM right now; switch to Player first (one role at a time).', 'マイキャラクターはプレイヤーロール専用です。現在このアカウントは「CM」です。先にプレイヤーに切り替えてください（1アカウントにつき1ロールずつ）。'));
+      v.spSwitchPlayerLabel = L('เปลี่ยนเป็นผู้เล่น', 'Switch to Player', 'プレイヤーに切り替え');
       var setRole = async (role) => {
         var s = (await sb.auth.getSession()).data.session;
         if (!s) return;
@@ -89,17 +90,17 @@
       };
       v.spSwitchToGm = () => setRole('gm');
       v.spSwitchToPlayer = () => setRole('player');
-      v.spCharsLabel = th ? 'ตัวละครของฉัน' : 'My Characters';
-      v.spSessionsLabel = th ? 'Session ของฉัน' : 'My Sessions';
-      v.spSwitchLabel = th ? 'เปลี่ยนเป็น CM' : 'Switch to CM';
+      v.spCharsLabel = L('ตัวละครของฉัน', 'My Characters', 'マイキャラクター');
+      v.spSessionsLabel = L('Session ของฉัน', 'My Sessions', 'マイセッション');
+      v.spSwitchLabel = L('เปลี่ยนเป็น CM', 'Switch to CM', 'CMに切り替え');
       v.spKey = (e) => { if (e && e.key === 'Escape') this.setState({ spMenu: false }); };
       v.spLogout = async (e) => {
         if (e && e.preventDefault) e.preventDefault();
         await sb.auth.signOut();
         this.setState({ spUser: null, spMenu: false });
       };
-      v.spSettingsLabel = th ? 'ตั้งค่าบัญชี' : 'Settings';
-      v.spLogoutLabel = th ? 'ออกจากระบบ' : 'Log out';
+      v.spSettingsLabel = L('ตั้งค่าบัญชี', 'Settings', 'アカウント設定');
+      v.spLogoutLabel = L('ออกจากระบบ', 'Log out', 'ログアウト');
       return v;
     }
   }

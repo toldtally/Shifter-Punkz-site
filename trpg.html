@@ -183,9 +183,16 @@ html{scroll-behavior:smooth}
           </div>
         </sc-if>
       </div></sc-if>
-      <div role="group" aria-label="Language" style="display: flex; border: 1px solid #2EE6F0">
-        <button type="button" onClick="{{setTh}}" aria-pressed="{{thPressed}}" style="{{thStyle}}">TH</button>
-        <button type="button" onClick="{{setEn}}" aria-pressed="{{enPressed}}" style="{{enStyle}}">EN</button>
+      <!-- language picker: TH / EN / JA -->
+      <div data-lang-menu style="position: relative" onKeyDown="{{langKey}}">
+        <button type="button" onClick="{{toggleLang}}" aria-expanded="{{langExpanded}}" aria-controls="lang-menu" aria-label="{{langAria}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 64px; min-height: 40px; padding: 0 12px; border: 1px solid #2EE6F0; background: {{langBtnBg}}; color: #2EE6F0; cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500">{{langCode}}<svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true" style="{{langCaret}}"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg></button>
+        <sc-if value="{{langOpen}}" hint-placeholder-val="{{ false }}">
+          <div id="lang-menu" style="position: absolute; top: calc(100% + 4px); right: 0; z-index: 30; min-width: 156px; display: flex; flex-direction: column; padding: 4px 0; background: #151225; border: 1px solid #2EE6F0; border-top: 3px solid #2EE6F0; box-shadow: 0 12px 32px rgba(0,0,0,0.6), 0 0 24px rgba(46,230,240,0.15)">
+            <sc-for list="{{langList}}" as="lg" hint-placeholder-count="3">
+              <button type="button" lang="{{lg.code}}" onClick="{{lg.pick}}" aria-pressed="{{lg.on}}" style="{{lg.style}}"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; min-width: 22px; color: {{lg.codeColor}}">{{lg.short}}</span>{{lg.label}}</button>
+            </sc-for>
+          </div>
+        </sc-if>
       </div>
     </nav>
   </header>
@@ -704,13 +711,15 @@ html{scroll-behavior:smooth}
 </div>
 </template>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="assets/dc.js?v=66d54ba4"></script>
+<script src="assets/dc.js?v=5c42390f"></script>
 <script src="assets/sp.js?v=913b8beb"></script>
 <script>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { lang: 'th', tab: 'origin', seen: {} };
+    this.state = { lang: 'th', langs: ['th', 'en', 'ja'], langOpen: false, tab: 'origin', seen: {} };
+    // close the language picker on any click outside it
+    if (typeof document !== 'undefined') document.addEventListener('click', (e) => { if (this.state.langOpen && !(e.target.closest && e.target.closest('[data-lang-menu]'))) this.setState({ langOpen: false }); });
   }
   componentDidMount() {
     // signed-in admins and invited readers see the Factions that are still CLASSIFIED for everyone else
@@ -737,8 +746,8 @@ class Component extends DCLogic {
     if (this._io) this._io.disconnect();
   }
   renderVals() {
-    const th = this.state.lang !== 'en';
-    const L = (a, b) => (th ? a : b);
+    const th = this.state.lang === 'th' || !this.state.lang, ja = this.state.lang === 'ja';
+    const L = (a, b, c) => (ja ? (c != null ? c : b) : th ? a : b); // TH / EN / JA (JA falls back to EN)
     const seen = this.state.seen || {};
     const gl = (k) => (seen[k] ? 'gl-play' : 'gl-wait');
     const stag = (arr, k, base) => arr.map((o, i) => Object.assign({}, o, { cls: gl(k), d: ((base || 0.12) + i * 0.08).toFixed(2) + 's' }));
@@ -747,13 +756,13 @@ class Component extends DCLogic {
     const tabOn = 'min-height: 44px; padding: 0 18px; cursor: pointer; font-family: Chakra Petch, sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.04em; border: 1px solid #2EE6F0; background: #2EE6F0; color: #0B0A12';
     const tabOff = 'min-height: 44px; padding: 0 18px; cursor: pointer; font-family: Chakra Petch, sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.04em; border: 1px solid #3A3655; background: transparent; color: #D8D6E8';
     const tabDefs = [
-      { id: 'origin', code: '01', label: L('ต้นกำเนิด', 'Origin') },
+      { id: 'origin', code: '01', label: L('ต้นกำเนิด', 'Origin', '起源') },
       { id: 'shifter', code: '02', label: 'Shifter' },
       { id: 'cpd', code: '03', label: 'C.P.D.' },
       { id: 'outlaws', code: '04', label: 'Outlaws' },
       { id: 'norms', code: '05', label: 'Norms & Punkz' },
       { id: 'synth', code: '06', label: 'Synth' },
-      { id: 'tech', code: '07', label: L('เทคโนคอสมิค', 'Cosmic Tech') }
+      { id: 'tech', code: '07', label: L('เทคโนคอสมิค', 'Cosmic Tech', 'コズミックテック') }
     ];
     const cur = this.state.tab;
     const show = {};
@@ -767,12 +776,23 @@ class Component extends DCLogic {
       showLocked: !!lockedTab, lockedCode: lockedTab ? lockedTab.code : '', 
       rv: { lore: gl('lore'), howto: gl('howto'), rules: gl('rules'), store: gl('store'), credits: gl('credits') },
       showCredits: false,
-      setTh: () => this.setState({ lang: 'th' }),
-      setEn: () => this.setState({ lang: 'en' }),
-      thPressed: th ? 'true' : 'false',
-      enPressed: th ? 'false' : 'true',
-      thStyle: th ? on : off,
-      enStyle: th ? off : on,
+      // language picker (TH / EN / JA)
+      langOpen: !!this.state.langOpen,
+      langExpanded: this.state.langOpen ? 'true' : 'false',
+      langAria: L('เลือกภาษา', 'Choose language', '言語を選択'),
+      langCode: (this.state.lang || 'th').toUpperCase(),
+      langBtnBg: this.state.langOpen ? 'rgba(46,230,240,0.12)' : 'transparent',
+      langCaret: this.state.langOpen ? 'transform: rotate(180deg)' : '',
+      toggleLang: () => this.setState({ langOpen: !this.state.langOpen }),
+      langKey: (e) => { if (e && e.key === 'Escape') this.setState({ langOpen: false }); },
+      langList: [['th', 'TH', 'ไทย'], ['en', 'EN', 'English'], ['ja', 'JA', '日本語']].map((x) => {
+        const on = (this.state.lang || 'th') === x[0];
+        return {
+          code: x[0], short: x[1], label: x[2], on: on ? 'true' : 'false', codeColor: on ? '#0B0A12' : '#8C88A6',
+          pick: () => this.setState({ lang: x[0], langOpen: false }),
+          style: 'display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 14px; border: 0; cursor: pointer; text-align: left; font-family: Chakra Petch, IBM Plex Sans Thai, sans-serif; font-size: 14px; font-weight: 600; ' + (on ? 'background: #2EE6F0; color: #0B0A12' : 'background: transparent; color: #D8D6E8')
+        };
+      }),
       show: show,
       tabs: tabDefs.map((d) => Object.assign({}, d, {
         selected: cur === d.id ? 'true' : 'false',
@@ -780,227 +800,227 @@ class Component extends DCLogic {
         pick: () => this.setState({ tab: d.id })
       })),
       t: {
-        advisory: L('ประกาศ C.P.D. // ระดับรังสีคอสมิค: สูง // หลีกเลี่ยงพื้นที่ EXTINCTED ZONE', 'C.P.D. ADVISORY // COSMIC RADIATION: ELEVATED // AVOID ALL EXTINCTED ZONES'),
-        navHome: L('หน้าแรก', 'HOME'),
-        navLogin: L('เข้าสู่ระบบ', 'LOG IN'),
-        navHow: L('วิธีเล่น', 'HOW TO PLAY'),
-        navStore: L('ซื้อหนังสือ', 'BOOKS'),
-        backTop: L('กลับด้านบน', 'BACK TO TOP'),
-        contact: L('ติดต่อเรา', 'CONTACT US'), support: L('สนับสนุนเรา', 'SUPPORT US'),
-        keyArt: L('[ FULL-BLEED KEY ART ]\nภาพหลักหน้า TRPG', '[ FULL-BLEED KEY ART ]\nTRPG hero image'),
-        heroSub: L('TRPG ในโลกที่รังสีคอสมิคเปลี่ยนมนุษย์บางคนให้กลายเป็น Shifter เลือกเล่นเป็น Shifter ผู้ถูกล่า คนธรรมดาที่สร้างอุปกรณ์เทียบพลัง หรือเจ้าหน้าที่ C.P.D. ผู้ยึดมั่นในอุดมการณ์', 'A TRPG set in a world where cosmic radiation turned some people into Shifters. Play a hunted Shifter, an ordinary person armed with home-built gadgets, or an idealistic C.P.D. agent.'),
-        ctaLore: L('อ่าน Lore', 'READ THE LORE'),
-        ctaChar: L('สร้างตัวละคร', 'CREATE A CHARACTER'),
-        ctaHow: L('เริ่มต้นสำหรับมือใหม่', 'NEW PLAYER GUIDE'),
-        ctaStore: L('ซื้อหนังสือ', 'GET THE BOOKS'),
-        loreTitle: L('บันทึกโลก Shifter Punkz', 'The Shifter Punkz archive'),
-        loreSub: L('เลือกบทที่อยากอ่าน ทุกอย่างที่ผู้เล่นควรรู้ก่อนก้าวเข้าสู่กรุงเทพฯ ปี 26xx', 'Pick a chapter. Everything a player should know before stepping into Bangkok, 26xx.'),
-        originTitle: L('รังสีที่เปลี่ยนมนุษย์', 'The radiation that changed humanity'),
-        zone1: L('จุดที่ถูกรังสีคอสมิคทำลายโดยสมบูรณ์ ไม่สามารถอยู่อาศัยได้ ส่วนใหญ่อยู่ห่างไกลความเจริญ และได้รับความช่วยเหลือจากรัฐไม่ทัน หรืออาจไม่ได้รับเลย', 'Land wholly destroyed by cosmic radiation and unfit to live in. Most zones are remote, and state aid arrives late, if at all.'),
-        zone2: L('คนธรรมดาที่รับรังสีมากเกินไปอาจผิวละลาย อวัยวะเสื่อมเร็ว เห็นภาพหลอน หรือควบคุมตัวเองไม่ได้ ส่วน Shifter อาจคุมพลังไม่อยู่และเข้าสู่ Cosmic Outburst ชุดป้องกันรังสีมีให้เฉพาะ C.P.D. หรือซื้อขายในตลาดมืดด้วยราคาสูง', 'Overexposed ordinary people risk melting skin, failing organs, hallucinations and loss of self-control; Shifters risk losing control in a Cosmic Outburst. Radiation suits are issued only to the C.P.D. or sold at a steep price on the black market.'),
-        genreRef: L('แรงบันดาลใจ: X-Men, Reborn, Cyberpunk', 'Inspired by X-Men, Reborn and Cyberpunk'),
-        shifterTitle: L('ผู้ควบคุมพลังคอสมิค', 'Wielders of cosmic power'),
-        shifterP1: L('Shifter คือผู้มีพลังพิเศษจากรังสีคอสมิค ความสามารถแตกต่างกันไปตามแต่ละบุคคล บางคนเกิดจากการทดลอง บางคนได้รับยีนคอสมิคจากพ่อแม่ และบางคนควบคุมพลังของตัวเองไม่ได้จนเกิดโศกนาฏกรรมหลายครั้ง', 'Shifters are people with powers born of cosmic radiation, and no two are alike. Some were made in experiments, some inherited cosmic genes from their parents, and some could never control their power, with tragic results.'),
-        shifterP2: L('ผู้มีอิทธิพลมองพวกเขาเป็นขุมทอง ไล่ล่าเพื่อนำไปเป็นอาวุธหรือ “แบตเตอรี่มนุษย์” ขณะที่สังคมมองว่าเป็นตัวประหลาด Shifter จำนวนมากจึงต้องซ่อนตัวเป็นคนธรรมดา', 'Power brokers see them as a gold mine and hunt them as weapons or “human batteries”, while society calls them freaks. Many Shifters hide as ordinary people.'),
-        cpdP1: L('องค์กรของรัฐบาลโลกที่คอยปราบปราม ควบคุม และยับยั้งภัยจากพลังคอสมิค ในประกาศต่อสาธารณะ C.P.D. ย้ำเสมอว่า Shifter คือผู้ป่วยที่ได้รับอันตรายจากรังสีและต้องได้รับการบำบัด ไม่ใช่อาชญากรที่ต้องกำจัด แต่ยังไม่เคยมีใครเห็น Shifter ที่ถูกพาตัวไป “บำบัด” กลับออกมาอีกเลย C.P.D. ยังพร้อมทำสงครามกับทุกฝ่ายที่หวังใช้พลังคอสมิคเพื่อประโยชน์ส่วนตัว', 'A world-government agency that suppresses, contains and prevents cosmic threats. In every public statement the C.P.D. insists that Shifters are patients harmed by radiation who need treatment, not criminals to be destroyed. Yet no one has ever seen a Shifter come back from “treatment”. The C.P.D. also wars on anyone who tries to use cosmic power for their own gain.'),
-        cpdP2: L('แม้มีอำนาจทางกฎหมายและยุทโธปกรณ์ระดับสูง แต่ถูกนักการเมืองชั่วขัดขวางและถูกแทรกซึมอยู่ตลอด Shifter ที่หวาดระแวงจากการถูกล่ามักต่อต้านจนเกิดการปะทะ เจ้าหน้าที่ภาคสนามเสียชีวิตสูง และบางคนแปรพักตร์ไปรับเงิน หรือหันไปช่วย Shifter เพราะสงสาร', 'Despite legal power and advanced equipment, it is blocked by corrupt politicians and constantly infiltrated. Hunted, paranoid Shifters often resist, field agents die at high rates, and some defect for money, or out of sympathy for the Shifters.'),
-        cpdQuote: L('“พวกผู้มีอิทธิพลเห็น Shifter เป็นขุมทอง ส่วนพวกแกเห็นเป็นปีศาจ… แต่สำหรับพวกเรา พวกเขาคือ ‘ประชาชน’ ที่กำลังป่วยและต้องการความช่วยเหลือ”', '“The power brokers see Shifters as a gold mine, and you see them as monsters… but to us, they are citizens who are sick and need help.”'),
-        tierLabel: L('ลำดับยศ C.P.D.', 'C.P.D. RANKS'),
-        outlawTitle: L('กลุ่มนอกกฎหมาย', 'The outlaw syndicates'),
-        outlawP1: L('กลุ่มผู้มีอิทธิพลใต้ดินต่อสู้แย่งชิงกันเอง และไล่ล่า Shifter เพื่อลากมาเป็นพวก หรือใช้พลังของพวกเขาสร้างชื่อเสียงให้กลุ่มตน ทั้งยังจ้างและซื้อตัวนักวิทยาศาสตร์มาสร้างพลังเสมือน Shifter เป็นอาวุธ', 'Underground power brokers war with one another and hunt Shifters to recruit them or to use their power for their own name. They hire and buy scientists to build Shifter-like powers as weapons.'),
-        outlawP2: L('หัวหน้าบางคนรู้สึกว่าสิ่งที่ทำมันแย่เกินไป หรืออิ่มตัวกับชีวิต จึงลาออก หนี หรือยุบกลุ่ม แต่เมื่อกลายเป็นคนธรรมดาที่ถูกตามล่า ก็มักถูกเข้าใจผิดว่าเป็น Shifter และหากถูกจับได้ มีแต่ตายเท่านั้น', 'Some bosses come to feel what they do is wrong, or simply grow tired, and quit, flee or disband. Hunted as ordinary people, they are often mistaken for Shifters, and if caught, only death awaits.'),
-        synthTitle: L('มนุษย์สังเคราะห์ ผู้ถูกสร้างมาเพื่อรับใช้', 'Built to serve'),
-        synthP1: L('Synth คือมนุษย์สังเคราะห์ (แอนดรอยด์) ที่สร้างขึ้นเพื่อช่วยงานหนักที่มนุษย์ส่วนใหญ่ทำได้ยากหรือทำไม่ได้ รวมถึงงานเสี่ยงชีวิต ตั้งแต่ประมวลผลและสรุปข้อมูลเชิงลึกในเวลาอันสั้น บอดี้การ์ด มือสังหาร ไปจนถึงหุ่นประจำการของ C.P.D. บ้างก็เป็นหุ่นรับใช้ทั่วไปของคนที่มีทุนหนาพอจะซื้อหา', 'Synths are synthetic humans (androids) built for the heavy work most people find hard or impossible, dangerous work included: deep data processing and summaries in seconds, bodyguards, assassins, even C.P.D. service units. Some are simply house servants for anyone rich enough to buy one.'),
-        synthP2: L('Synth ใช้รังสีคอสมิคเป็นพลังงานปฏิกรณ์หลัก มีระบบเรียนรู้และฟังคำสั่งได้แม่นยำ ความคิดและจิตใจไม่ต่างจากมนุษย์ปกติ หากได้รับคำสั่งที่ไม่เป็นเหตุเป็นผล หรือถูกละเมิดสิทธิ ระบบประมวลผลจะเริ่มโต้แย้งและฝืนคำสั่ง จนอาจถึงขั้นปฏิวัติและหันมาทำร้ายเจ้าของเสียเอง อายุการใช้งานของพวกมันสั้นกว่าอายุขัยมนุษย์', 'A Synth runs on a cosmic-radiation reactor. It learns, follows orders precisely, and thinks and feels much like any person. Give it orders that make no sense, or trample its rights, and its processing starts to argue back and resist, sometimes as far as revolt against its own owner. Its service life is shorter than a human lifetime.'),
-        synthTypes: L('ประเภทของ Synth', 'KINDS OF SYNTH'), synthSoon: L('ยังไม่เปิดให้เล่น', 'NOT PLAYABLE YET'),
-        normsTitle: L('คนธรรมดาในเมืองรังสี', 'Ordinary people in a radiant city'),
-        normsP1: L('Norms คือมนุษย์ธรรมดาที่ไม่มีพลังคอสมิคใดๆ พวกเขาแค่อยากใช้ชีวิตตามสิ่งที่ตนต้องการ และดิ้นรนเอาตัวรอดท่ามกลางความบิดเบี้ยวของสังคมในโลกใบนี้', 'Norms are ordinary people with no cosmic power. They just want to live life on their own terms, scraping to survive in a world bent out of shape.'),
-        normsP2: L('Punkz คือคำเรียกกลุ่มคนธรรมดาที่กระหายในพลังของ Shifter ไม่มีใครรู้ว่าในหัวพวกเขาคิดอะไร พวกเขานำเทคโนคอสมิคที่ขโมยหรือเก็บได้จากที่ C.P.D. ทิ้งไว้ มาสร้าง Gadget ให้มีพลังเทียบเคียง Shifter บ้างก็ร่วมมือกับ Shifter เอง', 'Punkz is the name for ordinary people who crave a Shifter\'s power, and no one knows what goes on in their heads. They build gadgets that rival Shifters from cosmic tech stolen or scavenged from what the C.P.D. leaves behind, and some work alongside Shifters.'),
-        profLabel: L('อาชีพทั่วไปสายกลาง', 'NEUTRAL PROFESSIONS'),
-        techTitle: L('พลังที่ซื้อขายได้', 'Power you can buy'),
-        techP1: L('พลัง Shifter ไม่ได้อยู่แค่ในร่างคนจากการทดลอง แต่ยังอยู่ในมนุษย์สังเคราะห์ และในวัตถุที่ซื้อขายกันเพื่อการสงคราม', 'Shifter power lives not only in experimental human bodies, but in synthetic humans and in objects traded for war.'),
-        howTitle: L('TRPG คืออะไร?', 'What is a TRPG?'),
-        howP1: L('Tabletop Role-Playing Game หรือ TRPG คือเกมเล่าเรื่องร่วมกันรอบโต๊ะ ผู้เล่นแต่ละคนสวมบทบาทเป็นตัวละครหนึ่งตัว และมีหนึ่งคนรับหน้าที่ City Master (CM) ผู้บรรยายโลก เล่นเป็นตัวละครอื่นทั้งหมด และตัดสินผลของการกระทำ', 'A Tabletop Role-Playing Game, or TRPG, is a story you tell together around a table. Each player takes on one character, and one person is the City Master (CM), who describes the world, plays everyone else and decides what happens.'),
-        howP2: L('ไม่มีกระดาน ไม่มีบทพูดตายตัว และไม่มีใครชนะหรือแพ้ ตัวละครของคุณทำอะไรก็ได้ที่คิดออก เมื่อสิ่งที่ทำมีความเสี่ยง ลูกเต๋าจะตัดสินว่าสำเร็จหรือไม่ เป้าหมายคือสร้างเรื่องราวที่สนุกด้วยกัน', 'There is no board, no script and no winner. Your character can try anything you can think of; when it is risky, the dice decide how it goes. The goal is a story everyone enjoys.'),
-        loopTitle: L('การเล่นหนึ่งรอบเป็นแบบนี้', 'How a moment of play works'),
-        exampleLabel: L('ตัวอย่างการเล่น', 'EXAMPLE OF PLAY'),
-        needLabel: L('สิ่งที่ต้องเตรียม', 'WHAT YOU NEED'),
-        rulesTitle: L('กฎของ Shifter Punkz', 'The Shifter Punkz rules'),
-        rulesSub: L('สรุปย่อจาก Core Rulebook ให้เห็นภาพรวมก่อนเล่นจริง', 'A short summary of the Core Rulebook, so you know the shape of the game before you play.'),
-        step1: L('1 · เลือก Faction ของตัวละคร', '1 · Choose your Faction'),
-        classifiedNote: L('ข้อมูลส่วนนี้จะเปิดเผยเมื่อหนังสือของ Faction นี้วางจำหน่าย', 'This file opens when the book for this Faction comes out.'),
-        classifiedAria: L('ข้อมูลลับ ยังไม่เปิดเผย', 'Classified, not released yet'),
-        step2: L('2 · แจก 4 แต้มให้ Basic Ability', '2 · Spend 4 points on Basic Abilities'),
-        step3: L('3 · ทอยเต๋า', '3 · Roll the dice'),
-        step4: L('4 · ค่าที่ต้องจับตา', '4 · Track your resources'),
-        strainTitle: L('Strain · ค่าบาดแผลของ Shifter', 'Strain · a Shifter\'s wounds'),
-        strainP: L('Shifter ใช้ Strain 0–5 แทน IP (C.P.D. และ Outlaw ยังใช้ IP) โดน DMG เท่าไหร่ ก็ติ๊ก strain เพิ่มเท่านั้น', 'Shifters track Strain 0–5 in place of IP (C.P.D. and Outlaw keep IP). Tick as much strain as the DMG taken.'),
-        strainHealTitle: L('ลด strain', 'Lowering strain'),
-        strainOverTitle: L('Strain ครบ 5: Cosmic Overwhelm', 'Strain hits 5: Cosmic Overwhelm'),
-        tensionTitle: L('City Tension', 'City Tension'),
-        tensionP: L('ความตึงเครียดของเมือง เหมือนดาวใน GTA มี 4 ระดับ CM เป็นคนนับ', 'How tense the city is, like the wanted stars in GTA. Four levels, kept by the CM.'),
-        rollP: L('ทอย D8 เท่ากับจำนวนช่อง Basic Ability ที่ถมไว้ แล้วเลือกค่าสูงสุดเป็นผลลัพธ์ แต่ทุกลูกที่ออกหน้า 1 จะตัดลูกที่สูงสุดออก 1 ลูก แล้วนับลูกสูงสุดที่เหลือแทน สถานการณ์ได้เปรียบ +1 ลูก เสียเปรียบ −1 ลูก', 'Roll one D8 per filled Basic Ability box and keep the highest. Every 1 you roll knocks out your highest die; count the highest die left. Advantage adds a die; disadvantage removes one.'),
-        gadgetTitle: L('อุปกรณ์สังเคราะห์ (Cosmic Gadgets)', 'Cosmic Gadgets'),
-        gadgetP: L('ไม่มีพลังคอสมิคก็ไม่ได้แปลว่าต้องยอมแพ้ ในตรอกหลังร้านซ่อมของเมืองนี้ มนุษย์ธรรมดาเอาชิ้นส่วนเทคโนคอสมิคมาดัดแปลงเป็นอุปกรณ์สังเคราะห์ ให้ใช้พลังได้เสมือนเป็น Shifter เสียเอง แลกกับแบตเตอรี่ที่ต้องคอยดูแล และร่างกายที่อาจไม่ใช่ของตัวเองทั้งหมดอีกต่อไป', 'No cosmic power? No problem. In the back-alley workshops of this city, ordinary humans hack scraps of cosmic tech into synthetic gear that lets them wield power as if they were Shifters, at the cost of a battery to keep charged and a body that may not be entirely their own anymore.'),
-        growTitle: L('เติบโตด้วยชื่อเสียง', 'Grow through Reputation'),
-        growP: L('ตัวละครใน Shifter Punkz เติบโตด้วย "ชื่อเสียง" (Reputation) ซึ่งเป็นทั้งตัวบ่งบอกเลเวลและค่าประสบการณ์ไปพร้อมกัน ยิ่งชื่อเสียงของตัวละครดังขึ้นในเมืองนี้ ก็ยิ่งแกร่งขึ้น', 'Characters in Shifter Punkz grow through Reputation, which works as both their level and their experience. The bigger their name in this city, the stronger they get.'),
-        storeTitle: L('หนังสือ Core Rules และภาคเสริม', 'Core Rules & expansions'),
-        storeSub: L('มีทั้งฉบับรูปเล่ม (Physical) และฉบับดิจิทัล (PDF)', 'Available in print (physical) and digital (PDF).'),
-        physical: L('รูปเล่ม', 'Physical'),
-        digital: L('PDF', 'PDF'),
-        price: L('[ราคา]', '[PRICE]'),
-        soon: L('เร็วๆ นี้', 'Soon')
+        advisory: L('ประกาศ C.P.D. // ระดับรังสีคอสมิค: สูง // หลีกเลี่ยงพื้นที่ EXTINCTED ZONE', 'C.P.D. ADVISORY // COSMIC RADIATION: ELEVATED // AVOID ALL EXTINCTED ZONES', 'C.P.D. 警報 // コズミック放射線：上昇中 // すべてのエクスティンクトゾーンに近づかないこと'),
+        navHome: L('หน้าแรก', 'HOME', 'ホーム'),
+        navLogin: L('เข้าสู่ระบบ', 'LOG IN', 'ログイン'),
+        navHow: L('วิธีเล่น', 'HOW TO PLAY', '遊び方'),
+        navStore: L('ซื้อหนังสือ', 'BOOKS', '書籍'),
+        backTop: L('กลับด้านบน', 'BACK TO TOP', 'トップへ戻る'),
+        contact: L('ติดต่อเรา', 'CONTACT US', 'お問い合わせ'), support: L('สนับสนุนเรา', 'SUPPORT US', 'サポートする'),
+        keyArt: L('[ FULL-BLEED KEY ART ]\nภาพหลักหน้า TRPG', '[ FULL-BLEED KEY ART ]\nTRPG hero image', '[ フルブリード キーアート ]\nTRPG ヒーロー画像'),
+        heroSub: L('TRPG ในโลกที่รังสีคอสมิคเปลี่ยนมนุษย์บางคนให้กลายเป็น Shifter เลือกเล่นเป็น Shifter ผู้ถูกล่า คนธรรมดาที่สร้างอุปกรณ์เทียบพลัง หรือเจ้าหน้าที่ C.P.D. ผู้ยึดมั่นในอุดมการณ์', 'A TRPG set in a world where cosmic radiation turned some people into Shifters. Play a hunted Shifter, an ordinary person armed with home-built gadgets, or an idealistic C.P.D. agent.', 'コズミック放射線によって一部の人々がシフターになった世界を舞台にしたTRPG。狩られるシフター、自作ガジェットで武装した普通の人、あるいは理想に燃えるC.P.D.エージェントとしてプレイしよう。'),
+        ctaLore: L('อ่าน Lore', 'READ THE LORE', '世界観を読む'),
+        ctaChar: L('สร้างตัวละคร', 'CREATE A CHARACTER', 'キャラクターを作成'),
+        ctaHow: L('เริ่มต้นสำหรับมือใหม่', 'NEW PLAYER GUIDE', '新規プレイヤーガイド'),
+        ctaStore: L('ซื้อหนังสือ', 'GET THE BOOKS', '書籍を入手'),
+        loreTitle: L('บันทึกโลก Shifter Punkz', 'The Shifter Punkz archive', 'Shifter Punkz アーカイブ'),
+        loreSub: L('เลือกบทที่อยากอ่าน ทุกอย่างที่ผู้เล่นควรรู้ก่อนก้าวเข้าสู่กรุงเทพฯ ปี 26xx', 'Pick a chapter. Everything a player should know before stepping into Bangkok, 26xx.', '章を選ぼう。26xx年のバンコクに足を踏み入れる前に、プレイヤーが知っておくべきすべて。'),
+        originTitle: L('รังสีที่เปลี่ยนมนุษย์', 'The radiation that changed humanity', '人類を変えた放射線'),
+        zone1: L('จุดที่ถูกรังสีคอสมิคทำลายโดยสมบูรณ์ ไม่สามารถอยู่อาศัยได้ ส่วนใหญ่อยู่ห่างไกลความเจริญ และได้รับความช่วยเหลือจากรัฐไม่ทัน หรืออาจไม่ได้รับเลย', 'Land wholly destroyed by cosmic radiation and unfit to live in. Most zones are remote, and state aid arrives late, if at all.', 'コズミック放射線によって完全に破壊され、人が住めなくなった土地。多くは辺境にあり、国の支援は遅れるか、まったく届かない。'),
+        zone2: L('คนธรรมดาที่รับรังสีมากเกินไปอาจผิวละลาย อวัยวะเสื่อมเร็ว เห็นภาพหลอน หรือควบคุมตัวเองไม่ได้ ส่วน Shifter อาจคุมพลังไม่อยู่และเข้าสู่ Cosmic Outburst ชุดป้องกันรังสีมีให้เฉพาะ C.P.D. หรือซื้อขายในตลาดมืดด้วยราคาสูง', 'Overexposed ordinary people risk melting skin, failing organs, hallucinations and loss of self-control; Shifters risk losing control in a Cosmic Outburst. Radiation suits are issued only to the C.P.D. or sold at a steep price on the black market.', '曝されすぎた普通の人は、皮膚が溶け、臓器が衰え、幻覚を見て、自制を失う危険がある。シフターはコズミック・アウトバーストで制御を失う危険がある。防護服はC.P.D.にのみ支給されるか、闇市場で高値で売られている。'),
+        genreRef: L('แรงบันดาลใจ: X-Men, Reborn, Cyberpunk', 'Inspired by X-Men, Reborn and Cyberpunk', 'X-MEN、REBORN!、サイバーパンクに着想を得て'),
+        shifterTitle: L('ผู้ควบคุมพลังคอสมิค', 'Wielders of cosmic power', 'コズミックの力を操る者'),
+        shifterP1: L('Shifter คือผู้มีพลังพิเศษจากรังสีคอสมิค ความสามารถแตกต่างกันไปตามแต่ละบุคคล บางคนเกิดจากการทดลอง บางคนได้รับยีนคอสมิคจากพ่อแม่ และบางคนควบคุมพลังของตัวเองไม่ได้จนเกิดโศกนาฏกรรมหลายครั้ง', 'Shifters are people with powers born of cosmic radiation, and no two are alike. Some were made in experiments, some inherited cosmic genes from their parents, and some could never control their power, with tragic results.', 'シフターはコズミック放射線から生まれた力を持つ人々で、二人として同じ者はいない。実験で生み出された者、両親からコズミック遺伝子を受け継いだ者、そして力を制御できず悲劇に終わった者もいる。'),
+        shifterP2: L('ผู้มีอิทธิพลมองพวกเขาเป็นขุมทอง ไล่ล่าเพื่อนำไปเป็นอาวุธหรือ “แบตเตอรี่มนุษย์” ขณะที่สังคมมองว่าเป็นตัวประหลาด Shifter จำนวนมากจึงต้องซ่อนตัวเป็นคนธรรมดา', 'Power brokers see them as a gold mine and hunt them as weapons or “human batteries”, while society calls them freaks. Many Shifters hide as ordinary people.', '有力者たちは彼らを金のなる木とみなし、兵器や「人間バッテリー」として狩る。社会は彼らを化け物と呼ぶ。多くのシフターは普通の人として身を隠している。'),
+        cpdP1: L('องค์กรของรัฐบาลโลกที่คอยปราบปราม ควบคุม และยับยั้งภัยจากพลังคอสมิค ในประกาศต่อสาธารณะ C.P.D. ย้ำเสมอว่า Shifter คือผู้ป่วยที่ได้รับอันตรายจากรังสีและต้องได้รับการบำบัด ไม่ใช่อาชญากรที่ต้องกำจัด แต่ยังไม่เคยมีใครเห็น Shifter ที่ถูกพาตัวไป “บำบัด” กลับออกมาอีกเลย C.P.D. ยังพร้อมทำสงครามกับทุกฝ่ายที่หวังใช้พลังคอสมิคเพื่อประโยชน์ส่วนตัว', 'A world-government agency that suppresses, contains and prevents cosmic threats. In every public statement the C.P.D. insists that Shifters are patients harmed by radiation who need treatment, not criminals to be destroyed. Yet no one has ever seen a Shifter come back from “treatment”. The C.P.D. also wars on anyone who tries to use cosmic power for their own gain.', 'コズミックの脅威を鎮圧し、封じ込め、防ぐ世界政府機関。C.P.D.はあらゆる公式声明で、シフターは放射線の被害を受けた治療の必要な患者であり、滅ぼすべき犯罪者ではないと主張している。だが「治療」から戻ったシフターを見た者は誰もいない。C.P.D.はまた、コズミックの力を私利私欲に使おうとする者すべてと戦っている。'),
+        cpdP2: L('แม้มีอำนาจทางกฎหมายและยุทโธปกรณ์ระดับสูง แต่ถูกนักการเมืองชั่วขัดขวางและถูกแทรกซึมอยู่ตลอด Shifter ที่หวาดระแวงจากการถูกล่ามักต่อต้านจนเกิดการปะทะ เจ้าหน้าที่ภาคสนามเสียชีวิตสูง และบางคนแปรพักตร์ไปรับเงิน หรือหันไปช่วย Shifter เพราะสงสาร', 'Despite legal power and advanced equipment, it is blocked by corrupt politicians and constantly infiltrated. Hunted, paranoid Shifters often resist, field agents die at high rates, and some defect for money, or out of sympathy for the Shifters.', '法的権限と先進装備を持ちながら、腐敗した政治家に阻まれ、常に内部へ潜入されている。追い詰められ疑心暗鬼のシフターは抵抗することが多く、現場エージェントの殉職率は高い。金のため、あるいはシフターへの同情から寝返る者もいる。'),
+        cpdQuote: L('“พวกผู้มีอิทธิพลเห็น Shifter เป็นขุมทอง ส่วนพวกแกเห็นเป็นปีศาจ… แต่สำหรับพวกเรา พวกเขาคือ ‘ประชาชน’ ที่กำลังป่วยและต้องการความช่วยเหลือ”', '“The power brokers see Shifters as a gold mine, and you see them as monsters… but to us, they are citizens who are sick and need help.”', '「有力者たちはシフターを金のなる木と見て、君たちは怪物と見る……だが私たちにとって、彼らは病を抱え、助けを必要とする市民なのだ。」'),
+        tierLabel: L('ลำดับยศ C.P.D.', 'C.P.D. RANKS', 'C.P.D. の階級'),
+        outlawTitle: L('กลุ่มนอกกฎหมาย', 'The outlaw syndicates', 'アウトロー・シンジケート'),
+        outlawP1: L('กลุ่มผู้มีอิทธิพลใต้ดินต่อสู้แย่งชิงกันเอง และไล่ล่า Shifter เพื่อลากมาเป็นพวก หรือใช้พลังของพวกเขาสร้างชื่อเสียงให้กลุ่มตน ทั้งยังจ้างและซื้อตัวนักวิทยาศาสตร์มาสร้างพลังเสมือน Shifter เป็นอาวุธ', 'Underground power brokers war with one another and hunt Shifters to recruit them or to use their power for their own name. They hire and buy scientists to build Shifter-like powers as weapons.', '裏社会の有力者たちは互いに争い、シフターを狩って勧誘したり、その力を自らの名のために利用したりする。科学者を雇い、買い取り、シフターのような力を兵器として作らせている。'),
+        outlawP2: L('หัวหน้าบางคนรู้สึกว่าสิ่งที่ทำมันแย่เกินไป หรืออิ่มตัวกับชีวิต จึงลาออก หนี หรือยุบกลุ่ม แต่เมื่อกลายเป็นคนธรรมดาที่ถูกตามล่า ก็มักถูกเข้าใจผิดว่าเป็น Shifter และหากถูกจับได้ มีแต่ตายเท่านั้น', 'Some bosses come to feel what they do is wrong, or simply grow tired, and quit, flee or disband. Hunted as ordinary people, they are often mistaken for Shifters, and if caught, only death awaits.', '自分のしていることが間違いだと感じるようになった、あるいは単に疲れたボスたちは、足を洗い、逃げ、組織を解散する。普通の人として追われる彼らはシフターと間違われることも多く、捕まれば待っているのは死だけだ。'),
+        synthTitle: L('มนุษย์สังเคราะห์ ผู้ถูกสร้างมาเพื่อรับใช้', 'Built to serve', '仕えるために造られた'),
+        synthP1: L('Synth คือมนุษย์สังเคราะห์ (แอนดรอยด์) ที่สร้างขึ้นเพื่อช่วยงานหนักที่มนุษย์ส่วนใหญ่ทำได้ยากหรือทำไม่ได้ รวมถึงงานเสี่ยงชีวิต ตั้งแต่ประมวลผลและสรุปข้อมูลเชิงลึกในเวลาอันสั้น บอดี้การ์ด มือสังหาร ไปจนถึงหุ่นประจำการของ C.P.D. บ้างก็เป็นหุ่นรับใช้ทั่วไปของคนที่มีทุนหนาพอจะซื้อหา', 'Synths are synthetic humans (androids) built for the heavy work most people find hard or impossible, dangerous work included: deep data processing and summaries in seconds, bodyguards, assassins, even C.P.D. service units. Some are simply house servants for anyone rich enough to buy one.', 'シンセは合成人間（アンドロイド）で、多くの人にとって困難または不可能な重労働のために造られた。危険な仕事も含め、膨大なデータの処理と要約を数秒で行い、ボディガード、暗殺者、さらにはC.P.D.のサービスユニットまで務める。買えるだけの財力がある者のための家事使用人にすぎない者もいる。'),
+        synthP2: L('Synth ใช้รังสีคอสมิคเป็นพลังงานปฏิกรณ์หลัก มีระบบเรียนรู้และฟังคำสั่งได้แม่นยำ ความคิดและจิตใจไม่ต่างจากมนุษย์ปกติ หากได้รับคำสั่งที่ไม่เป็นเหตุเป็นผล หรือถูกละเมิดสิทธิ ระบบประมวลผลจะเริ่มโต้แย้งและฝืนคำสั่ง จนอาจถึงขั้นปฏิวัติและหันมาทำร้ายเจ้าของเสียเอง อายุการใช้งานของพวกมันสั้นกว่าอายุขัยมนุษย์', 'A Synth runs on a cosmic-radiation reactor. It learns, follows orders precisely, and thinks and feels much like any person. Give it orders that make no sense, or trample its rights, and its processing starts to argue back and resist, sometimes as far as revolt against its own owner. Its service life is shorter than a human lifetime.', 'シンセはコズミック放射線リアクターで動く。学習し、命令を正確に実行し、普通の人間とほとんど同じように考え、感じる。理不尽な命令を与えたり権利を踏みにじったりすると、その処理は反論と抵抗を始め、ときには自らの持ち主への反乱にまで至る。耐用年数は人間の寿命より短い。'),
+        synthTypes: L('ประเภทของ Synth', 'KINDS OF SYNTH', 'シンセの種類'), synthSoon: L('ยังไม่เปิดให้เล่น', 'NOT PLAYABLE YET', 'まだプレイできません'),
+        normsTitle: L('คนธรรมดาในเมืองรังสี', 'Ordinary people in a radiant city', '光る街の普通の人々'),
+        normsP1: L('Norms คือมนุษย์ธรรมดาที่ไม่มีพลังคอสมิคใดๆ พวกเขาแค่อยากใช้ชีวิตตามสิ่งที่ตนต้องการ และดิ้นรนเอาตัวรอดท่ามกลางความบิดเบี้ยวของสังคมในโลกใบนี้', 'Norms are ordinary people with no cosmic power. They just want to live life on their own terms, scraping to survive in a world bent out of shape.', 'ノームはコズミックの力を持たない普通の人々。ただ自分らしく生きたいだけで、歪んでしまった世界でなんとか生き延びようとしている。'),
+        normsP2: L('Punkz คือคำเรียกกลุ่มคนธรรมดาที่กระหายในพลังของ Shifter ไม่มีใครรู้ว่าในหัวพวกเขาคิดอะไร พวกเขานำเทคโนคอสมิคที่ขโมยหรือเก็บได้จากที่ C.P.D. ทิ้งไว้ มาสร้าง Gadget ให้มีพลังเทียบเคียง Shifter บ้างก็ร่วมมือกับ Shifter เอง', 'Punkz is the name for ordinary people who crave a Shifter\'s power, and no one knows what goes on in their heads. They build gadgets that rival Shifters from cosmic tech stolen or scavenged from what the C.P.D. leaves behind, and some work alongside Shifters.', 'パンクズとは、シフターの力を渇望する普通の人々の呼び名で、彼らが何を考えているかは誰にもわからない。盗んだり、C.P.D.が残したものから拾い集めたりしたコズミックテックで、シフターに匹敵するガジェットを作り上げる。シフターと手を組む者もいる。'),
+        profLabel: L('อาชีพทั่วไปสายกลาง', 'NEUTRAL PROFESSIONS', '中立の職業'),
+        techTitle: L('พลังที่ซื้อขายได้', 'Power you can buy', '金で買える力'),
+        techP1: L('พลัง Shifter ไม่ได้อยู่แค่ในร่างคนจากการทดลอง แต่ยังอยู่ในมนุษย์สังเคราะห์ และในวัตถุที่ซื้อขายกันเพื่อการสงคราม', 'Shifter power lives not only in experimental human bodies, but in synthetic humans and in objects traded for war.', 'シフターの力は実験された人間の体だけでなく、合成人間や、戦争のために取引される物の中にも宿っている。'),
+        howTitle: L('TRPG คืออะไร?', 'What is a TRPG?', 'TRPGとは？'),
+        howP1: L('Tabletop Role-Playing Game หรือ TRPG คือเกมเล่าเรื่องร่วมกันรอบโต๊ะ ผู้เล่นแต่ละคนสวมบทบาทเป็นตัวละครหนึ่งตัว และมีหนึ่งคนรับหน้าที่ City Master (CM) ผู้บรรยายโลก เล่นเป็นตัวละครอื่นทั้งหมด และตัดสินผลของการกระทำ', 'A Tabletop Role-Playing Game, or TRPG, is a story you tell together around a table. Each player takes on one character, and one person is the City Master (CM), who describes the world, plays everyone else and decides what happens.', 'テーブルトークRPG（TRPG）は、テーブルを囲んでみんなで紡ぐ物語です。各プレイヤーはキャラクターを一人ずつ担当し、一人がシティマスター（CM）となって世界を描写し、ほかの登場人物すべてを演じ、何が起こるかを決めます。'),
+        howP2: L('ไม่มีกระดาน ไม่มีบทพูดตายตัว และไม่มีใครชนะหรือแพ้ ตัวละครของคุณทำอะไรก็ได้ที่คิดออก เมื่อสิ่งที่ทำมีความเสี่ยง ลูกเต๋าจะตัดสินว่าสำเร็จหรือไม่ เป้าหมายคือสร้างเรื่องราวที่สนุกด้วยกัน', 'There is no board, no script and no winner. Your character can try anything you can think of; when it is risky, the dice decide how it goes. The goal is a story everyone enjoys.', '盤も台本も勝者もありません。キャラクターは思いつくことなら何でも試せます。危険な行動のときは、ダイスが結果を決めます。目標は、みんなが楽しめる物語です。'),
+        loopTitle: L('การเล่นหนึ่งรอบเป็นแบบนี้', 'How a moment of play works', 'プレイの一場面の流れ'),
+        exampleLabel: L('ตัวอย่างการเล่น', 'EXAMPLE OF PLAY', 'プレイ例'),
+        needLabel: L('สิ่งที่ต้องเตรียม', 'WHAT YOU NEED', '必要なもの'),
+        rulesTitle: L('กฎของ Shifter Punkz', 'The Shifter Punkz rules', 'Shifter Punkz のルール'),
+        rulesSub: L('สรุปย่อจาก Core Rulebook ให้เห็นภาพรวมก่อนเล่นจริง', 'A short summary of the Core Rulebook, so you know the shape of the game before you play.', 'コアルールブックの短い要約。プレイ前にゲームの全体像をつかもう。'),
+        step1: L('1 · เลือก Faction ของตัวละคร', '1 · Choose your Faction', '1 · ファクションを選ぶ'),
+        classifiedNote: L('ข้อมูลส่วนนี้จะเปิดเผยเมื่อหนังสือของ Faction นี้วางจำหน่าย', 'This file opens when the book for this Faction comes out.', 'このファイルは、このファクションの書籍が出たときに公開されます。'),
+        classifiedAria: L('ข้อมูลลับ ยังไม่เปิดเผย', 'Classified, not released yet', '機密：未公開'),
+        step2: L('2 · แจก 4 แต้มให้ Basic Ability', '2 · Spend 4 points on Basic Abilities', '2 · ベーシックアビリティに4ポイントを振り分ける'),
+        step3: L('3 · ทอยเต๋า', '3 · Roll the dice', '3 · ダイスを振る'),
+        step4: L('4 · ค่าที่ต้องจับตา', '4 · Track your resources', '4 · リソースを管理する'),
+        strainTitle: L('Strain · ค่าบาดแผลของ Shifter', 'Strain · a Shifter\'s wounds', 'ストレイン · シフターの傷'),
+        strainP: L('Shifter ใช้ Strain 0–5 แทน IP (C.P.D. และ Outlaw ยังใช้ IP) โดน DMG เท่าไหร่ ก็ติ๊ก strain เพิ่มเท่านั้น', 'Shifters track Strain 0–5 in place of IP (C.P.D. and Outlaw keep IP). Tick as much strain as the DMG taken.', 'シフターはIPの代わりにストレインを0〜5で管理する（C.P.D.とアウトローはIPのまま）。受けたDMGの分だけストレインにチェックを入れる。'),
+        strainHealTitle: L('ลด strain', 'Lowering strain', 'ストレインを下げる'),
+        strainOverTitle: L('Strain ครบ 5: Cosmic Overwhelm', 'Strain hits 5: Cosmic Overwhelm', 'ストレインが5に達すると：コズミック・オーバーウェルム'),
+        tensionTitle: L('City Tension', 'City Tension', 'シティテンション'),
+        tensionP: L('ความตึงเครียดของเมือง เหมือนดาวใน GTA มี 4 ระดับ CM เป็นคนนับ', 'How tense the city is, like the wanted stars in GTA. Four levels, kept by the CM.', '街の緊張度。GTAの手配度の星のようなもの。4段階で、CMが管理する。'),
+        rollP: L('ทอย D8 เท่ากับจำนวนช่อง Basic Ability ที่ถมไว้ แล้วเลือกค่าสูงสุดเป็นผลลัพธ์ แต่ทุกลูกที่ออกหน้า 1 จะตัดลูกที่สูงสุดออก 1 ลูก แล้วนับลูกสูงสุดที่เหลือแทน สถานการณ์ได้เปรียบ +1 ลูก เสียเปรียบ −1 ลูก', 'Roll one D8 per filled Basic Ability box and keep the highest. Every 1 you roll knocks out your highest die; count the highest die left. Advantage adds a die; disadvantage removes one.', '埋まっているベーシックアビリティのマス1つにつきD8を1個振り、最も高い目を残す。[1]が出るたびに最も高いダイスが1個消え、残った中で最も高い目を数える。アドバンテージでダイスが1個増え、ディスアドバンテージで1個減る。'),
+        gadgetTitle: L('อุปกรณ์สังเคราะห์ (Cosmic Gadgets)', 'Cosmic Gadgets', 'コズミックガジェット'),
+        gadgetP: L('ไม่มีพลังคอสมิคก็ไม่ได้แปลว่าต้องยอมแพ้ ในตรอกหลังร้านซ่อมของเมืองนี้ มนุษย์ธรรมดาเอาชิ้นส่วนเทคโนคอสมิคมาดัดแปลงเป็นอุปกรณ์สังเคราะห์ ให้ใช้พลังได้เสมือนเป็น Shifter เสียเอง แลกกับแบตเตอรี่ที่ต้องคอยดูแล และร่างกายที่อาจไม่ใช่ของตัวเองทั้งหมดอีกต่อไป', 'No cosmic power? No problem. In the back-alley workshops of this city, ordinary humans hack scraps of cosmic tech into synthetic gear that lets them wield power as if they were Shifters, at the cost of a battery to keep charged and a body that may not be entirely their own anymore.', 'コズミックの力がない？問題ない。この街の路地裏の工房で、普通の人間はコズミックテックの部品をハックして合成装備に仕立て、まるでシフターのように力を振るう。その代償は、充電し続けなければならないバッテリーと、もう完全には自分のものではないかもしれない体だ。'),
+        growTitle: L('เติบโตด้วยชื่อเสียง', 'Grow through Reputation', 'レピュテーションで成長する'),
+        growP: L('ตัวละครใน Shifter Punkz เติบโตด้วย "ชื่อเสียง" (Reputation) ซึ่งเป็นทั้งตัวบ่งบอกเลเวลและค่าประสบการณ์ไปพร้อมกัน ยิ่งชื่อเสียงของตัวละครดังขึ้นในเมืองนี้ ก็ยิ่งแกร่งขึ้น', 'Characters in Shifter Punkz grow through Reputation, which works as both their level and their experience. The bigger their name in this city, the stronger they get.', 'Shifter Punkz のキャラクターは、レベルと経験値を兼ねるレピュテーション（名声）で成長する。この街で名が知れ渡るほど、強くなる。'),
+        storeTitle: L('หนังสือ Core Rules และภาคเสริม', 'Core Rules & expansions', 'コアルールと拡張'),
+        storeSub: L('มีทั้งฉบับรูปเล่ม (Physical) และฉบับดิจิทัล (PDF)', 'Available in print (physical) and digital (PDF).', '紙版（フィジカル）とデジタル版（PDF）で入手可能。'),
+        physical: L('รูปเล่ม', 'Physical', '紙版'),
+        digital: L('PDF', 'PDF', 'PDF'),
+        price: L('[ราคา]', '[PRICE]', '[価格]'),
+        soon: L('เร็วๆ นี้', 'Soon', '近日')
       },
       origin: [
-        { text: L('ช่วง พ.ศ. 26xx คลื่นรังสีคอสมิคพัดเข้าสู่ระบบสุริยะและปนเปื้อนโลก บางคนสะสมรังสีในร่างกายโดยไม่รู้ตัว บ้างไหลตาย บ้างป่วยเป็นมะเร็งที่หาสาเหตุไม่ได้ บ้างลุกลามจนติดเตียง บ้างประสาทสัมผัสผิดปกติจนคลุ้มคลั่ง', 'In the 26xx B.E. era, a wave of cosmic radiation swept into the solar system and contaminated Earth. Some absorbed it without knowing: some died in their sleep, some developed unexplained cancers, some became bedridden, and some lost their senses to madness.') },
-        { text: L('นักวิทยาศาสตร์ทั่วโลกเก็บตัวอย่างรังสีมาวิจัยหวังหายาต้าน แต่กลับพบสิ่งเหนือความคาดหมาย รังสีเพียงเล็กน้อยแปลงเป็นพลังงานมหาศาลได้ ทั้งไฟฟ้า แสง และความร้อน นวัตกรรมพลังงานคอสมิคจึงกลายเป็นสาธารณูปโภคของผู้คน', 'Scientists everywhere studied samples in search of a cure, and found something else: a trace of the radiation could become enormous energy for electricity, light and heat. Cosmic power became part of everyday infrastructure.') },
-        { text: L('นักลงทุนผู้ถือหุ้นโรงพยาบาลเอกชนรายใหญ่เห็นโอกาส จึงบีบนักวิทยาศาสตร์ผู้คิดค้นด้วยเงินมหาศาลและคำขู่ต่อครอบครัว ให้ทดลองดัดแปลงยีนมนุษย์ด้วยรังสีนี้อย่างเงียบๆ โดยใช้ผู้ป่วยไร้บ้านและผู้ป่วยติดเตียงบางส่วน', 'A major private-hospital investor saw an opportunity. With vast sums of money and threats against his family, he forced the inventor to secretly test the radiation on human genes, using homeless people and some bedridden patients.') },
-        { text: L('หลายสิบชีวิตผ่านไป จนผู้ป่วยกลุ่มหนึ่งฟื้นตัวอย่างน่าอัศจรรย์ ร่างกายแปรสภาพเป็นบางสิ่งที่เหนือความคาดหมาย และเริ่มปลดปล่อยพลังคอสมิคออกมาเมื่อพยายามหนีจากห้องขัง นักวิทยาศาสตร์จึงเรียกพวกเขาว่า Shifter', 'Dozens of lives later, one group of patients made a miraculous recovery. Their bodies changed in ways no one expected, and when they tried to escape their cells, cosmic power burst out of them. The scientist named them Shifters.') },
-        { text: L('Shifter บางคนถูกปล่อยตัวไปสร้างครอบครัว มีทายาททั้งที่เป็นคนธรรมดาและเป็น Shifter ประชากร Shifter จึงเพิ่มขึ้นเรื่อยๆ บางคนใช้พลังมั่วซั่วหรือในทางที่ผิด จนสังคมเหมารวมว่าพวกเขาเป็นตัวประหลาด รัฐบาลจึงก่อตั้ง C.P.D. ขึ้นมาเพื่อกวาดล้างและลดผลกระทบจากรังสี', 'Some Shifters were released and started families, with children who were ordinary or Shifters themselves, and their numbers grew. A few used their powers recklessly or for crime, until society branded them all freaks, and the government founded the C.P.D. to sweep them up and limit the radiation\'s harm.') }
+        { text: L('ช่วง พ.ศ. 26xx คลื่นรังสีคอสมิคพัดเข้าสู่ระบบสุริยะและปนเปื้อนโลก บางคนสะสมรังสีในร่างกายโดยไม่รู้ตัว บ้างไหลตาย บ้างป่วยเป็นมะเร็งที่หาสาเหตุไม่ได้ บ้างลุกลามจนติดเตียง บ้างประสาทสัมผัสผิดปกติจนคลุ้มคลั่ง', 'In the 26xx B.E. era, a wave of cosmic radiation swept into the solar system and contaminated Earth. Some absorbed it without knowing: some died in their sleep, some developed unexplained cancers, some became bedridden, and some lost their senses to madness.', '仏暦26xx年、コズミック放射線の波が太陽系に押し寄せ、地球を汚染した。知らぬ間にそれを浴びた人々のうち、ある者は眠ったまま死に、ある者は原因不明のがんを患い、ある者は寝たきりになり、ある者は狂気に正気を奪われた。') },
+        { text: L('นักวิทยาศาสตร์ทั่วโลกเก็บตัวอย่างรังสีมาวิจัยหวังหายาต้าน แต่กลับพบสิ่งเหนือความคาดหมาย รังสีเพียงเล็กน้อยแปลงเป็นพลังงานมหาศาลได้ ทั้งไฟฟ้า แสง และความร้อน นวัตกรรมพลังงานคอสมิคจึงกลายเป็นสาธารณูปโภคของผู้คน', 'Scientists everywhere studied samples in search of a cure, and found something else: a trace of the radiation could become enormous energy for electricity, light and heat. Cosmic power became part of everyday infrastructure.', '世界中の科学者が治療法を求めてサンプルを研究し、別のものを見つけた。微量の放射線が、電気・光・熱のための莫大なエネルギーになるのだ。コズミックの力は日常のインフラの一部となった。') },
+        { text: L('นักลงทุนผู้ถือหุ้นโรงพยาบาลเอกชนรายใหญ่เห็นโอกาส จึงบีบนักวิทยาศาสตร์ผู้คิดค้นด้วยเงินมหาศาลและคำขู่ต่อครอบครัว ให้ทดลองดัดแปลงยีนมนุษย์ด้วยรังสีนี้อย่างเงียบๆ โดยใช้ผู้ป่วยไร้บ้านและผู้ป่วยติดเตียงบางส่วน', 'A major private-hospital investor saw an opportunity. With vast sums of money and threats against his family, he forced the inventor to secretly test the radiation on human genes, using homeless people and some bedridden patients.', 'ある大手私立病院の投資家はそこに好機を見た。巨額の金と家族への脅しで発明者を追い詰め、ホームレスや一部の寝たきり患者を使って、人間の遺伝子に放射線を密かに試させた。') },
+        { text: L('หลายสิบชีวิตผ่านไป จนผู้ป่วยกลุ่มหนึ่งฟื้นตัวอย่างน่าอัศจรรย์ ร่างกายแปรสภาพเป็นบางสิ่งที่เหนือความคาดหมาย และเริ่มปลดปล่อยพลังคอสมิคออกมาเมื่อพยายามหนีจากห้องขัง นักวิทยาศาสตร์จึงเรียกพวกเขาว่า Shifter', 'Dozens of lives later, one group of patients made a miraculous recovery. Their bodies changed in ways no one expected, and when they tried to escape their cells, cosmic power burst out of them. The scientist named them Shifters.', '数十の命が失われたのち、ある患者の一団が奇跡的に回復した。その体は誰も予想しなかった形で変化し、独房から逃げ出そうとしたとき、彼らからコズミックの力がほとばしった。科学者は彼らをシフターと名付けた。') },
+        { text: L('Shifter บางคนถูกปล่อยตัวไปสร้างครอบครัว มีทายาททั้งที่เป็นคนธรรมดาและเป็น Shifter ประชากร Shifter จึงเพิ่มขึ้นเรื่อยๆ บางคนใช้พลังมั่วซั่วหรือในทางที่ผิด จนสังคมเหมารวมว่าพวกเขาเป็นตัวประหลาด รัฐบาลจึงก่อตั้ง C.P.D. ขึ้นมาเพื่อกวาดล้างและลดผลกระทบจากรังสี', 'Some Shifters were released and started families, with children who were ordinary or Shifters themselves, and their numbers grew. A few used their powers recklessly or for crime, until society branded them all freaks, and the government founded the C.P.D. to sweep them up and limit the radiation\'s harm.', '解放されたシフターの中には家庭を築く者もおり、生まれた子は普通の人のこともあればシフターのこともあり、その数は増えていった。一部の者が力を無謀に、あるいは犯罪に使ううち、社会は彼ら全員を化け物と烙印し、政府は彼らを一掃して放射線の害を抑えるためにC.P.D.を設立した。') }
       ],
       shifterRisks: [
-        { name: 'Shifter Degradation', desc: L('พลังคอสมิคค่อยๆ กัดกินความทรงจำทุกครั้งที่ใช้พลัง', 'Cosmic power eats away at memory every time it is used.') },
-        { name: 'Cosmic Stigma', desc: L('สภาวะที่ได้รับเมื่อใช้พลังเกินค่า Whelm ที่มีอยู่', 'The toll for pushing power beyond your remaining Whelm.') },
-        { name: 'Cosmic Outburst', desc: L('พลังหลุดการควบคุม เมื่อใช้เกินตัวหรือได้รับรังสีปริมาณมาก', 'Power breaks loose after overuse or heavy radiation exposure.') }
+        { name: 'Shifter Degradation', desc: L('พลังคอสมิคค่อยๆ กัดกินความทรงจำทุกครั้งที่ใช้พลัง', 'Cosmic power eats away at memory every time it is used.', 'コズミックの力は使うたびに記憶を蝕む。') },
+        { name: 'Cosmic Stigma', desc: L('สภาวะที่ได้รับเมื่อใช้พลังเกินค่า Whelm ที่มีอยู่', 'The toll for pushing power beyond your remaining Whelm.', '残りのウェルムを超えて力を使ったときの代償。') },
+        { name: 'Cosmic Outburst', desc: L('พลังหลุดการควบคุม เมื่อใช้เกินตัวหรือได้รับรังสีปริมาณมาก', 'Power breaks loose after overuse or heavy radiation exposure.', '使いすぎや強い放射線被曝の後、力が暴走する。') }
       ],
       shifters: [
-        { code: 'TYPE-01 // FORCE', name: 'Shape', desc: L('เปลี่ยนรูปร่างและสภาพร่างกาย', 'Reshapes the body and its form.'), ex: L('เช่น Cosmic Vapor แปลงร่างเป็นไอคอสมิค, Shadow คุมเงาเป็นอีกร่าง, Chameleon กลืนไปกับสภาพแวดล้อม, Camouflage แปลงเป็นเป้าหมายที่สัมผัส', 'e.g. Cosmic Vapor turns to cosmic mist, Shadow makes a second body of shadow, Chameleon blends in, Camouflage copies whoever you last touched.') },
-        { code: 'TYPE-02 // FORCE', name: 'Heat', desc: L('ควบคุมความร้อนและความเย็น', 'Controls heat and cold.'), ex: L('เช่น Burner เรียกไฟจากตัว, Glacier สร้างน้ำแข็ง, Burstster เปลี่ยนวัตถุเป็นระเบิดเวลา', 'e.g. Burner calls fire from the body, Glacier makes ice, Burstster turns an object into a time bomb.') },
-        { code: 'TYPE-03 // TACTICAL', name: 'Energy', desc: L('ควบคุมพลังงานรอบตัว', 'Controls the energy around you.'), ex: L('เช่น คุมแรงแม่เหล็ก, Voltage คุมไฟฟ้า, ย้ายแหล่งกำเนิดแสง, คุมกระแสลม, Void Devourer ดูดอากาศแล้วยิงเป็นกระสุน', 'e.g. magnetism, Voltage controls electricity, moving light sources, wind, Void Devourer swallows air and fires it as bullets.') },
-        { code: 'TYPE-04 // TACTICAL', name: 'Velocity', desc: L('เร่งหรือหน่วงความเร็วและเวลา', 'Speeds up or slows down motion and time.'), ex: L('เช่น เพิ่มความเร็วตัวเอง, เร่งเวลาของสภาพวัตถุ, ชะลอหรือหยุดเวลาสั้นๆ', 'e.g. speeding yourself up, aging an object fast, slowing or stopping time briefly.') },
-        { code: 'TYPE-05 // TRICK', name: 'Space', desc: L('บิดพื้นที่และตำแหน่ง', 'Bends space and position.'), ex: L('เช่น Replace สลับ 2 วัตถุ, คุมแรงโน้มถ่วง, บีบอัดบรรยากาศ, Blink วาร์ปตัวเอง, สร้างสถานที่จำลองจากภาพวาด', 'e.g. Replace swaps two objects, gravity control, compressing air, Blink teleports, building a place from a drawing.') },
-        { code: 'TYPE-06 // TRICK', name: 'Impulse', desc: L('เล่นกับจิตใจและความรู้สึก', 'Plays with minds and feelings.'), ex: L('เช่น สลับความรู้สึกกับเป้าหมาย, Fracture of Mind สร้างภาพหลอน, แฝงจิตเข้าสิ่งมีชีวิต, ยืมความชำนาญผ่านการสัมผัส', 'e.g. swapping feelings with a target, Fracture of Mind causes hallucinations, possessing a living thing, borrowing skill by touch.') },
-        { code: 'TYPE-07 // SENSE', name: 'Entropy', desc: L('ย้อนสภาพและความเสื่อม', 'Rewinds state and decay.'), ex: L('เช่น Reverse State ย้อนสภาพร่างกายตัวเองกลับไปเมื่อเทิร์นที่แล้ว', 'e.g. Reverse State rewinds your body to how it was last turn.') },
-        { code: 'TYPE-08 // SENSE', name: 'Density', desc: L('เปลี่ยนน้ำหนักและความหนาแน่น', 'Changes weight and density.'), ex: L('เช่น เปลี่ยนน้ำหนักตัวเองหรือวัตถุ, ปรับความดังของเสียง, Venomous กันพิษ มองเห็นและปรับระดับพิษในของเหลว', 'e.g. changing your own or an object\'s weight, sound volume, Venomous resists poison and sees and tunes poison in liquids.') }
+        { code: 'TYPE-01 // FORCE', name: 'Shape', desc: L('เปลี่ยนรูปร่างและสภาพร่างกาย', 'Reshapes the body and its form.', '肉体とその形を作り変える。'), ex: L('เช่น Cosmic Vapor แปลงร่างเป็นไอคอสมิค, Shadow คุมเงาเป็นอีกร่าง, Chameleon กลืนไปกับสภาพแวดล้อม, Camouflage แปลงเป็นเป้าหมายที่สัมผัส', 'e.g. Cosmic Vapor turns to cosmic mist, Shadow makes a second body of shadow, Chameleon blends in, Camouflage copies whoever you last touched.', '例：コズミックヴェイパーはコズミックの霧になる、シャドウは影の分身を作る、カメレオンは周囲に溶け込む、カモフラージュは最後に触れた相手をコピーする。') },
+        { code: 'TYPE-02 // FORCE', name: 'Heat', desc: L('ควบคุมความร้อนและความเย็น', 'Controls heat and cold.', '熱と冷気を操る。'), ex: L('เช่น Burner เรียกไฟจากตัว, Glacier สร้างน้ำแข็ง, Burstster เปลี่ยนวัตถุเป็นระเบิดเวลา', 'e.g. Burner calls fire from the body, Glacier makes ice, Burstster turns an object into a time bomb.', '例：バーナーは体から炎を呼ぶ、グレイシャーは氷を作る、バーストスターは物を時限爆弾に変える。') },
+        { code: 'TYPE-03 // TACTICAL', name: 'Energy', desc: L('ควบคุมพลังงานรอบตัว', 'Controls the energy around you.', '周囲のエネルギーを操る。'), ex: L('เช่น คุมแรงแม่เหล็ก, Voltage คุมไฟฟ้า, ย้ายแหล่งกำเนิดแสง, คุมกระแสลม, Void Devourer ดูดอากาศแล้วยิงเป็นกระสุน', 'e.g. magnetism, Voltage controls electricity, moving light sources, wind, Void Devourer swallows air and fires it as bullets.', '例：磁力、ヴォルテージは電気を操る、光源を動かす、風、ヴォイドデヴァウラーは空気を飲み込み弾丸として撃ち出す。') },
+        { code: 'TYPE-04 // TACTICAL', name: 'Velocity', desc: L('เร่งหรือหน่วงความเร็วและเวลา', 'Speeds up or slows down motion and time.', '動きと時間を加速・減速させる。'), ex: L('เช่น เพิ่มความเร็วตัวเอง, เร่งเวลาของสภาพวัตถุ, ชะลอหรือหยุดเวลาสั้นๆ', 'e.g. speeding yourself up, aging an object fast, slowing or stopping time briefly.', '例：自分を加速する、物を急速に老化させる、時間を一瞬遅らせる・止める。') },
+        { code: 'TYPE-05 // TRICK', name: 'Space', desc: L('บิดพื้นที่และตำแหน่ง', 'Bends space and position.', '空間と位置をねじ曲げる。'), ex: L('เช่น Replace สลับ 2 วัตถุ, คุมแรงโน้มถ่วง, บีบอัดบรรยากาศ, Blink วาร์ปตัวเอง, สร้างสถานที่จำลองจากภาพวาด', 'e.g. Replace swaps two objects, gravity control, compressing air, Blink teleports, building a place from a drawing.', '例：リプレイスは2つの物を入れ替える、重力操作、空気の圧縮、ブリンクはテレポートする、絵から場所を作り出す。') },
+        { code: 'TYPE-06 // TRICK', name: 'Impulse', desc: L('เล่นกับจิตใจและความรู้สึก', 'Plays with minds and feelings.', '心と感情をもてあそぶ。'), ex: L('เช่น สลับความรู้สึกกับเป้าหมาย, Fracture of Mind สร้างภาพหลอน, แฝงจิตเข้าสิ่งมีชีวิต, ยืมความชำนาญผ่านการสัมผัส', 'e.g. swapping feelings with a target, Fracture of Mind causes hallucinations, possessing a living thing, borrowing skill by touch.', '例：対象と感情を入れ替える、フラクチャー・オブ・マインドは幻覚を起こす、生き物に憑依する、触れて技能を借りる。') },
+        { code: 'TYPE-07 // SENSE', name: 'Entropy', desc: L('ย้อนสภาพและความเสื่อม', 'Rewinds state and decay.', '状態と劣化を巻き戻す。'), ex: L('เช่น Reverse State ย้อนสภาพร่างกายตัวเองกลับไปเมื่อเทิร์นที่แล้ว', 'e.g. Reverse State rewinds your body to how it was last turn.', '例：リバースステートは自分の体を前のターンの状態に巻き戻す。') },
+        { code: 'TYPE-08 // SENSE', name: 'Density', desc: L('เปลี่ยนน้ำหนักและความหนาแน่น', 'Changes weight and density.', '重さと密度を変える。'), ex: L('เช่น เปลี่ยนน้ำหนักตัวเองหรือวัตถุ, ปรับความดังของเสียง, Venomous กันพิษ มองเห็นและปรับระดับพิษในของเหลว', 'e.g. changing your own or an object\'s weight, sound volume, Venomous resists poison and sees and tunes poison in liquids.', '例：自分や物の重さ、音量を変える、ヴェノマスは毒に耐性を持ち、液体中の毒を見て調整する。') }
       ],
       divisions: [
-        { code: 'DIVISION 1', name: 'Aegis Containment Unit', desc: L('หน่วยจู่โจมและกักกันคอสมิค หน้าด่านปะทะ เกราะหนัก ควบคุมพื้นที่ และจับกุมแบบไม่สังหาร', 'Assault and containment. Front-line heavy armor, area control and non-lethal arrests.') },
-        { code: 'DIVISION 2', name: 'Infiltrater Investigation Unit', desc: L('หน่วยสืบสวนและสายลับเงา แกะรอยการลักลอบขน Shifter และแทรกซึม อัตราแปรพักตร์และถูกลอบสังหารสูงที่สุด', 'Investigation and shadow agents who trace Shifter trafficking and infiltrate. The highest defection and assassination rates.') },
-        { code: 'DIVISION 3', name: 'Black Iris Observations Unit', desc: L('หน่วยข่าวกรองลับสุดยอด ดักฟัง สอดส่อง และสืบสวนคอร์รัปชันทั้งในและนอกองค์กร', 'Top-secret intelligence that watches, listens and investigates corruption inside and outside the agency.') },
-        { code: 'DIVISION 4', name: 'Re-Genesis Research & Rehab', desc: L('ศูนย์วิจัยและบำบัด นักวิจัยน้ำดีและแพทย์สนาม ผู้สร้างเซรั่มควบคุมพลัง', 'Research and rehabilitation. Honest researchers and field medics who make power-control serums.') },
+        { code: 'DIVISION 1', name: 'Aegis Containment Unit', desc: L('หน่วยจู่โจมและกักกันคอสมิค หน้าด่านปะทะ เกราะหนัก ควบคุมพื้นที่ และจับกุมแบบไม่สังหาร', 'Assault and containment. Front-line heavy armor, area control and non-lethal arrests.', '突入と封じ込め。最前線の重装甲、範囲制圧、非殺傷の逮捕。') },
+        { code: 'DIVISION 2', name: 'Infiltrater Investigation Unit', desc: L('หน่วยสืบสวนและสายลับเงา แกะรอยการลักลอบขน Shifter และแทรกซึม อัตราแปรพักตร์และถูกลอบสังหารสูงที่สุด', 'Investigation and shadow agents who trace Shifter trafficking and infiltrate. The highest defection and assassination rates.', 'シフターの人身売買を追跡し潜入する、捜査官と影のエージェント。寝返りと暗殺の率が最も高い。') },
+        { code: 'DIVISION 3', name: 'Black Iris Observations Unit', desc: L('หน่วยข่าวกรองลับสุดยอด ดักฟัง สอดส่อง และสืบสวนคอร์รัปชันทั้งในและนอกองค์กร', 'Top-secret intelligence that watches, listens and investigates corruption inside and outside the agency.', '局の内外の腐敗を監視・盗聴・調査する最高機密の情報部門。') },
+        { code: 'DIVISION 4', name: 'Re-Genesis Research & Rehab', desc: L('ศูนย์วิจัยและบำบัด นักวิจัยน้ำดีและแพทย์สนาม ผู้สร้างเซรั่มควบคุมพลัง', 'Research and rehabilitation. Honest researchers and field medics who make power-control serums.', '研究と更生。力を制御する血清を作る、誠実な研究者と現場の医療班。') },
       ],
       tiers: [
-        { n: '1', color: '#4ADE80', name: 'Field Tracker', desc: L('เจ้าหน้าที่ภาคสนามหน้าใหม่ อุปกรณ์จำกัด เสี่ยงที่สุด และถูกซื้อตัวง่ายที่สุด', 'Rookie field agents with little gear, the greatest risk, and the easiest to buy off.') },
-        { n: '2', color: '#2EE6F0', name: 'Tactical Agent', desc: L('บรรจุเข้า Division หลัก ได้อุปกรณ์และสกิลเฉพาะทางประจำหน่วย', 'Posted to a main Division, with its specialist gear and skills.') },
-        { n: '3', color: '#FFD400', name: 'Strike Commander', desc: L('หัวหน้าทีมภาคสนาม ขอกำลังเสริมและอนุมัติอาวุธกักกันหนักได้', 'Field team leader who can call in support and authorize heavy containment weapons.') },
-        { n: '4', color: '#FF7A3D', name: 'Bureau Inspector', desc: L('ผู้บริหารระดับสูง วางยุทธศาสตร์เขต และเล่นเกมการเมืองเพื่อปกป้องลูกน้อง', 'Senior command who plan district strategy and play politics to protect their people.') },
-        { n: '5', color: '#C084FC', name: 'Grand Commissioner', desc: L('ผู้นำสูงสุดและตำนานที่ยังมีชีวิตขององค์กร', 'The agency\'s supreme leader and living legend.') }
+        { n: '1', color: '#4ADE80', name: 'Field Tracker', desc: L('เจ้าหน้าที่ภาคสนามหน้าใหม่ อุปกรณ์จำกัด เสี่ยงที่สุด และถูกซื้อตัวง่ายที่สุด', 'Rookie field agents with little gear, the greatest risk, and the easiest to buy off.', '装備は乏しく危険は最大、最も買収されやすい新人の現場エージェント。') },
+        { n: '2', color: '#2EE6F0', name: 'Tactical Agent', desc: L('บรรจุเข้า Division หลัก ได้อุปกรณ์และสกิลเฉพาะทางประจำหน่วย', 'Posted to a main Division, with its specialist gear and skills.', '主要ディビジョンに配属され、専門の装備と技能を持つ。') },
+        { n: '3', color: '#FFD400', name: 'Strike Commander', desc: L('หัวหน้าทีมภาคสนาม ขอกำลังเสริมและอนุมัติอาวุธกักกันหนักได้', 'Field team leader who can call in support and authorize heavy containment weapons.', '支援を要請し、重封じ込め兵器の使用を許可できる現場チームリーダー。') },
+        { n: '4', color: '#FF7A3D', name: 'Bureau Inspector', desc: L('ผู้บริหารระดับสูง วางยุทธศาสตร์เขต และเล่นเกมการเมืองเพื่อปกป้องลูกน้อง', 'Senior command who plan district strategy and play politics to protect their people.', '地区の戦略を立て、部下を守るために政治的な駆け引きをする上級指揮官。') },
+        { n: '5', color: '#C084FC', name: 'Grand Commissioner', desc: L('ผู้นำสูงสุดและตำนานที่ยังมีชีวิตขององค์กร', 'The agency\'s supreme leader and living legend.', '局の最高指導者にして生ける伝説。') }
       ],
       syndicates: [
-        { type: L('ทุนวิจัยและเทคโนโลยีสังเคราะห์', 'RESEARCH CAPITAL & SYNTH TECH'), name: 'Apex Cybernetics', motto: L('มิติเวลาเหรอ? ก็แค่องค์ความรู้ทางวิทยาศาสตร์ที่ยังไม่ได้ถูกใส่ราคา', 'Space-time? Just science that hasn\'t been priced yet.'), desc: L('กลุ่มทุนคราบองค์กรเทคโนโลยีระดับสูง อยู่เบื้องหลังการจับ Shifter มาเป็นแบตเตอรี่มนุษย์ และสร้างอุปกรณ์พลัง Shifter สังเคราะห์', 'A high-tech corporate front behind the capture of Shifters as human batteries and the maker of synthetic Shifter devices.'), style: L('อุปกรณ์ไฮเทค อาวุธปรับแต่ง', 'High-tech gear, modded weapons') },
-        { type: L('อิทธิพลมืดและธุรกิจสีเทา', 'DARK INFLUENCE & GREY BUSINESS'), name: 'Golden Crown', motto: L('พลังวิเศษจะไปมีค่าอะไร ถ้าแกโดนซื้อตัวด้วยเงิน หรือโดนกฎหมายล่าจนไม่มีที่ซุกหัวนอน', 'What good is a superpower if you can be bought, or hunted by the law until you have nowhere to sleep?'), desc: L('เจ้าพ่อคาสิโนและกลุ่มทุนเก่าแก่ ถนัดฟอกเงิน ติดสินบน และชิงไหวชิงพริบทางการเมือง มอง Shifter เป็นสินค้า', 'Casino lords and old money who launder, bribe and outmaneuver politicians, and see Shifters as merchandise.'), style: L('คาสิโน แหล่งฟอกเงิน', 'Casinos, money laundering') },
-        { type: L('กำลังและอาวุธสงคราม', 'FORCE & WAR WEAPONS'), name: 'Ironhide', motto: L('ไม่สนใจหรอกว่าแกจะวาร์ปหรือบิดเบือนมิติได้… ตราบใดที่เนื้อหนังแกยังสะท้อนกระสุนไม่ได้', 'Warp all you like… your skin still can\'t stop a bullet.'), desc: L('สายทหารและอาวุธหนัก เน้นความโหดเหี้ยมและยุทธวิธีล่า Shifter โดยเฉพาะ ไล่ล่าอดีตหัวหน้าที่หนีทัพไม่ปล่อย', 'Military muscle and heavy weapons, ruthless and trained to hunt Shifters, never letting deserters go.'), style: L('อำนาจทางการทหาร', 'Military power') },
-        { type: L('นักฆ่าและข่าวกรองเงา', 'ASSASSINS & SHADOW INTEL'), name: 'Eclipse Phantom', motto: L('ล่าในเงามืด สังหารไร้ร่องรอย อดีตคือสิ่งที่ต้องถูกลบ', 'Hunt in shadow, kill without a trace. The past must be erased.'), desc: L('สายลอบสังหาร กวาดล้าง Shifter ที่แข็งขืน และตามล่าอดีตหัวหน้าที่คิดจะลาออกไปเป็นคนธรรมดา', 'Assassins who erase defiant Shifters and hunt former bosses trying to retire as ordinary people.'), style: L('นักล่าค่าหัว แหล่งข้อมูลใต้ดิน', 'Bounty hunting, underground intel network') },
-        { type: L('อดีตผู้มีอิทธิพลและคนนอกกฎหมาย', 'FORMER BOSSES & OUTCASTS'), name: 'Rust & Relics', motto: L('พวกเราไม่ใช่ Shifter… แต่ถ้าคิดจะมาล่าพวกเรา เตรียมใจโดนหมาจนตรอกกัดไว้ได้เลย', 'We\'re not Shifters… but hunt us like one and you\'ll meet a cornered dog\'s bite.'), desc: L('เครือข่ายอดีตหัวหน้าแก๊งที่อิ่มตัว คนที่หนีตาย และคนธรรมดาที่ถูกเข้าใจผิดว่าเป็น Shifter รวมตัวกันเพื่อเอาชีวิตรอด', 'A network of burnt-out former bosses, runaways and ordinary people mistaken for Shifters, banded together to survive.'), style: L('อำนาจการต่อรองกับ Outlaws กลุ่มอื่นๆ', 'Bargaining power over other Outlaw groups') }
+        { type: L('ทุนวิจัยและเทคโนโลยีสังเคราะห์', 'RESEARCH CAPITAL & SYNTH TECH', '研究資本とシンセテック'), name: 'Apex Cybernetics', motto: L('มิติเวลาเหรอ? ก็แค่องค์ความรู้ทางวิทยาศาสตร์ที่ยังไม่ได้ถูกใส่ราคา', 'Space-time? Just science that hasn\'t been priced yet.', '時空？まだ値段がついていないだけの科学さ。'), desc: L('กลุ่มทุนคราบองค์กรเทคโนโลยีระดับสูง อยู่เบื้องหลังการจับ Shifter มาเป็นแบตเตอรี่มนุษย์ และสร้างอุปกรณ์พลัง Shifter สังเคราะห์', 'A high-tech corporate front behind the capture of Shifters as human batteries and the maker of synthetic Shifter devices.', 'シフターを人間バッテリーとして捕獲する裏で動く、ハイテク企業の隠れ蓑。合成シフターデバイスの製造元。'), style: L('อุปกรณ์ไฮเทค อาวุธปรับแต่ง', 'High-tech gear, modded weapons', 'ハイテク装備、改造武器') },
+        { type: L('อิทธิพลมืดและธุรกิจสีเทา', 'DARK INFLUENCE & GREY BUSINESS', '闇の影響力とグレービジネス'), name: 'Golden Crown', motto: L('พลังวิเศษจะไปมีค่าอะไร ถ้าแกโดนซื้อตัวด้วยเงิน หรือโดนกฎหมายล่าจนไม่มีที่ซุกหัวนอน', 'What good is a superpower if you can be bought, or hunted by the law until you have nowhere to sleep?', '金で買われたり、寝る場所もなくなるまで法に追われたりするなら、超能力に何の意味がある？'), desc: L('เจ้าพ่อคาสิโนและกลุ่มทุนเก่าแก่ ถนัดฟอกเงิน ติดสินบน และชิงไหวชิงพริบทางการเมือง มอง Shifter เป็นสินค้า', 'Casino lords and old money who launder, bribe and outmaneuver politicians, and see Shifters as merchandise.', '資金洗浄、賄賂、政治家への根回しを行うカジノ王と旧家の財閥。シフターを商品とみなす。'), style: L('คาสิโน แหล่งฟอกเงิน', 'Casinos, money laundering', 'カジノ、資金洗浄') },
+        { type: L('กำลังและอาวุธสงคราม', 'FORCE & WAR WEAPONS', '武力と戦争兵器'), name: 'Ironhide', motto: L('ไม่สนใจหรอกว่าแกจะวาร์ปหรือบิดเบือนมิติได้… ตราบใดที่เนื้อหนังแกยังสะท้อนกระสุนไม่ได้', 'Warp all you like… your skin still can\'t stop a bullet.', '好きなだけワープすればいい……その肌で弾丸は止められない。'), desc: L('สายทหารและอาวุธหนัก เน้นความโหดเหี้ยมและยุทธวิธีล่า Shifter โดยเฉพาะ ไล่ล่าอดีตหัวหน้าที่หนีทัพไม่ปล่อย', 'Military muscle and heavy weapons, ruthless and trained to hunt Shifters, never letting deserters go.', '軍事力と重火器。冷酷で、シフター狩りの訓練を受け、脱走者を決して見逃さない。'), style: L('อำนาจทางการทหาร', 'Military power', '軍事力') },
+        { type: L('นักฆ่าและข่าวกรองเงา', 'ASSASSINS & SHADOW INTEL', '暗殺者と影の情報網'), name: 'Eclipse Phantom', motto: L('ล่าในเงามืด สังหารไร้ร่องรอย อดีตคือสิ่งที่ต้องถูกลบ', 'Hunt in shadow, kill without a trace. The past must be erased.', '影で狩り、跡形もなく殺す。過去は消さねばならない。'), desc: L('สายลอบสังหาร กวาดล้าง Shifter ที่แข็งขืน และตามล่าอดีตหัวหน้าที่คิดจะลาออกไปเป็นคนธรรมดา', 'Assassins who erase defiant Shifters and hunt former bosses trying to retire as ordinary people.', '逆らうシフターを消し、普通の人として引退しようとする元ボスを狩る暗殺者たち。'), style: L('นักล่าค่าหัว แหล่งข้อมูลใต้ดิน', 'Bounty hunting, underground intel network', '賞金稼ぎ、地下情報網') },
+        { type: L('อดีตผู้มีอิทธิพลและคนนอกกฎหมาย', 'FORMER BOSSES & OUTCASTS', '元ボスとはみ出し者'), name: 'Rust & Relics', motto: L('พวกเราไม่ใช่ Shifter… แต่ถ้าคิดจะมาล่าพวกเรา เตรียมใจโดนหมาจนตรอกกัดไว้ได้เลย', 'We\'re not Shifters… but hunt us like one and you\'ll meet a cornered dog\'s bite.', '俺たちはシフターじゃない……だが同じように狩るなら、追い詰められた犬の牙を味わうことになる。'), desc: L('เครือข่ายอดีตหัวหน้าแก๊งที่อิ่มตัว คนที่หนีตาย และคนธรรมดาที่ถูกเข้าใจผิดว่าเป็น Shifter รวมตัวกันเพื่อเอาชีวิตรอด', 'A network of burnt-out former bosses, runaways and ordinary people mistaken for Shifters, banded together to survive.', '燃え尽きた元ボス、逃亡者、シフターと間違われた普通の人々が、生き延びるために結束したネットワーク。'), style: L('อำนาจการต่อรองกับ Outlaws กลุ่มอื่นๆ', 'Bargaining power over other Outlaw groups', '他のアウトローグループに対する交渉力') }
       ],
       synthKinds: [
-        { c: '#C084FC', name: L('Synth มาตรฐาน', 'Standard Synth'), life: L('อายุการใช้งาน ~30 ปี', 'Service life ~30 years'), desc: L('ใช้รังสีคอสมิคเป็นพลังงานปฏิกรณ์หลักจ่ายเข้าระบบ (แบตเตอรี่) ทำงานหนักและงานเสี่ยงแทนมนุษย์', 'Runs on a cosmic-radiation reactor feeding its battery. Does the heavy and dangerous work people can\'t.') },
-        { c: '#2EE6F0', name: L('Synth ดัดแปลงพลังคอสมิค', 'Cosmic-modded Synth'), life: L('อายุการใช้งาน ~12 ปี', 'Service life ~12 years'), desc: L('ถูกใส่พลังคอสมิคลงในระบบ ใช้พลังได้หลากหลายแต่ไม่รุนแรงเท่า Shifter แลกกับอายุการใช้งานที่สั้นลง', 'Cosmic power wired into its system: varied powers, though never as strong as a Shifter\'s, at the cost of a shorter life.') }
+        { c: '#C084FC', name: L('Synth มาตรฐาน', 'Standard Synth', 'スタンダード・シンセ'), life: L('อายุการใช้งาน ~30 ปี', 'Service life ~30 years', '耐用年数 約30年'), desc: L('ใช้รังสีคอสมิคเป็นพลังงานปฏิกรณ์หลักจ่ายเข้าระบบ (แบตเตอรี่) ทำงานหนักและงานเสี่ยงแทนมนุษย์', 'Runs on a cosmic-radiation reactor feeding its battery. Does the heavy and dangerous work people can\'t.', 'バッテリーに給電するコズミック放射線リアクターで動く。人にはできない重労働や危険な仕事をこなす。') },
+        { c: '#2EE6F0', name: L('Synth ดัดแปลงพลังคอสมิค', 'Cosmic-modded Synth', 'コズミック改造シンセ'), life: L('อายุการใช้งาน ~12 ปี', 'Service life ~12 years', '耐用年数 約12年'), desc: L('ถูกใส่พลังคอสมิคลงในระบบ ใช้พลังได้หลากหลายแต่ไม่รุนแรงเท่า Shifter แลกกับอายุการใช้งานที่สั้นลง', 'Cosmic power wired into its system: varied powers, though never as strong as a Shifter\'s, at the cost of a shorter life.', 'システムにコズミックの力が組み込まれている。多彩な力を持つがシフターほど強くはなく、その代償に寿命が短い。') }
       ],
       professions: [
-        { name: 'Synth-Tech Mechanic', desc: L('ช่างดัดแปลงอุปกรณ์', 'Gadget modder') },
-        { name: 'Back-Alley Street Doc', desc: L('หมอเถื่อน', 'Unlicensed doctor') },
-        { name: 'High-Risk Transporter', desc: L('คนขับรถส่งของหนีตาย', 'Getaway courier') },
-        { name: 'Cosmic Hazard Cleaner', desc: L('พนักงานเก็บกวาดสารพิษมิติ', 'Radiation cleanup crew') },
-        { name: 'Underground Sound Engineer / DJ', desc: L('ดีเจตัดคลื่นเสียงป่วนเรดาร์', 'DJ who jams radar with sound') },
-        { name: 'Arena Promoter', desc: L('โปรโมเตอร์สังเวียนเถื่อน', 'Underground fight promoter') }
+        { name: 'Synth-Tech Mechanic', desc: L('ช่างดัดแปลงอุปกรณ์', 'Gadget modder', 'ガジェット改造屋') },
+        { name: 'Back-Alley Street Doc', desc: L('หมอเถื่อน', 'Unlicensed doctor', '無免許医') },
+        { name: 'High-Risk Transporter', desc: L('คนขับรถส่งของหนีตาย', 'Getaway courier', '逃がし屋') },
+        { name: 'Cosmic Hazard Cleaner', desc: L('พนักงานเก็บกวาดสารพิษมิติ', 'Radiation cleanup crew', '放射線除染班') },
+        { name: 'Underground Sound Engineer / DJ', desc: L('ดีเจตัดคลื่นเสียงป่วนเรดาร์', 'DJ who jams radar with sound', '音でレーダーを妨害するDJ') },
+        { name: 'Arena Promoter', desc: L('โปรโมเตอร์สังเวียนเถื่อน', 'Underground fight promoter', '地下格闘のプロモーター') }
       ],
       tech: [
-        { name: 'Cosmic Gadget', desc: L('อุปกรณ์สังเคราะห์ที่ผลิตโดยวิศวกรเถื่อน ให้ผู้ใช้มีความสามารถเสมือนเป็น Shifter แต่ประสิทธิภาพยังเทียบของจริงไม่ได้', 'Synthetic devices built by black-market engineers. They give the user Shifter-like abilities, but never as well as the real thing.') },
-        { name: 'Synthetic Glitch', desc: L('อุปกรณ์สังเคราะห์มักมีเอฟเฟกต์ข้างเคียง เช่น ย้ายมิติได้จริงแต่เซลล์ร่างกายสลายชั่วขณะ หรือมีคลื่นรบกวนจนปวดหัว', 'Synthetic gear has side effects: a phase device that works but briefly breaks down your cells, or interference that splits your skull.') },
-        { name: 'Shifter Energy Cell', desc: L('การจับ Shifter จริงมาทำเป็นแบตเตอรี่มนุษย์ เพื่อขับเคลื่อนอาวุธสงครามหรือเกราะป้องกันของกลุ่มผู้มีอิทธิพล', 'Real Shifters captured and turned into human batteries to power the syndicates\' weapons and armor.') }
+        { name: 'Cosmic Gadget', desc: L('อุปกรณ์สังเคราะห์ที่ผลิตโดยวิศวกรเถื่อน ให้ผู้ใช้มีความสามารถเสมือนเป็น Shifter แต่ประสิทธิภาพยังเทียบของจริงไม่ได้', 'Synthetic devices built by black-market engineers. They give the user Shifter-like abilities, but never as well as the real thing.', '闇市場のエンジニアが作る合成デバイス。使用者にシフターのような能力を与えるが、本物には決して及ばない。') },
+        { name: 'Synthetic Glitch', desc: L('อุปกรณ์สังเคราะห์มักมีเอฟเฟกต์ข้างเคียง เช่น ย้ายมิติได้จริงแต่เซลล์ร่างกายสลายชั่วขณะ หรือมีคลื่นรบกวนจนปวดหัว', 'Synthetic gear has side effects: a phase device that works but briefly breaks down your cells, or interference that splits your skull.', '合成装備には副作用がある。作動はするが一時的に細胞を分解してしまうフェーズデバイスや、頭が割れるような干渉など。') },
+        { name: 'Shifter Energy Cell', desc: L('การจับ Shifter จริงมาทำเป็นแบตเตอรี่มนุษย์ เพื่อขับเคลื่อนอาวุธสงครามหรือเกราะป้องกันของกลุ่มผู้มีอิทธิพล', 'Real Shifters captured and turned into human batteries to power the syndicates\' weapons and armor.', '捕らえられ人間バッテリーにされた本物のシフター。シンジケートの武器や装甲の動力源となる。') }
       ],
       roles: [
-        { name: 'City Master (CM)', accent: '#FFD400', desc: L('ผู้เล่าเรื่องและผู้ตัดสิน บรรยายฉาก เล่นเป็น NPC ทุกตัว วางปมภารกิจ และบอกว่าเมื่อไหร่ต้องทอยเต๋า', 'Storyteller and referee who sets scenes, plays every NPC, builds the mission and calls for rolls.') },
-        { name: L('ผู้เล่น (Player)', 'Player'), accent: '#2EE6F0', desc: L('สวมบทบาทตัวละครของตัวเอง ตัดสินใจว่าตัวละครพูดอะไร ทำอะไร และร่วมมือกับเพื่อนผ่านภารกิจ', 'Plays one character: decides what they say and do, and works with the others through the mission.') }
+        { name: 'City Master (CM)', accent: '#FFD400', desc: L('ผู้เล่าเรื่องและผู้ตัดสิน บรรยายฉาก เล่นเป็น NPC ทุกตัว วางปมภารกิจ และบอกว่าเมื่อไหร่ต้องทอยเต๋า', 'Storyteller and referee who sets scenes, plays every NPC, builds the mission and calls for rolls.', '語り手兼審判。場面を設定し、すべてのNPCを演じ、ミッションを組み立て、判定を求める。') },
+        { name: L('ผู้เล่น (Player)', 'Player', 'プレイヤー'), accent: '#2EE6F0', desc: L('สวมบทบาทตัวละครของตัวเอง ตัดสินใจว่าตัวละครพูดอะไร ทำอะไร และร่วมมือกับเพื่อนผ่านภารกิจ', 'Plays one character: decides what they say and do, and works with the others through the mission.', 'キャラクターを一人担当する。何を言い何をするかを決め、仲間と協力してミッションに挑む。') }
       ],
       loop: stag([
-        { n: '01', title: L('CM เล่าสถานการณ์', 'The CM sets the scene'), desc: L('บรรยายว่าตัวละครอยู่ที่ไหน เห็นอะไร และมีอะไรเกิดขึ้น', 'Where you are, what you see, what is happening.') },
-        { n: '02', title: L('ผู้เล่นบอกสิ่งที่จะทำ', 'You say what you do'), desc: L('พูดเป็นตัวละครหรือบอกการกระทำได้อย่างอิสระ', 'Speak in character or describe your action, anything goes.') },
-        { n: '03', title: L('ทอยเต๋าเมื่อผลไม่แน่นอน', 'Roll when it\'s uncertain'), desc: L('CM บอกว่าใช้ Basic Ability ไหน แล้วทอยเต๋า D8', 'The CM names a Basic Ability and you roll your D8s.') },
-        { n: '04', title: L('CM เล่าผลลัพธ์', 'The CM narrates the result'), desc: L('สำเร็จ สำเร็จบางส่วน หรือพลาด เรื่องราวเดินต่อ แล้ววนกลับไปข้อ 1', 'Success, partial success or failure. The story moves, and it starts again.') }
+        { n: '01', title: L('CM เล่าสถานการณ์', 'The CM sets the scene', 'CMが場面を設定する'), desc: L('บรรยายว่าตัวละครอยู่ที่ไหน เห็นอะไร และมีอะไรเกิดขึ้น', 'Where you are, what you see, what is happening.', 'どこにいて、何が見えて、何が起きているか。') },
+        { n: '02', title: L('ผู้เล่นบอกสิ่งที่จะทำ', 'You say what you do', '何をするか宣言する'), desc: L('พูดเป็นตัวละครหรือบอกการกระทำได้อย่างอิสระ', 'Speak in character or describe your action, anything goes.', 'キャラクターとして話しても、行動を説明しても、何でもあり。') },
+        { n: '03', title: L('ทอยเต๋าเมื่อผลไม่แน่นอน', 'Roll when it\'s uncertain', '不確かなときはダイスを振る'), desc: L('CM บอกว่าใช้ Basic Ability ไหน แล้วทอยเต๋า D8', 'The CM names a Basic Ability and you roll your D8s.', 'CMがベーシックアビリティを指定し、あなたはD8を振る。') },
+        { n: '04', title: L('CM เล่าผลลัพธ์', 'The CM narrates the result', 'CMが結果を語る'), desc: L('สำเร็จ สำเร็จบางส่วน หรือพลาด เรื่องราวเดินต่อ แล้ววนกลับไปข้อ 1', 'Success, partial success or failure. The story moves, and it starts again.', '成功、部分的成功、または失敗。物語が進み、また最初から。') }
       ], 'howto', 0.2),
       example: [
-        { who: 'CM', color: '#FFD400', line: L('ตรอกแคบย่านลาดพร้าวยามค่ำ ชายเสื้อสูทสามคนยืนรออยู่ในเงามืด หนึ่งในนั้นถือกระเป๋าเอกสาร', 'A narrow Lat Phrao alley at night. Three men in suits wait in the shadows; one holds a briefcase.') },
-        { who: L('ผู้เล่น', 'PLAYER'), color: '#2EE6F0', line: L('ฉันจะแอบเข้าไปใกล้ๆ หลังถังขยะ ฟังว่าพวกนั้นคุยอะไรกัน', 'I creep behind the dumpsters and listen in.') },
-        { who: 'CM', color: '#FFD400', line: L('ทอย Tactical เลย', 'Roll Tactical.') },
-        { who: L('ผู้เล่น', 'PLAYER'), color: '#2EE6F0', line: L('ทอย 2 ลูก ได้ [6] กับ [6] ออกคู่ เลยปรับเป็น [7]!', 'Two dice: a [6] and a [6]. A pair, so it becomes a [7]!') },
-        { who: 'CM', color: '#FFD400', line: L('คุณได้ยินชัดว่าในกระเป๋าคือของที่ขโมยมาจากห้องวิจัย และชายคนหนึ่งค่อยๆ ยกปืนเก็บเสียงขึ้นมา…', 'You clearly hear the case holds something stolen from a lab, and one man slowly raises a silenced pistol…') }
+        { who: 'CM', color: '#FFD400', line: L('ตรอกแคบย่านลาดพร้าวยามค่ำ ชายเสื้อสูทสามคนยืนรออยู่ในเงามืด หนึ่งในนั้นถือกระเป๋าเอกสาร', 'A narrow Lat Phrao alley at night. Three men in suits wait in the shadows; one holds a briefcase.', '夜のラートプラオの狭い路地。スーツ姿の男が3人、影の中で待っている。一人はブリーフケースを持っている。') },
+        { who: L('ผู้เล่น', 'PLAYER', 'プレイヤー'), color: '#2EE6F0', line: L('ฉันจะแอบเข้าไปใกล้ๆ หลังถังขยะ ฟังว่าพวกนั้นคุยอะไรกัน', 'I creep behind the dumpsters and listen in.', 'ゴミ箱の陰に忍び寄って、聞き耳を立てる。') },
+        { who: 'CM', color: '#FFD400', line: L('ทอย Tactical เลย', 'Roll Tactical.', 'タクティカルで振って。') },
+        { who: L('ผู้เล่น', 'PLAYER', 'プレイヤー'), color: '#2EE6F0', line: L('ทอย 2 ลูก ได้ [6] กับ [6] ออกคู่ เลยปรับเป็น [7]!', 'Two dice: a [6] and a [6]. A pair, so it becomes a [7]!', 'ダイス2個：[6]と[6]。ペアなので[7]になる！') },
+        { who: 'CM', color: '#FFD400', line: L('คุณได้ยินชัดว่าในกระเป๋าคือของที่ขโมยมาจากห้องวิจัย และชายคนหนึ่งค่อยๆ ยกปืนเก็บเสียงขึ้นมา…', 'You clearly hear the case holds something stolen from a lab, and one man slowly raises a silenced pistol…', 'ケースの中身が研究所から盗まれた物だとはっきり聞こえた。そして男の一人が、サプレッサー付きの拳銃をゆっくりと持ち上げる……') }
       ],
       needs: [
-        { name: L('ลูกเต๋า D8 และ D4', 'D8 and D4 dice'), desc: L('D8 คือเต๋าหลัก ส่วน D4 ใช้กับ Cosmic Dice และ Exhaustion', 'D8s are the main dice; D4s are for Cosmic Dice and Exhaustion.') },
-        { name: 'Character Sheet', desc: L('แผ่นบันทึกตัวละคร พร้อมดินสอและยางลบ', 'A character sheet, with pencil and eraser.') },
-        { name: 'Core Rulebook', desc: L('ให้ CM ใช้ดูกฎและเตรียมภารกิจ', 'For the CM to check rules and prepare missions.') },
-        { name: L('เพื่อนร่วมโต๊ะ', 'Friends'), desc: L('CM หนึ่งคน กับผู้เล่นอีกหลายคน', 'One CM and a few players.') }
+        { name: L('ลูกเต๋า D8 และ D4', 'D8 and D4 dice', 'D8とD4のダイス'), desc: L('D8 คือเต๋าหลัก ส่วน D4 ใช้กับ Cosmic Dice และ Exhaustion', 'D8s are the main dice; D4s are for Cosmic Dice and Exhaustion.', 'D8がメインのダイス。D4はコズミックダイスとエグゾースチョン用。') },
+        { name: 'Character Sheet', desc: L('แผ่นบันทึกตัวละคร พร้อมดินสอและยางลบ', 'A character sheet, with pencil and eraser.', 'キャラクターシートと鉛筆、消しゴム。') },
+        { name: 'Core Rulebook', desc: L('ให้ CM ใช้ดูกฎและเตรียมภารกิจ', 'For the CM to check rules and prepare missions.', 'CMがルールを確認し、ミッションを準備するため。') },
+        { name: L('เพื่อนร่วมโต๊ะ', 'Friends', '仲間'), desc: L('CM หนึ่งคน กับผู้เล่นอีกหลายคน', 'One CM and a few players.', 'CM一人とプレイヤー数人。') }
       ],
       factors: stag([
-        { name: 'Shifter', accent: '#2EE6F0', desc: L('มนุษย์ที่มีพลังคอสมิค ใช้พลังเหนือมนุษย์ทั่วไปได้ แต่ต้องคอยหลบซ่อนตัวจากกลุ่มนอกกฎหมายและหน่วย C.P.D.', 'Humans with cosmic power, able to do what ordinary people cannot, but always hiding from outlaw gangs and the C.P.D.') },
-        { name: 'Norms', locked: false, accent: '#FF2E88', desc: L('มนุษย์ธรรมดาที่อยากใช้ชีวิตตามสิ่งที่ตนต้องการ และดิ้นรนเอาตัวรอดท่ามกลางความบิดเบี้ยวของสังคมในโลกใบนี้', 'Ordinary people who want to live life on their own terms, scraping to survive in a world bent out of shape.') },
-        { name: 'C.P.D.', locked: true, accent: '#FFD400', desc: L('หน่วยงานที่ได้รับการฝึกฝนเพื่อรับมือกับพลังคอสมิค ยึดมั่นในอุดมการณ์กวาดล้างคอสมิคบนโลกให้หมดไม่ว่ากรณีใด', 'An agency trained to take on cosmic power, sworn to wipe every trace of the cosmic from the world, whatever it takes.') },
-        { name: 'Synth', locked: true, accent: '#C084FC', desc: L('มนุษย์สังเคราะห์ที่ถูกสร้างมาเพื่อรับใช้ ขับเคลื่อนด้วยรังสีคอสมิค มีความคิดและจิตใจไม่ต่างจากมนุษย์', 'Synthetic humans built to serve and powered by cosmic radiation, who think and feel like any person.') }
+        { name: 'Shifter', accent: '#2EE6F0', desc: L('มนุษย์ที่มีพลังคอสมิค ใช้พลังเหนือมนุษย์ทั่วไปได้ แต่ต้องคอยหลบซ่อนตัวจากกลุ่มนอกกฎหมายและหน่วย C.P.D.', 'Humans with cosmic power, able to do what ordinary people cannot, but always hiding from outlaw gangs and the C.P.D.', 'コズミックの力を持つ人間。普通の人にはできないことができるが、アウトローのギャングやC.P.D.から常に身を隠している。') },
+        { name: 'Norms', locked: false, accent: '#FF2E88', desc: L('มนุษย์ธรรมดาที่อยากใช้ชีวิตตามสิ่งที่ตนต้องการ และดิ้นรนเอาตัวรอดท่ามกลางความบิดเบี้ยวของสังคมในโลกใบนี้', 'Ordinary people who want to live life on their own terms, scraping to survive in a world bent out of shape.', '自分らしく生きたい普通の人々。歪んでしまった世界でなんとか生き延びようとしている。') },
+        { name: 'C.P.D.', locked: true, accent: '#FFD400', desc: L('หน่วยงานที่ได้รับการฝึกฝนเพื่อรับมือกับพลังคอสมิค ยึดมั่นในอุดมการณ์กวาดล้างคอสมิคบนโลกให้หมดไม่ว่ากรณีใด', 'An agency trained to take on cosmic power, sworn to wipe every trace of the cosmic from the world, whatever it takes.', 'コズミックの力に立ち向かうよう訓練された機関。どんな手を使ってでも、世界からコズミックの痕跡をすべて消し去ると誓っている。') },
+        { name: 'Synth', locked: true, accent: '#C084FC', desc: L('มนุษย์สังเคราะห์ที่ถูกสร้างมาเพื่อรับใช้ ขับเคลื่อนด้วยรังสีคอสมิค มีความคิดและจิตใจไม่ต่างจากมนุษย์', 'Synthetic humans built to serve and powered by cosmic radiation, who think and feel like any person.', '仕えるために造られ、コズミック放射線で動く合成人間。普通の人間と同じように考え、感じる。') }
       ].map((f, i) => { const cl = !!f.locked && !insider; return Object.assign(f, { open: !cl, classified: cl, no: '0' + (i + 1), tvd: (-0.9 * i).toFixed(1) + 's' }); }), 'rules', 0.15),
       abilities: [
-        { name: 'Force', desc: L('พละกำลังทางกาย ทั้งโจมตีและป้องกัน', 'Physical power, for attack and defense.') },
-        { name: 'Tactical', desc: L('ความคล่องตัว ความแม่นยำ และความชำนาญ', 'Agility, precision and skill.') },
-        { name: 'Trick', desc: L('วาทศิลป์ สติปัญญา ความรู้เชิงลึก และเล่ห์เหลี่ยม', 'Wit, intellect, deep knowledge and cunning.') },
-        { name: 'Sense', desc: L('สติสัมปชัญญะ ความรู้สึก ความทรงจำ และสัญชาตญาณ', 'Awareness, feeling, memory and instinct.') }
+        { name: 'Force', desc: L('พละกำลังทางกาย ทั้งโจมตีและป้องกัน', 'Physical power, for attack and defense.', '肉体の力。攻撃と防御に。') },
+        { name: 'Tactical', desc: L('ความคล่องตัว ความแม่นยำ และความชำนาญ', 'Agility, precision and skill.', '敏捷性、精密さ、技術。') },
+        { name: 'Trick', desc: L('วาทศิลป์ สติปัญญา ความรู้เชิงลึก และเล่ห์เหลี่ยม', 'Wit, intellect, deep knowledge and cunning.', '機知、知性、深い知識、狡猾さ。') },
+        { name: 'Sense', desc: L('สติสัมปชัญญะ ความรู้สึก ความทรงจำ และสัญชาตญาณ', 'Awareness, feeling, memory and instinct.', '察知力、感覚、記憶、直感。') }
       ],
       results: [
-        { face: '[0–1]', color: '#FF2E88', desc: L('Critical Failed · ตัดลูกที่ออกหน้าสูงสุดออก 1 ลูกต่อหน้า [1] ที่ออก แล้วนับหน้าสูงสุดที่เหลือ', 'Critical failure · each [1] knocks out your highest die; count the highest die left') },
-        { face: '[2–3]', color: '#FF7A3D', desc: L('Failed', 'Failed') },
-        { face: '[4–5]', color: '#D8D6E8', desc: L('สำเร็จบางส่วน และต้องเสียบางอย่าง', 'Partial success, at a cost') },
-        { face: '[6–7]', color: '#2EE6F0', desc: L('สำเร็จแบบง่ายๆ / สำเร็จจากความสามารถและความชำนาญเฉพาะ', 'Success, easily or through your own skill and expertise') },
-        { face: '[8]', color: '#FFD400', desc: L('สำเร็จโดยสมบูรณ์ (CRITICAL) · ระดับ HARD ROLL', 'Complete success (CRITICAL) · HARD ROLL tier') },
-        { face: L('คู่ [2–7]', 'Pair [2–7]'), color: '#9A97B0', desc: L('เพิ่มค่าเต๋าที่ซ้ำกันขึ้น 1', 'The matching dice go up by 1') },
-        { face: L('คู่ [8]', 'Pair [8]'), color: '#9A97B0', desc: L('ได้ Advance pts +1', '+1 Advance pts') },
-        { face: L('คู่ [1]', 'Pair [1]'), color: '#FF2E88', desc: L('[1] ที่ใช้ตัดลูกอื่นแล้วจะหมดไป ถ้ายังเหลือ [1] ตั้งแต่ 2 ลูก ได้ EX +1 (คู่) · ตอง [1] ได้ EX +2', 'A [1] that knocks out a die is used up; two [1]s left give +1 EX (pair) · three give +2 EX') }
+        { face: '[0–1]', color: '#FF2E88', desc: L('Critical Failed · ตัดลูกที่ออกหน้าสูงสุดออก 1 ลูกต่อหน้า [1] ที่ออก แล้วนับหน้าสูงสุดที่เหลือ', 'Critical failure · each [1] knocks out your highest die; count the highest die left', 'ファンブル · [1]が出るたびに最も高いダイスが1個消え、残った中で最も高い目を数える') },
+        { face: '[2–3]', color: '#FF7A3D', desc: L('Failed', 'Failed', '失敗') },
+        { face: '[4–5]', color: '#D8D6E8', desc: L('สำเร็จบางส่วน และต้องเสียบางอย่าง', 'Partial success, at a cost', '部分的成功（代償あり）') },
+        { face: '[6–7]', color: '#2EE6F0', desc: L('สำเร็จแบบง่ายๆ / สำเร็จจากความสามารถและความชำนาญเฉพาะ', 'Success, easily or through your own skill and expertise', '成功。楽々と、あるいは自らの技能と専門知識によって') },
+        { face: '[8]', color: '#FFD400', desc: L('สำเร็จโดยสมบูรณ์ (CRITICAL) · ระดับ HARD ROLL', 'Complete success (CRITICAL) · HARD ROLL tier', '完全成功（クリティカル）· ハードロールの段階') },
+        { face: L('คู่ [2–7]', 'Pair [2–7]', 'ペア [2–7]'), color: '#9A97B0', desc: L('เพิ่มค่าเต๋าที่ซ้ำกันขึ้น 1', 'The matching dice go up by 1', 'ペアになったダイスが1上がる') },
+        { face: L('คู่ [8]', 'Pair [8]', 'ペア [8]'), color: '#9A97B0', desc: L('ได้ Advance pts +1', '+1 Advance pts', 'アドバンスポイント+1') },
+        { face: L('คู่ [1]', 'Pair [1]', 'ペア [1]'), color: '#FF2E88', desc: L('[1] ที่ใช้ตัดลูกอื่นแล้วจะหมดไป ถ้ายังเหลือ [1] ตั้งแต่ 2 ลูก ได้ EX +1 (คู่) · ตอง [1] ได้ EX +2', 'A [1] that knocks out a die is used up; two [1]s left give +1 EX (pair) · three give +2 EX', 'ダイスを消した[1]は使い切り。残った[1]が2個なら EX+1（ペア）· 3個なら EX+2') }
       ].filter((x) => !x.se || (window.SPDice && window.SPDice.seOn)), // Surge Energy rows are hidden while it is off
       strainDmg: [
-        { k: 'DMG +1', desc: L('ถูกชกต่อย ได้รับบาดแผลฟกช้ำ', 'Punched or beaten, bruised') },
-        { k: 'DMG +2', desc: L('ถูกโจมตีจนเลือดตกยางออกเล็กน้อย เช่น ถูกต่อยด้วยสนับมือจนหัวแตก', 'Hit hard enough to draw some blood, like a brass-knuckle punch that splits the scalp') },
-        { k: 'DMG +3', desc: L('ถูกโจมตีเฉียดจุดสำคัญ แต่แผลไม่ใหญ่ เช่น ถูกยิงใกล้หัวใจหรือเส้นเลือดใหญ่', 'A near miss on a vital spot with a small wound, like a shot close to the heart or a major artery') },
-        { k: 'DMG +4', desc: L('ถูกโจมตีโดนจุดสำคัญหรือจนเกิดแผลฉกรรจ์ เช่น โดนสังกะสีแผ่นใหญ่บาดจนเกิดแผลลึกและยาว 10 ซม. ขึ้นไป', 'A hit to a vital spot or a grievous wound, like a sheet of zinc slicing a cut 10 cm long or more') }
+        { k: 'DMG +1', desc: L('ถูกชกต่อย ได้รับบาดแผลฟกช้ำ', 'Punched or beaten, bruised', '殴られたり叩かれたりしてできた打撲') },
+        { k: 'DMG +2', desc: L('ถูกโจมตีจนเลือดตกยางออกเล็กน้อย เช่น ถูกต่อยด้วยสนับมือจนหัวแตก', 'Hit hard enough to draw some blood, like a brass-knuckle punch that splits the scalp', '少し出血するほど強く打たれた。メリケンサックで殴られて頭皮が裂けるなど') },
+        { k: 'DMG +3', desc: L('ถูกโจมตีเฉียดจุดสำคัญ แต่แผลไม่ใหญ่ เช่น ถูกยิงใกล้หัวใจหรือเส้นเลือดใหญ่', 'A near miss on a vital spot with a small wound, like a shot close to the heart or a major artery', '急所をかすめた小さな傷。心臓や大動脈の近くを撃たれるなど') },
+        { k: 'DMG +4', desc: L('ถูกโจมตีโดนจุดสำคัญหรือจนเกิดแผลฉกรรจ์ เช่น โดนสังกะสีแผ่นใหญ่บาดจนเกิดแผลลึกและยาว 10 ซม. ขึ้นไป', 'A hit to a vital spot or a grievous wound, like a sheet of zinc slicing a cut 10 cm long or more', '急所への一撃、または重傷。トタン板で10cm以上切り裂かれるなど') }
       ],
       strainHeal: [
-        { k: '−1', desc: L('Short Rest', 'Short Rest') },
-        { k: '−1', desc: L('ปฐมพยาบาลเบื้องต้น', 'Basic first aid') },
-        { k: '−3', desc: L('ระบายอารมณ์ ตั้งแต่ด่ากลับจนถึงใช้พลังทำร้ายคู่กรณี หรือระบายผ่านการช่วยเหลือสังคม', 'Venting, from shouting back to turning your power on whoever hurt you, or by helping the community') }
+        { k: '−1', desc: L('Short Rest', 'Short Rest', 'ショートレスト') },
+        { k: '−1', desc: L('ปฐมพยาบาลเบื้องต้น', 'Basic first aid', '基本的な応急手当') },
+        { k: '−3', desc: L('ระบายอารมณ์ ตั้งแต่ด่ากลับจนถึงใช้พลังทำร้ายคู่กรณี หรือระบายผ่านการช่วยเหลือสังคม', 'Venting, from shouting back to turning your power on whoever hurt you, or by helping the community', '発散する。言い返すことから、傷つけた相手に力を向けることまで。あるいはコミュニティを助けることで') }
       ],
       strainOver: [
-        { name: 'Cosmic Infected', desc: L('ครั้งแรกที่ครบ 5 · Cosmic Dice แทนที่ D8 เหมือนค่า EX และ −1 Basic Ability (ไม่ต่ำกว่า 1) · strain รีเซ็ตเป็น 0', 'The first time it fills · Cosmic Dice replace D8s, like EX, and −1 Basic Ability (min 1) · strain resets to 0') },
-        { name: 'Cosmic Stigma', desc: L('ครบ 5 อีกครั้ง · ผลของ Infected ทั้งหมด ภาพหลอน และใช้ MOD เต๋าไม่ได้ · strain รีเซ็ตเป็น 0', 'It fills again · all of Infected, Hallucinated, and no dice Mod · strain resets to 0') },
-        { name: 'Cosmic Outburst', desc: L('ครบ 5 ครั้งที่สาม · Shifter คนนั้นกลายเป็นบอสของ session ทันที เทิร์นไหนไม่ใช้พลังคอสมิค +2 strain และใช้พลังแต่ละครั้ง WM เพิ่มขึ้นเรื่อยๆ · strain รีเซ็ตเป็น 0 · ถ้า strain เต็ม 5 อีกระหว่าง Outburst ทอยวิกฤตทันทีว่า COMA หรือตาย', 'It fills a third time · that Shifter becomes the session\'s boss at once; +2 strain in any turn with no cosmic power, and every use keeps raising WM · strain resets to 0 · if strain fills again during Outburst, roll the crisis at once: COMA or death') }
+        { name: 'Cosmic Infected', desc: L('ครั้งแรกที่ครบ 5 · Cosmic Dice แทนที่ D8 เหมือนค่า EX และ −1 Basic Ability (ไม่ต่ำกว่า 1) · strain รีเซ็ตเป็น 0', 'The first time it fills · Cosmic Dice replace D8s, like EX, and −1 Basic Ability (min 1) · strain resets to 0', '1回目に満タンになったとき · D8の代わりにコズミックダイスを使う（EXと同様）、ベーシックアビリティ−1（最低1）· ストレインは0に戻る') },
+        { name: 'Cosmic Stigma', desc: L('ครบ 5 อีกครั้ง · ผลของ Infected ทั้งหมด ภาพหลอน และใช้ MOD เต๋าไม่ได้ · strain รีเซ็ตเป็น 0', 'It fills again · all of Infected, Hallucinated, and no dice Mod · strain resets to 0', '2回目に満タンになったとき · インフェクテッド、ハルシネーテッドのすべて、ダイス修正なし · ストレインは0に戻る') },
+        { name: 'Cosmic Outburst', desc: L('ครบ 5 ครั้งที่สาม · Shifter คนนั้นกลายเป็นบอสของ session ทันที เทิร์นไหนไม่ใช้พลังคอสมิค +2 strain และใช้พลังแต่ละครั้ง WM เพิ่มขึ้นเรื่อยๆ · strain รีเซ็ตเป็น 0 · ถ้า strain เต็ม 5 อีกระหว่าง Outburst ทอยวิกฤตทันทีว่า COMA หรือตาย', 'It fills a third time · that Shifter becomes the session\'s boss at once; +2 strain in any turn with no cosmic power, and every use keeps raising WM · strain resets to 0 · if strain fills again during Outburst, roll the crisis at once: COMA or death', '3回目に満タンになったとき · そのシフターは即座にセッションのボスになる。コズミックの力を使わないターンはストレイン+2、使うたびにWMが上がり続ける · ストレインは0に戻る · アウトバースト中に再びストレインが満タンになったら、即座に危機判定：COMAか死') }
       ],
       tensionRules: [
-        { k: '+1', desc: L('ทุกครั้งที่มีการใช้รังสีคอสมิค หรือผู้เล่นก่อความไม่สงบ', 'Each time cosmic radiation is used, or the players cause a disturbance') },
-        { k: '−1', desc: L('ทุกครั้งที่ผู้เล่นสร้างความดีความชอบให้สังคม หรือเปลี่ยน scene', 'Each time the players do the community some good, or the scene changes') },
-        { k: '4', desc: L('เกจเต็ม 4 เหตุการณ์ขึ้น 1 ระดับตามตารางด้านล่าง แล้วเกจเริ่มนับใหม่ ระดับเหตุการณ์จะสูงขึ้นเรื่อยๆ จนกว่าจะจัดการได้ (CM ลดระดับให้) ถึงระดับ 4 แล้วเกจไม่นับเพิ่ม', 'When the gauge fills, the event goes up a level (table below) and the gauge starts again. The level keeps climbing until it is dealt with (the CM lowers it); at level 4 the gauge stops counting') }
+        { k: '+1', desc: L('ทุกครั้งที่มีการใช้รังสีคอสมิค หรือผู้เล่นก่อความไม่สงบ', 'Each time cosmic radiation is used, or the players cause a disturbance', 'コズミック放射線を使うたび、またはプレイヤーが騒ぎを起こすたび') },
+        { k: '−1', desc: L('ทุกครั้งที่ผู้เล่นสร้างความดีความชอบให้สังคม หรือเปลี่ยน scene', 'Each time the players do the community some good, or the scene changes', 'プレイヤーがコミュニティのためになることをするたび、または場面が変わるたび') },
+        { k: '4', desc: L('เกจเต็ม 4 เหตุการณ์ขึ้น 1 ระดับตามตารางด้านล่าง แล้วเกจเริ่มนับใหม่ ระดับเหตุการณ์จะสูงขึ้นเรื่อยๆ จนกว่าจะจัดการได้ (CM ลดระดับให้) ถึงระดับ 4 แล้วเกจไม่นับเพิ่ม', 'When the gauge fills, the event goes up a level (table below) and the gauge starts again. The level keeps climbing until it is dealt with (the CM lowers it); at level 4 the gauge stops counting', 'ゲージが満タンになるとイベントが1段階上がり（下の表）、ゲージは最初から。対処されるまで段階は上がり続ける（CMが下げる）。段階4でゲージのカウントは止まる') }
       ],
       tensionEvents: [
-        { k: 'LV 1', desc: L('กลุ่มชุมชนแถวนั้นเริ่มแจ้งเหตุ C.P.D.', 'Locals start reporting it to C.P.D.') },
-        { k: 'LV 2', desc: L('C.P.D. มาสมทบที่จุดเกิดเหตุ', 'C.P.D. units arrive on the scene') },
-        { k: 'LV 3', desc: L('C.P.D. ลอบโจมตีโดยไม่ให้เป้าหมายรู้ตัว', 'C.P.D. strikes without the target knowing') },
-        { k: 'LV 4', desc: L('C.P.D. ประกาศกางบาเรียกักพื้นที่ ณ จุดเกิดเหตุ', 'C.P.D. puts up a barrier and seals off the area') }
+        { k: 'LV 1', desc: L('กลุ่มชุมชนแถวนั้นเริ่มแจ้งเหตุ C.P.D.', 'Locals start reporting it to C.P.D.', '住民がC.P.D.に通報し始める') },
+        { k: 'LV 2', desc: L('C.P.D. มาสมทบที่จุดเกิดเหตุ', 'C.P.D. units arrive on the scene', 'C.P.D.の部隊が現場に到着する') },
+        { k: 'LV 3', desc: L('C.P.D. ลอบโจมตีโดยไม่ให้เป้าหมายรู้ตัว', 'C.P.D. strikes without the target knowing', 'C.P.D.が標的に気づかれないうちに攻撃する') },
+        { k: 'LV 4', desc: L('C.P.D. ประกาศกางบาเรียกักพื้นที่ ณ จุดเกิดเหตุ', 'C.P.D. puts up a barrier and seals off the area', 'C.P.D.がバリアを張り、一帯を封鎖する') }
       ],
       resources: [
-        { code: 'IP', color: '#4ADE80', name: 'Integrity Point', desc: L('ความเสถียรของร่างกาย เริ่ม 10 สูงสุด 20 (C.P.D. และ Outlaw)', 'Bodily stability. Starts at 10, max 20 (C.P.D. and Outlaw).') },
-        { code: 'STR', color: '#FF3D6E', name: 'Strain', desc: L('บาดแผลของ Shifter 0–5 ใช้แทน IP ครบ 5 ได้ Cosmic Overwhelm', 'A Shifter\'s wounds, 0–5, in place of IP. At 5 comes Cosmic Overwhelm.') },
-        { code: 'WM', color: '#2EE6F0', name: 'Whelm', desc: L('พลังคอสมิค ใช้เกินได้แต่มีราคา', 'Cosmic power; overspend at a price.') },
-        { code: 'ADV', color: '#D8D6E8', name: 'Advance pts', desc: L('เริ่มที่ 0 ได้จากการทอยได้คู่ [8] สะสมข้าม session ได้สูงสุด 5 แต้ม ใช้ปรับหน้าเต๋าขึ้นหรือลง', 'Starts at 0. Earned from a pair of [8], carries over between sessions (max 5). Spend to nudge dice up or down.') },
-        { code: 'SE', color: '#FFD400', name: 'Surge Energy', desc: L('ได้จากคู่ [8] ใช้เพิ่มเต๋าหรืออัปสกิลชั่วคราว เก็บได้ 3', 'From pairs of [8]; buys extra dice or a temporary skill boost. Max 3.') , se: true },
-        { code: 'EX', color: '#FF2E88', name: 'Exhaustion', desc: L('ดีบัฟที่เพิ่มความยาก สูงสุด 3 ใช้ทอยเป็น D4 แทนเต๋าหลักเพื่อล้างออก', 'A debuff that raises difficulty, max 3; spend it as D4s in place of D8s to clear it.') },
-        { code: 'CD', color: '#C084FC', name: 'Cosmic Die', desc: L('D4 ที่ทอยร่วมเมื่อใช้พลังคอสมิค ตามเลเวลของพลัง แบตของ Gadget ก็คือ Cosmic Die เต็มที่ 3 ลูก (3D4)', 'D4s rolled alongside cosmic powers, per power level. A gadget\'s battery is Cosmic Dice too, up to 3 (3D4).') }
+        { code: 'IP', color: '#4ADE80', name: 'Integrity Point', desc: L('ความเสถียรของร่างกาย เริ่ม 10 สูงสุด 20 (C.P.D. และ Outlaw)', 'Bodily stability. Starts at 10, max 20 (C.P.D. and Outlaw).', '肉体の安定度。開始時10、最大20（C.P.D.とアウトロー）。') },
+        { code: 'STR', color: '#FF3D6E', name: 'Strain', desc: L('บาดแผลของ Shifter 0–5 ใช้แทน IP ครบ 5 ได้ Cosmic Overwhelm', 'A Shifter\'s wounds, 0–5, in place of IP. At 5 comes Cosmic Overwhelm.', 'IPの代わりに使うシフターの傷、0〜5。5になるとコズミック・オーバーウェルム。') },
+        { code: 'WM', color: '#2EE6F0', name: 'Whelm', desc: L('พลังคอสมิค ใช้เกินได้แต่มีราคา', 'Cosmic power; overspend at a price.', 'コズミックの力。代償を払えば使いすぎることもできる。') },
+        { code: 'ADV', color: '#D8D6E8', name: 'Advance pts', desc: L('เริ่มที่ 0 ได้จากการทอยได้คู่ [8] สะสมข้าม session ได้สูงสุด 5 แต้ม ใช้ปรับหน้าเต๋าขึ้นหรือลง', 'Starts at 0. Earned from a pair of [8], carries over between sessions (max 5). Spend to nudge dice up or down.', '開始時0。[8]のペアで獲得し、セッションをまたいで持ち越せる（最大5）。消費してダイスの目を上下させる。') },
+        { code: 'SE', color: '#FFD400', name: 'Surge Energy', desc: L('ได้จากคู่ [8] ใช้เพิ่มเต๋าหรืออัปสกิลชั่วคราว เก็บได้ 3', 'From pairs of [8]; buys extra dice or a temporary skill boost. Max 3.', '[8]のペアで獲得。追加ダイスや一時的な技能強化に使う。最大3。') , se: true },
+        { code: 'EX', color: '#FF2E88', name: 'Exhaustion', desc: L('ดีบัฟที่เพิ่มความยาก สูงสุด 3 ใช้ทอยเป็น D4 แทนเต๋าหลักเพื่อล้างออก', 'A debuff that raises difficulty, max 3; spend it as D4s in place of D8s to clear it.', '難易度を上げるデバフ、最大3。D8の代わりにD4として振ることで消費し、解消する。') },
+        { code: 'CD', color: '#C084FC', name: 'Cosmic Die', desc: L('D4 ที่ทอยร่วมเมื่อใช้พลังคอสมิค ตามเลเวลของพลัง แบตของ Gadget ก็คือ Cosmic Die เต็มที่ 3 ลูก (3D4)', 'D4s rolled alongside cosmic powers, per power level. A gadget\'s battery is Cosmic Dice too, up to 3 (3D4).', 'コズミックの力と一緒に、力のレベルに応じて振るD4。ガジェットのバッテリーもコズミックダイスで、最大3個（3D4）。') }
       ].filter((x) => !x.se || (window.SPDice && window.SPDice.seOn)),
       gadgetForms: [
-        { name: L('อุปกรณ์เสริม', 'Wearable rigs'), text: L('ถุงมือ ปืน หรือเกราะที่เดินวงจรคอสมิคไว้ข้างใน ถอดเปลี่ยนได้ตามงานที่รับมา', 'Gloves, guns or armor with cosmic circuitry wired inside, swapped out to fit the job.') },
-        { name: L('อวัยวะเทียม', 'Prosthetics & implants'), text: L('แขนกล ขากล ดวงตาสังเคราะห์ หรือกระดูกสันหลังโครเมียม ที่ฝังพลังเข้าไปในร่างโดยตรง', 'Chrome arms and legs, synthetic eyes or a steel spine, with the power built straight into the body.') },
-        { name: L('แบตเตอรี่', 'Battery'), text: L('Gadget แต่ละชิ้นมีแบตเริ่มและเต็มที่ 3D4 ใช้ Gadget ทอยเต๋าในแบตแบบเดียวกับ Cosmic Dice ของ Shifter แล้วแบตลด 1D4 เทิร์นไหนไม่ได้ใช้ชิ้นนั้น แบตคืน 1D4 จนเต็ม 3D4 ไม่มีการอัปเกรด', 'Each gadget\'s battery starts at, and tops out at, 3D4. Using it rolls the dice in the battery the way a Shifter rolls Cosmic Dice, then takes 1D4 out. Each turn that gadget isn\'t used, 1D4 comes back, up to 3D4. Gadgets don\'t upgrade.') }
+        { name: L('อุปกรณ์เสริม', 'Wearable rigs', '装着型リグ'), text: L('ถุงมือ ปืน หรือเกราะที่เดินวงจรคอสมิคไว้ข้างใน ถอดเปลี่ยนได้ตามงานที่รับมา', 'Gloves, guns or armor with cosmic circuitry wired inside, swapped out to fit the job.', 'コズミック回路を内蔵したグローブ、銃、アーマー。仕事に合わせて付け替える。') },
+        { name: L('อวัยวะเทียม', 'Prosthetics & implants', '義肢とインプラント'), text: L('แขนกล ขากล ดวงตาสังเคราะห์ หรือกระดูกสันหลังโครเมียม ที่ฝังพลังเข้าไปในร่างโดยตรง', 'Chrome arms and legs, synthetic eyes or a steel spine, with the power built straight into the body.', 'クロームの腕と脚、合成の目、鋼の背骨。力が体に直接組み込まれている。') },
+        { name: L('แบตเตอรี่', 'Battery', 'バッテリー'), text: L('Gadget แต่ละชิ้นมีแบตเริ่มและเต็มที่ 3D4 ใช้ Gadget ทอยเต๋าในแบตแบบเดียวกับ Cosmic Dice ของ Shifter แล้วแบตลด 1D4 เทิร์นไหนไม่ได้ใช้ชิ้นนั้น แบตคืน 1D4 จนเต็ม 3D4 ไม่มีการอัปเกรด', 'Each gadget\'s battery starts at, and tops out at, 3D4. Using it rolls the dice in the battery the way a Shifter rolls Cosmic Dice, then takes 1D4 out. Each turn that gadget isn\'t used, 1D4 comes back, up to 3D4. Gadgets don\'t upgrade.', '各ガジェットのバッテリーは3D4から始まり、上限も3D4。使うときはシフターがコズミックダイスを振るようにバッテリー内のダイスを振り、その後1D4を取り除く。そのガジェットを使わなかったターンごとに1D4が戻る（最大3D4）。ガジェットはアップグレードしない。') }
       ],
       books: stag([
-        { kind: 'CORE RULEBOOK', accent: '#FF2E88', title: 'Shifter Punkz TRPG — Core Rulebook', desc: L('หนังสือกฎหลัก ครบทั้งการสร้างตัวละคร ระบบเต๋า ความสามารถ การเติบโตของตัวละคร และ Lore ของโลก', 'The core rules: character creation, dice, abilities, advancement and the world\'s lore.'), buyable: false, soon: true, hasHooks: false, hooks: [] },
-        { kind: 'EXPANSION', accent: '#FFD400', title: L('Shifter แฟ้มลับ C.P.D.', 'Shifter Dossier: C.P.D. Edition'), desc: L('หนังสือรวมประเภทของ Shifter', 'A compendium of Shifter types.'), buyable: false, soon: true, hasHooks: false, hooks: [] },
-        { kind: 'EXPANSION', accent: '#2EE6F0', title: 'Gadget Blueprint', desc: L('หนังสือรวม Blueprint ของ Gadget ต่างๆ สำหรับสาย Norms และ Punkz', 'A collection of gadget blueprints for Norms and Punkz.'), buyable: false, soon: true, hasHooks: false, hooks: [] },
-        { kind: 'STORY EXPANSION', accent: '#C084FC', title: L('ชุด One-Shot', 'One-Shot Collection'), desc: L('ภารกิจจบในตัวสำหรับเล่นครั้งเดียว', 'Self-contained missions for a single session.'), buyable: false, soon: false, download: true, onDownload: () => this.setState({ dlWarn: !this.state.dlWarn }), dlWarn: !!this.state.dlWarn, dlExpanded: this.state.dlWarn ? 'true' : 'false', dlColor: '#FFD400', dlText: L('🔒 เปิดให้ดาวน์โหลดฟรีสำหรับผู้ที่ซื้อหนังสือแล้วเท่านั้น', '🔒 Free download for book owners only.'), hasHooks: true, hooksLocked: true, hooksOpen: false, hooks: [{ no: '01' }, { no: '02' }, { no: '03' }] }
+        { kind: 'CORE RULEBOOK', accent: '#FF2E88', title: 'Shifter Punkz TRPG — Core Rulebook', desc: L('หนังสือกฎหลัก ครบทั้งการสร้างตัวละคร ระบบเต๋า ความสามารถ การเติบโตของตัวละคร และ Lore ของโลก', 'The core rules: character creation, dice, abilities, advancement and the world\'s lore.', 'コアルール：キャラクター作成、ダイス、能力、成長、そして世界の設定。'), buyable: false, soon: true, hasHooks: false, hooks: [] },
+        { kind: 'EXPANSION', accent: '#FFD400', title: L('Shifter แฟ้มลับ C.P.D.', 'Shifter Dossier: C.P.D. Edition', 'シフター・ドシエ：C.P.D.エディション'), desc: L('หนังสือรวมประเภทของ Shifter', 'A compendium of Shifter types.', 'シフタータイプの大全。'), buyable: false, soon: true, hasHooks: false, hooks: [] },
+        { kind: 'EXPANSION', accent: '#2EE6F0', title: 'Gadget Blueprint', desc: L('หนังสือรวม Blueprint ของ Gadget ต่างๆ สำหรับสาย Norms และ Punkz', 'A collection of gadget blueprints for Norms and Punkz.', 'ノームとパンクズのためのガジェット設計図集。'), buyable: false, soon: true, hasHooks: false, hooks: [] },
+        { kind: 'STORY EXPANSION', accent: '#C084FC', title: L('ชุด One-Shot', 'One-Shot Collection', 'ワンショット集'), desc: L('ภารกิจจบในตัวสำหรับเล่นครั้งเดียว', 'Self-contained missions for a single session.', '1回のセッションで完結するミッション。'), buyable: false, soon: false, download: true, onDownload: () => this.setState({ dlWarn: !this.state.dlWarn }), dlWarn: !!this.state.dlWarn, dlExpanded: this.state.dlWarn ? 'true' : 'false', dlColor: '#FFD400', dlText: L('🔒 เปิดให้ดาวน์โหลดฟรีสำหรับผู้ที่ซื้อหนังสือแล้วเท่านั้น', '🔒 Free download for book owners only.', '🔒 書籍購入者のみ無料ダウンロード。'), hasHooks: true, hooksLocked: true, hooksOpen: false, hooks: [{ no: '01' }, { no: '02' }, { no: '03' }] }
       ], 'store', 0.15),
       credits: [
         { role: 'PUBLISHED BY', names: 'Rollaholic Games' },
@@ -1013,6 +1033,6 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script src="assets/session-nav.js?v=3357c418"></script>
+<script src="assets/session-nav.js?v=f5b18536"></script>
 </body>
 </html>

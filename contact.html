@@ -57,9 +57,16 @@ html{scroll-behavior:smooth}
         <a href="trpg.html" style="color: #D8D6E8; text-decoration: none; padding: 12px 0">TRPG</a>
         <a href="contact.html" aria-current="page" style="color: #2EE6F0; text-decoration: none; padding: 12px 0; border-bottom: 2px solid #2EE6F0">{{t.navContact}}</a>
       </div>
-      <div role="group" aria-label="Language" style="display: flex; border: 1px solid #2EE6F0">
-        <button type="button" onClick="{{setTh}}" aria-pressed="{{thPressed}}" style="{{thStyle}}">TH</button>
-        <button type="button" onClick="{{setEn}}" aria-pressed="{{enPressed}}" style="{{enStyle}}">EN</button>
+      <!-- language picker: TH / EN / JA -->
+      <div data-lang-menu style="position: relative" onKeyDown="{{langKey}}">
+        <button type="button" onClick="{{toggleLang}}" aria-expanded="{{langExpanded}}" aria-controls="lang-menu" aria-label="{{langAria}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 64px; min-height: 40px; padding: 0 12px; border: 1px solid #2EE6F0; background: {{langBtnBg}}; color: #2EE6F0; cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500">{{langCode}}<svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true" style="{{langCaret}}"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg></button>
+        <sc-if value="{{langOpen}}" hint-placeholder-val="{{ false }}">
+          <div id="lang-menu" style="position: absolute; top: calc(100% + 4px); right: 0; z-index: 30; min-width: 156px; display: flex; flex-direction: column; padding: 4px 0; background: #151225; border: 1px solid #2EE6F0; border-top: 3px solid #2EE6F0; box-shadow: 0 12px 32px rgba(0,0,0,0.6), 0 0 24px rgba(46,230,240,0.15)">
+            <sc-for list="{{langList}}" as="lg" hint-placeholder-count="3">
+              <button type="button" lang="{{lg.code}}" onClick="{{lg.pick}}" aria-pressed="{{lg.on}}" style="{{lg.style}}"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; min-width: 22px; color: {{lg.codeColor}}">{{lg.short}}</span>{{lg.label}}</button>
+            </sc-for>
+          </div>
+        </sc-if>
       </div>
     </nav>
   </header>
@@ -176,51 +183,64 @@ html{scroll-behavior:smooth}
   </footer>
 </div>
 </template>
-<script src="assets/dc.js?v=66d54ba4"></script>
-<script src="assets/contact.js?v=1c09a323"></script>
+<script src="assets/dc.js?v=5c42390f"></script>
+<script src="assets/contact.js?v=747cdd2e"></script>
 <script>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { lang: 'th', topic: 'general', name: '', email: '', msg: '', captcha: false, tried: false, sent: false, busy: false, hp: '', sendErr: '' };
+    this.state = { lang: 'th', langs: ['th', 'en', 'ja'], langOpen: false, topic: 'general', name: '', email: '', msg: '', captcha: false, tried: false, sent: false, busy: false, hp: '', sendErr: '' };
+    // close the language picker on any click outside it
+    if (typeof document !== 'undefined') document.addEventListener('click', (e) => { if (this.state.langOpen && !(e.target.closest && e.target.closest('[data-lang-menu]'))) this.setState({ langOpen: false }); });
   }
   /* live site: assets/contact.js provides window.SPContact (Turnstile + sending) */
   componentDidMount() {
     if (window.SPContact) window.SPContact.bind((ok) => this.setState({ captcha: !!ok }));
   }
   renderVals() {
-    const s = this.state, th = s.lang !== 'en';
-    const L = (a, b) => (th ? a : b);
+    const s = this.state, th = s.lang === 'th' || !s.lang, ja = s.lang === 'ja';
+    const L = (a, b, c) => (ja ? (c != null ? c : b) : th ? a : b); // TH / EN / JA (JA falls back to EN)
     const on = 'min-width: 48px; min-height: 40px; border: 0; cursor: pointer; font-family: JetBrains Mono, monospace; font-size: 13px; font-weight: 500; background: #2EE6F0; color: #0B0A12';
     const off = 'min-width: 48px; min-height: 40px; border: 0; cursor: pointer; font-family: JetBrains Mono, monospace; font-size: 13px; font-weight: 500; background: transparent; color: #2EE6F0';
     const TOPICS = [
-      ['general', L('สอบถามทั่วไป', 'General question')],
-      ['business', L('ธุรกิจ / ร่วมงาน', 'Business / collaboration')],
-      ['book', L('หนังสือ / สั่งซื้อ', 'Books / orders')],
-      ['trpg', L('TRPG / กฎการเล่น', 'TRPG / rules')],
-      ['bug', L('แจ้งปัญหาเว็บไซต์', 'Website problem')]
+      ['general', L('สอบถามทั่วไป', 'General question', '一般的な質問')],
+      ['business', L('ธุรกิจ / ร่วมงาน', 'Business / collaboration', 'ビジネス / コラボレーション')],
+      ['book', L('หนังสือ / สั่งซื้อ', 'Books / orders', '書籍 / ご注文')],
+      ['trpg', L('TRPG / กฎการเล่น', 'TRPG / rules', 'TRPG / ルール')],
+      ['bug', L('แจ้งปัญหาเว็บไซต์', 'Website problem', 'ウェブサイトの不具合')]
     ];
     const email = s.email.trim();
     const errs = {};
     if (s.tried) {
-      if (!s.name.trim()) errs.name = L('กรอกชื่อด้วยนะ', 'Please add your name');
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errs.email = L('อีเมลนี้ดูไม่ถูกต้อง เราต้องใช้ตอบกลับ', 'That e-mail doesn\'t look right — we need it to reply');
-      if (s.msg.trim().length < 10) errs.msg = L('เขียนรายละเอียดอีกสักนิด (อย่างน้อย 10 ตัวอักษร)', 'A little more detail, please (10 characters or more)');
-      if (!s.captcha) errs.captcha = L('ยืนยันว่าไม่ใช่บอทก่อนส่ง', 'Confirm you\'re not a bot first');
+      if (!s.name.trim()) errs.name = L('กรอกชื่อด้วยนะ', 'Please add your name', 'お名前を入力してください');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errs.email = L('อีเมลนี้ดูไม่ถูกต้อง เราต้องใช้ตอบกลับ', 'That e-mail doesn\'t look right — we need it to reply', 'メールアドレスが正しくないようです。返信に必要です');
+      if (s.msg.trim().length < 10) errs.msg = L('เขียนรายละเอียดอีกสักนิด (อย่างน้อย 10 ตัวอักษร)', 'A little more detail, please (10 characters or more)', 'もう少し詳しく書いてください（10文字以上）');
+      if (!s.captcha) errs.captcha = L('ยืนยันว่าไม่ใช่บอทก่อนส่ง', 'Confirm you\'re not a bot first', 'まずボットでないことを確認してください');
     }
     const n = s.msg.length;
     const topicName = (TOPICS.find((x) => x[0] === s.topic) || TOPICS[0])[1];
     return {
-      setTh: () => this.setState({ lang: 'th' }),
-      setEn: () => this.setState({ lang: 'en' }),
-      thPressed: th ? 'true' : 'false',
-      enPressed: th ? 'false' : 'true',
-      thStyle: th ? on : off,
-      enStyle: th ? off : on,
+      // language picker (TH / EN / JA)
+      langOpen: !!this.state.langOpen,
+      langExpanded: this.state.langOpen ? 'true' : 'false',
+      langAria: L('เลือกภาษา', 'Choose language', '言語を選択'),
+      langCode: (this.state.lang || 'th').toUpperCase(),
+      langBtnBg: this.state.langOpen ? 'rgba(46,230,240,0.12)' : 'transparent',
+      langCaret: this.state.langOpen ? 'transform: rotate(180deg)' : '',
+      toggleLang: () => this.setState({ langOpen: !this.state.langOpen }),
+      langKey: (e) => { if (e && e.key === 'Escape') this.setState({ langOpen: false }); },
+      langList: [['th', 'TH', 'ไทย'], ['en', 'EN', 'English'], ['ja', 'JA', '日本語']].map((x) => {
+        const on = (this.state.lang || 'th') === x[0];
+        return {
+          code: x[0], short: x[1], label: x[2], on: on ? 'true' : 'false', codeColor: on ? '#0B0A12' : '#8C88A6',
+          pick: () => this.setState({ lang: x[0], langOpen: false }),
+          style: 'display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 14px; border: 0; cursor: pointer; text-align: left; font-family: Chakra Petch, IBM Plex Sans Thai, sans-serif; font-size: 14px; font-weight: 600; ' + (on ? 'background: #2EE6F0; color: #0B0A12' : 'background: transparent; color: #D8D6E8')
+        };
+      }),
       notSent: !s.sent,
       sent: s.sent,
       busy: s.busy ? 'true' : 'false',
-      sendLabel: s.busy ? L('กำลังส่ง…', 'SENDING…') : L('ส่งข้อความ', 'SEND MESSAGE'),
+      sendLabel: s.busy ? L('กำลังส่ง…', 'SENDING…', '送信中…') : L('ส่งข้อความ', 'SEND MESSAGE', 'メッセージを送信'),
       topics: TOPICS.map(([k, label]) => ({
         k: k, label: label, on: s.topic === k,
         pick: () => this.setState({ topic: k }),
@@ -259,10 +279,10 @@ class Component extends DCLogic {
           .then(() => this.setState({ busy: false, sent: true }))
           .catch((err) => {
             const c = (err && err.code) || '';
-            const m = c === 'captcha' ? L('ยืนยันว่าไม่ใช่บอทไม่ผ่าน ลองติ๊กใหม่อีกครั้ง', 'The bot check didn\'t pass. Please tick it again.')
-              : c === 'rate_limited' ? L('ส่งถี่เกินไป รอสักครู่แล้วลองใหม่นะ', 'Too many messages at once. Wait a moment and try again.')
-              : c === 'invalid' ? L('ข้อมูลบางช่องไม่ถูกต้อง ลองเช็กอีกครั้ง', 'Some fields don\'t look right. Please check them.')
-              : L('ส่งไม่สำเร็จ ลองใหม่อีกครั้ง หรือทักเพจ Facebook มาได้เลย', 'Couldn\'t send. Try again, or message us on Facebook.');
+            const m = c === 'captcha' ? L('ยืนยันว่าไม่ใช่บอทไม่ผ่าน ลองติ๊กใหม่อีกครั้ง', 'The bot check didn\'t pass. Please tick it again.', 'ボットチェックに通りませんでした。もう一度チェックしてください。')
+              : c === 'rate_limited' ? L('ส่งถี่เกินไป รอสักครู่แล้วลองใหม่นะ', 'Too many messages at once. Wait a moment and try again.', 'メッセージの送信が多すぎます。少し待ってからもう一度お試しください。')
+              : c === 'invalid' ? L('ข้อมูลบางช่องไม่ถูกต้อง ลองเช็กอีกครั้ง', 'Some fields don\'t look right. Please check them.', '正しくない項目があるようです。確認してください。')
+              : L('ส่งไม่สำเร็จ ลองใหม่อีกครั้ง หรือทักเพจ Facebook มาได้เลย', 'Couldn\'t send. Try again, or message us on Facebook.', '送信できませんでした。もう一度お試しいただくか、Facebook でメッセージをお送りください。');
             this.setState({ busy: false, sendErr: m, captcha: false });
             window.SPContact.reset();
           });
@@ -272,31 +292,31 @@ class Component extends DCLogic {
         if (window.SPContact) window.SPContact.reset();
       },
       sentBody: L('ได้รับข้อความเรื่อง "' + topicName + '" แล้ว เดี๋ยวทีมงานจะตอบกลับไปที่ ' + email + ' นะ',
-        'Got your message about "' + topicName + '". The team will get back to you at ' + email + '.'),
+        'Got your message about "' + topicName + '". The team will get back to you at ' + email + '.', '「' + topicName + '」についてのメッセージを受け取りました。チームから ' + email + ' 宛にご返信します。'),
       t: {
-        navHome: L('หน้าแรก', 'HOME'),
-        navContact: L('ติดต่อเรา', 'CONTACT'), navSupport: L('สนับสนุนเรา', 'SUPPORT US'),
-        kicker: L('CONTACT // ROLLAHOLIC GAMES', 'CONTACT // ROLLAHOLIC GAMES'),
-        title: L('ติดต่อทีม Shifter Punkz', 'Get in touch with Shifter Punkz'),
-        lead: L('มีคำถามเรื่องเกม หนังสือ หรืออยากร่วมงานกับเรา ส่งข้อความผ่านฟอร์มนี้ได้เลย ข้อความจะส่งตรงถึงทีมงาน', 'Questions about the game or the books, or want to work with us? Send a message here and it goes straight to the team.'),
-        formTitle: L('ส่งข้อความ', 'SEND A MESSAGE'),
-        topic: L('เรื่องที่ติดต่อ', 'TOPIC'),
-        name: L('ชื่อ', 'NAME'),
-        namePh: L('ชื่อที่ให้เราเรียก', 'What should we call you?'),
-        email: L('อีเมลสำหรับตอบกลับ', 'REPLY-TO E-MAIL'),
-        msg: L('ข้อความ', 'MESSAGE'),
-        msgPh: L('เล่ารายละเอียดได้เลย', 'Tell us what\'s up'),
-        captcha: L('ยืนยันว่าไม่ใช่บอท', 'Verify you are human'),
-        privacy: L('เราใช้อีเมลของคุณเพื่อตอบกลับข้อความนี้เท่านั้น', 'We only use your e-mail to reply to this message.'),
-        sentKicker: L('TRANSMISSION RECEIVED', 'TRANSMISSION RECEIVED'),
-        sentTitle: L('ส่งข้อความแล้ว', 'Message sent'),
-        again: L('ส่งข้อความอื่น', 'SEND ANOTHER'),
-        replyKicker: L('การตอบกลับ', 'REPLIES'),
-        replyBody: L('ปกติทีมงานจะตอบกลับทางอีเมลภายในไม่กี่วัน ถ้าเป็นเรื่องด่วน ทักเพจ Facebook มาได้เลย', 'We usually reply by e-mail within a few days. Anything urgent? Message us on Facebook.'),
-        otherKicker: L('ช่องทางอื่น', 'ELSEWHERE'),
-        otherNote: L('ติดตามข่าวสารและอัปเดตล่าสุดได้ที่เพจ', 'News and updates go out on the page first.'),
-        trpgKicker: L('ผู้เล่น TRPG', 'TRPG PLAYERS'),
-        trpgBody: L('ปัญหาเรื่องบัญชี โค้ด หรือชีตตัวละคร เลือกหัวข้อ "แจ้งปัญหาเว็บไซต์" แล้วบอกชื่อที่ใช้ในเว็บมาด้วย จะช่วยให้ตามเรื่องได้เร็วขึ้น', 'Trouble with your account, a code or a character sheet? Pick "Website problem" and tell us the name you use on the site — it helps us find it faster.')
+        navHome: L('หน้าแรก', 'HOME', 'ホーム'),
+        navContact: L('ติดต่อเรา', 'CONTACT', 'お問い合わせ'), navSupport: L('สนับสนุนเรา', 'SUPPORT US', 'サポートする'),
+        kicker: L('CONTACT // ROLLAHOLIC GAMES', 'CONTACT // ROLLAHOLIC GAMES', 'お問い合わせ // ROLLAHOLIC GAMES'),
+        title: L('ติดต่อทีม Shifter Punkz', 'Get in touch with Shifter Punkz', 'Shifter Punkz へのお問い合わせ'),
+        lead: L('มีคำถามเรื่องเกม หนังสือ หรืออยากร่วมงานกับเรา ส่งข้อความผ่านฟอร์มนี้ได้เลย ข้อความจะส่งตรงถึงทีมงาน', 'Questions about the game or the books, or want to work with us? Send a message here and it goes straight to the team.', 'ゲームや書籍についてのご質問、またはお仕事のご相談はこちらから。メッセージはチームに直接届きます。'),
+        formTitle: L('ส่งข้อความ', 'SEND A MESSAGE', 'メッセージを送る'),
+        topic: L('เรื่องที่ติดต่อ', 'TOPIC', 'トピック'),
+        name: L('ชื่อ', 'NAME', 'お名前'),
+        namePh: L('ชื่อที่ให้เราเรียก', 'What should we call you?', '何とお呼びすればいいですか？'),
+        email: L('อีเมลสำหรับตอบกลับ', 'REPLY-TO E-MAIL', '返信先メールアドレス'),
+        msg: L('ข้อความ', 'MESSAGE', 'メッセージ'),
+        msgPh: L('เล่ารายละเอียดได้เลย', 'Tell us what\'s up', 'ご用件をどうぞ'),
+        captcha: L('ยืนยันว่าไม่ใช่บอท', 'Verify you are human', '人間であることを確認'),
+        privacy: L('เราใช้อีเมลของคุณเพื่อตอบกลับข้อความนี้เท่านั้น', 'We only use your e-mail to reply to this message.', 'メールアドレスはこのメッセージへの返信にのみ使用します。'),
+        sentKicker: L('TRANSMISSION RECEIVED', 'TRANSMISSION RECEIVED', '送信を受信しました'),
+        sentTitle: L('ส่งข้อความแล้ว', 'Message sent', 'メッセージを送信しました'),
+        again: L('ส่งข้อความอื่น', 'SEND ANOTHER', 'もう一通送る'),
+        replyKicker: L('การตอบกลับ', 'REPLIES', '返信について'),
+        replyBody: L('ปกติทีมงานจะตอบกลับทางอีเมลภายในไม่กี่วัน ถ้าเป็นเรื่องด่วน ทักเพจ Facebook มาได้เลย', 'We usually reply by e-mail within a few days. Anything urgent? Message us on Facebook.', '通常、数日以内にメールで返信します。お急ぎの場合は Facebook でメッセージをお送りください。'),
+        otherKicker: L('ช่องทางอื่น', 'ELSEWHERE', 'その他の窓口'),
+        otherNote: L('ติดตามข่าวสารและอัปเดตล่าสุดได้ที่เพจ', 'News and updates go out on the page first.', 'ニュースと最新情報はまずページで発信します。'),
+        trpgKicker: L('ผู้เล่น TRPG', 'TRPG PLAYERS', 'TRPG プレイヤーの方へ'),
+        trpgBody: L('ปัญหาเรื่องบัญชี โค้ด หรือชีตตัวละคร เลือกหัวข้อ "แจ้งปัญหาเว็บไซต์" แล้วบอกชื่อที่ใช้ในเว็บมาด้วย จะช่วยให้ตามเรื่องได้เร็วขึ้น', 'Trouble with your account, a code or a character sheet? Pick "Website problem" and tell us the name you use on the site — it helps us find it faster.', 'アカウント、コード、キャラクターシートでお困りですか？「ウェブサイトの不具合」を選び、サイトで使っているお名前をお知らせください。早く見つけられます。')
       }
     };
   }

@@ -56,9 +56,16 @@ html{scroll-behavior:smooth}
         <a href="contact.html" style="color: #D8D6E8; text-decoration: none; padding: 12px 0">{{t.navContact}}</a>
         <a href="support.html" aria-current="page" style="color: #FF2E88; text-decoration: none; padding: 12px 0; border-bottom: 2px solid #FF2E88">{{t.navSupport}}</a>
       </div>
-      <div role="group" aria-label="Language" style="display: flex; border: 1px solid #2EE6F0">
-        <button type="button" onClick="{{setTh}}" aria-pressed="{{thPressed}}" style="{{thStyle}}">TH</button>
-        <button type="button" onClick="{{setEn}}" aria-pressed="{{enPressed}}" style="{{enStyle}}">EN</button>
+      <!-- language picker: TH / EN / JA -->
+      <div data-lang-menu style="position: relative" onKeyDown="{{langKey}}">
+        <button type="button" onClick="{{toggleLang}}" aria-expanded="{{langExpanded}}" aria-controls="lang-menu" aria-label="{{langAria}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 64px; min-height: 40px; padding: 0 12px; border: 1px solid #2EE6F0; background: {{langBtnBg}}; color: #2EE6F0; cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500">{{langCode}}<svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true" style="{{langCaret}}"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg></button>
+        <sc-if value="{{langOpen}}" hint-placeholder-val="{{ false }}">
+          <div id="lang-menu" style="position: absolute; top: calc(100% + 4px); right: 0; z-index: 30; min-width: 156px; display: flex; flex-direction: column; padding: 4px 0; background: #151225; border: 1px solid #2EE6F0; border-top: 3px solid #2EE6F0; box-shadow: 0 12px 32px rgba(0,0,0,0.6), 0 0 24px rgba(46,230,240,0.15)">
+            <sc-for list="{{langList}}" as="lg" hint-placeholder-count="3">
+              <button type="button" lang="{{lg.code}}" onClick="{{lg.pick}}" aria-pressed="{{lg.on}}" style="{{lg.style}}"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; min-width: 22px; color: {{lg.codeColor}}">{{lg.short}}</span>{{lg.label}}</button>
+            </sc-for>
+          </div>
+        </sc-if>
       </div>
     </nav>
   </header>
@@ -150,56 +157,72 @@ html{scroll-behavior:smooth}
   </footer>
 </div>
 </template>
-<script src="assets/dc.js?v=66d54ba4"></script>
+<script src="assets/dc.js?v=5c42390f"></script>
 <script src="assets/supporters.js?v=0e448538"></script>
 <script>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { lang: 'th', sup: [] };
+    this.state = { lang: 'th', langs: ['th', 'en', 'ja'], langOpen: false, sup: [] };
+    // close the language picker on any click outside it
+    if (typeof document !== 'undefined') document.addEventListener('click', (e) => { if (this.state.langOpen && !(e.target.closest && e.target.closest('[data-lang-menu]'))) this.setState({ langOpen: false }); });
   }
   componentDidMount() {
     // the live site fills the Supporters list (supporters.js); nothing shows until there is a name
     if (window.SPSupporters) window.SPSupporters.load().then((names) => this.setState({ sup: names || [] }), () => {});
   }
   renderVals() {
-    const th = this.state.lang !== 'en';
-    const L = (a, b) => (th ? a : b);
+    const th = this.state.lang === 'th' || !this.state.lang, ja = this.state.lang === 'ja';
+    const L = (a, b, c) => (ja ? (c != null ? c : b) : th ? a : b); // TH / EN / JA (JA falls back to EN)
     const on = 'min-width: 48px; min-height: 40px; border: 0; cursor: pointer; font-family: JetBrains Mono, monospace; font-size: 13px; font-weight: 500; background: #2EE6F0; color: #0B0A12';
     const off = 'min-width: 48px; min-height: 40px; border: 0; cursor: pointer; font-family: JetBrains Mono, monospace; font-size: 13px; font-weight: 500; background: transparent; color: #2EE6F0';
     return {
       // supporters by tier: names that gave ฿500 / $15+, then ฿250 / $8+, then ฿50 / $2+
       supGroups: [
-        { tier: 500, c: '#FF2E88', title: L('ผู้ทิ้งร่องรอยไว้ในเมือง', 'Marked the city'), amt: L('฿500 / $15 ขึ้นไป', '฿500 / $15+'), fs: '17px', pad: '10px 16px' },
-        { tier: 250, c: '#FFD400', title: L('ผู้เห็นงานก่อนใคร', 'First to see it'), amt: L('฿250 / $8 ขึ้นไป', '฿250 / $8+'), fs: '16px', pad: '9px 15px' },
-        { tier: 50, c: '#2EE6F0', title: L('ผู้สนับสนุน', 'Supporters'), amt: L('฿50 / $2 ขึ้นไป', '฿50 / $2+'), fs: '15px', pad: '8px 14px' }
+        { tier: 500, c: '#FF2E88', title: L('ผู้ทิ้งร่องรอยไว้ในเมือง', 'Marked the city', '街に名を刻んだ者'), amt: L('฿500 / $15 ขึ้นไป', '฿500 / $15+', '฿500 / $15+'), fs: '17px', pad: '10px 16px' },
+        { tier: 250, c: '#FFD400', title: L('ผู้เห็นงานก่อนใคร', 'First to see it', 'いち早く見る者'), amt: L('฿250 / $8 ขึ้นไป', '฿250 / $8+', '฿250 / $8+'), fs: '16px', pad: '9px 15px' },
+        { tier: 50, c: '#2EE6F0', title: L('ผู้สนับสนุน', 'Supporters', 'サポーター'), amt: L('฿50 / $2 ขึ้นไป', '฿50 / $2+', '฿50 / $2+'), fs: '15px', pad: '8px 14px' }
       ].map((g) => Object.assign(g, { names: this.state.sup.filter((x) => (x.tier || 50) === g.tier).map((x) => x.name) })).filter((g) => g.names.length),
       supShow: this.state.sup.length > 0,
-      setTh: () => this.setState({ lang: 'th' }),
-      setEn: () => this.setState({ lang: 'en' }),
-      thPressed: th ? 'true' : 'false', enPressed: th ? 'false' : 'true', thStyle: th ? on : off, enStyle: th ? off : on,
+      // language picker (TH / EN / JA)
+      langOpen: !!this.state.langOpen,
+      langExpanded: this.state.langOpen ? 'true' : 'false',
+      langAria: L('เลือกภาษา', 'Choose language', '言語を選択'),
+      langCode: (this.state.lang || 'th').toUpperCase(),
+      langBtnBg: this.state.langOpen ? 'rgba(46,230,240,0.12)' : 'transparent',
+      langCaret: this.state.langOpen ? 'transform: rotate(180deg)' : '',
+      toggleLang: () => this.setState({ langOpen: !this.state.langOpen }),
+      langKey: (e) => { if (e && e.key === 'Escape') this.setState({ langOpen: false }); },
+      langList: [['th', 'TH', 'ไทย'], ['en', 'EN', 'English'], ['ja', 'JA', '日本語']].map((x) => {
+        const on = (this.state.lang || 'th') === x[0];
+        return {
+          code: x[0], short: x[1], label: x[2], on: on ? 'true' : 'false', codeColor: on ? '#0B0A12' : '#8C88A6',
+          pick: () => this.setState({ lang: x[0], langOpen: false }),
+          style: 'display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 14px; border: 0; cursor: pointer; text-align: left; font-family: Chakra Petch, IBM Plex Sans Thai, sans-serif; font-size: 14px; font-weight: 600; ' + (on ? 'background: #2EE6F0; color: #0B0A12' : 'background: transparent; color: #D8D6E8')
+        };
+      }),
       // what a coffee does, in the city and for real (amounts are set on Ko-fi)
       tiers: [
-        { c: '#A9A5C2', cups: L('ทุกจำนวน', 'ANY AMOUNT'), lore: L('เลี้ยงกาแฟเฉยๆ', 'Just a coffee'), real: L('ไม่ต้องรับอะไรก็ได้ ทุกแก้วช่วยให้ชีตตัวละคร ห้อง session และเครื่องมือ CM เปิดให้ใช้ฟรีต่อไป ขอบคุณจากใจ', 'No strings attached. Every cup keeps the character sheets, sessions and CM tools free. Thank you.') },
-        { c: '#2EE6F0', cups: L('฿50 / $2 ขึ้นไป', '฿50 / $2+'), lore: L('ชื่อคุณในหน้า Supporters', 'Your name on the Supporters page'), real: L('เราจะใส่ชื่อ (หรือนามแฝง) ที่คุณใช้ตอน donate ไว้ในรายชื่อผู้สนับสนุนของ Shifter Punkz', 'We list the name (or handle) you donate under among the Shifter Punkz supporters.') },
-        { c: '#FFD400', cups: L('฿250 / $8 ขึ้นไป', '฿250 / $8+'), lore: L('ได้เห็นงานก่อนใคร + ส่วนลดหนังสือ', 'See it first + a book discount'), real: L('ได้ดูอาร์ต ตัวอย่างแอนิเมชัน และกฎ TRPG ใหม่ก่อนเปิดสาธารณะ ได้ส่วนลดเมื่อสั่งซื้อหนังสือ Shifter Punkz พร้อมชื่อในหน้า Supporters', 'Early looks at art, animation previews and new TRPG rules before they go public, a discount on Shifter Punkz books, plus your name on the Supporters page.') },
-        { c: '#FF2E88', cups: L('฿500 / $15 ขึ้นไป', '฿500 / $15+'), lore: L('ทิ้งร่องรอยไว้ในเมือง', 'Leave your mark on the city'), real: L('ได้ของในเกม เช่น NPC หรือไอเทมที่ตั้งชื่อตามคุณ ใน Shifter Punkz TRPG พร้อมสิทธิ์ทุกอย่างข้างบน', 'Something in the game, like an NPC or an item named after you in Shifter Punkz TRPG, plus everything above.') }
+        { c: '#A9A5C2', cups: L('ทุกจำนวน', 'ANY AMOUNT', '金額自由'), lore: L('เลี้ยงกาแฟเฉยๆ', 'Just a coffee', 'コーヒーだけ'), real: L('ไม่ต้องรับอะไรก็ได้ ทุกแก้วช่วยให้ชีตตัวละคร ห้อง session และเครื่องมือ CM เปิดให้ใช้ฟรีต่อไป ขอบคุณจากใจ', 'No strings attached. Every cup keeps the character sheets, sessions and CM tools free. Thank you.', '見返りは不要。一杯一杯が、キャラクターシート、セッション、CMツールを無料のまま保ってくれます。ありがとう。') },
+        { c: '#2EE6F0', cups: L('฿50 / $2 ขึ้นไป', '฿50 / $2+', '฿50 / $2+'), lore: L('ชื่อคุณในหน้า Supporters', 'Your name on the Supporters page', 'サポーターページにお名前を掲載'), real: L('เราจะใส่ชื่อ (หรือนามแฝง) ที่คุณใช้ตอน donate ไว้ในรายชื่อผู้สนับสนุนของ Shifter Punkz', 'We list the name (or handle) you donate under among the Shifter Punkz supporters.', '寄付時のお名前（またはハンドルネーム）を、Shifter Punkz のサポーターとして掲載します。') },
+        { c: '#FFD400', cups: L('฿250 / $8 ขึ้นไป', '฿250 / $8+', '฿250 / $8+'), lore: L('ได้เห็นงานก่อนใคร + ส่วนลดหนังสือ', 'See it first + a book discount', '先行公開 + 書籍割引'), real: L('ได้ดูอาร์ต ตัวอย่างแอนิเมชัน และกฎ TRPG ใหม่ก่อนเปิดสาธารณะ ได้ส่วนลดเมื่อสั่งซื้อหนังสือ Shifter Punkz พร้อมชื่อในหน้า Supporters', 'Early looks at art, animation previews and new TRPG rules before they go public, a discount on Shifter Punkz books, plus your name on the Supporters page.', 'アート、アニメのプレビュー、新しいTRPGルールを一般公開前にいち早くお届け。Shifter Punkz の書籍割引と、サポーターページへのお名前掲載も。') },
+        { c: '#FF2E88', cups: L('฿500 / $15 ขึ้นไป', '฿500 / $15+', '฿500 / $15+'), lore: L('ทิ้งร่องรอยไว้ในเมือง', 'Leave your mark on the city', '街にあなたの痕跡を残す'), real: L('ได้ของในเกม เช่น NPC หรือไอเทมที่ตั้งชื่อตามคุณ ใน Shifter Punkz TRPG พร้อมสิทธิ์ทุกอย่างข้างบน', 'Something in the game, like an NPC or an item named after you in Shifter Punkz TRPG, plus everything above.', 'Shifter Punkz TRPG に、あなたの名前を冠したNPCやアイテムなどが登場。上記の特典もすべて含みます。') }
       ],
       t: {
-        supKicker: L('// SUPPORTERS', '// SUPPORTERS'),
-        supTitle: L('คนที่ช่วยเติมไฟให้เมืองนี้', 'The people who keep the city lit'),
-        supSub: L('ขอบคุณทุกคนที่สนับสนุนตั้งแต่ ฿50 ($2) ขึ้นไป รายชื่อนี้แสดงเฉพาะคนที่ยินดีให้เปิดเผยชื่อ', 'Thank you to everyone who gave ฿50 ($2) or more. Only people who chose to be named are listed.'),
-        navHome: L('หน้าแรก', 'HOME'), navContact: L('ติดต่อเรา', 'CONTACT'), navSupport: L('สนับสนุนเรา', 'SUPPORT US'),
-        lead1: L('Shifter Punkz สร้างขึ้นโดยทีมเล็กๆ ที่ตั้งใจจริง เพื่อให้เมืองนี้มีชีวิตต่อไป และมี', 'Shifter Punkz is made by a small, committed team. To keep the city alive and bring you more '),
-        leadFree: L('เนื้อหาฟรี', 'free content'),
-        lead2: L('ออกมาอีกในอนาคต เราต้องการแรงสนับสนุนจากทุกคน', ' in the future, we rely on the support of our fans.'),
-        lead3: L('ในเมืองที่พลังงานคือทุกอย่าง กาแฟของคุณคือเชื้อเพลิงของเรา', 'In a city where energy is everything, your coffee is our fuel.'),
-        choose: L('เลือกจำนวน', 'CHOOSE AMOUNT'), secure: L('ชำระผ่าน KO-FI', 'PAID VIA KO-FI'),
-        howto: L('เลือกจำนวนกาแฟหรือใส่จำนวนเอง แล้วชำระเงินได้ในกล่องนี้เลย โดยไม่ต้องออกจากเว็บ', 'Pick a number of coffees or your own amount and pay right here, without leaving the site.'),
-        frameTitle: L('สนับสนุน Shifter Punkz ผ่าน Ko-fi', 'Support Shifter Punkz on Ko-fi'),
-        fallback: L('กล่องไม่ขึ้น? เปิดที่', 'Panel not showing? Open'),
-        goesKicker: L('WHAT YOU GET // ของตอบแทน', 'WHAT YOU GET'), goesTitle: L('กาแฟของคุณไปไหน', 'What your coffee does'),
-        tierNote: L('นับจากยอดรวมที่สนับสนุนทั้งหมด (กาแฟ 1 แก้ว = ฿50) ทีมจะติดต่อกลับผ่าน Ko-fi เพื่อส่งของตอบแทน', 'Counted from your total support (1 coffee = ฿50). The team gets in touch through Ko-fi to deliver your thanks.')
+        supKicker: L('// SUPPORTERS', '// SUPPORTERS', '// サポーター'),
+        supTitle: L('คนที่ช่วยเติมไฟให้เมืองนี้', 'The people who keep the city lit', '街の灯りを守る人々'),
+        supSub: L('ขอบคุณทุกคนที่สนับสนุนตั้งแต่ ฿50 ($2) ขึ้นไป รายชื่อนี้แสดงเฉพาะคนที่ยินดีให้เปิดเผยชื่อ', 'Thank you to everyone who gave ฿50 ($2) or more. Only people who chose to be named are listed.', '฿50（$2）以上ご支援くださった皆さま、ありがとうございます。掲載を希望された方のみ記載しています。'),
+        navHome: L('หน้าแรก', 'HOME', 'ホーム'), navContact: L('ติดต่อเรา', 'CONTACT', 'お問い合わせ'), navSupport: L('สนับสนุนเรา', 'SUPPORT US', 'サポートする'),
+        lead1: L('Shifter Punkz สร้างขึ้นโดยทีมเล็กๆ ที่ตั้งใจจริง เพื่อให้เมืองนี้มีชีวิตต่อไป และมี', 'Shifter Punkz is made by a small, committed team. To keep the city alive and bring you more ', 'Shifter Punkz は小さく熱意あるチームで作られています。街を生かし続け、これからも'),
+        leadFree: L('เนื้อหาฟรี', 'free content', '無料のコンテンツ'),
+        lead2: L('ออกมาอีกในอนาคต เราต้องการแรงสนับสนุนจากทุกคน', ' in the future, we rely on the support of our fans.', 'をお届けするために、ファンの皆さまのご支援に支えられています。'),
+        lead3: L('ในเมืองที่พลังงานคือทุกอย่าง กาแฟของคุณคือเชื้อเพลิงของเรา', 'In a city where energy is everything, your coffee is our fuel.', 'エネルギーがすべての街で、あなたのコーヒーが私たちの燃料になる。'),
+        choose: L('เลือกจำนวน', 'CHOOSE AMOUNT', '金額を選ぶ'), secure: L('ชำระผ่าน KO-FI', 'PAID VIA KO-FI', 'KO-FI でお支払い'),
+        howto: L('เลือกจำนวนกาแฟหรือใส่จำนวนเอง แล้วชำระเงินได้ในกล่องนี้เลย โดยไม่ต้องออกจากเว็บ', 'Pick a number of coffees or your own amount and pay right here, without leaving the site.', 'コーヒーの杯数か好きな金額を選んで、サイトを離れずにここでお支払いできます。'),
+        frameTitle: L('สนับสนุน Shifter Punkz ผ่าน Ko-fi', 'Support Shifter Punkz on Ko-fi', 'Ko-fi で Shifter Punkz を支援する'),
+        fallback: L('กล่องไม่ขึ้น? เปิดที่', 'Panel not showing? Open', 'パネルが表示されない場合は開いてください'),
+        goesKicker: L('WHAT YOU GET // ของตอบแทน', 'WHAT YOU GET', '特典'), goesTitle: L('กาแฟของคุณไปไหน', 'What your coffee does', 'あなたのコーヒーがすること'),
+        tierNote: L('นับจากยอดรวมที่สนับสนุนทั้งหมด (กาแฟ 1 แก้ว = ฿50) ทีมจะติดต่อกลับผ่าน Ko-fi เพื่อส่งของตอบแทน', 'Counted from your total support (1 coffee = ฿50). The team gets in touch through Ko-fi to deliver your thanks.', 'ご支援の合計額で数えます（コーヒー1杯 = ฿50）。特典のお届けのため、チームから Ko-fi を通じてご連絡します。')
       }
     };
   }

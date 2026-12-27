@@ -153,7 +153,10 @@
       var tpl = document.getElementById('dc-tpl');
       var inst = new Component({});
       var saved = readLang();
-      if ('lang' in inst.state && (saved === 'th' || saved === 'en')) inst.state.lang = saved;
+      // a page lists the languages it has in state.langs (default TH / EN); Japanese falls back to English on pages without it
+      var langs = inst.state.langs || ['th', 'en'];
+      if ('lang' in inst.state && saved) inst.state.lang = langs.indexOf(saved) >= 0 ? saved : (saved === 'ja' ? 'en' : inst.state.lang);
+      var startLang = inst.state.lang;
       EVENTS.forEach(function (type) {
         root.addEventListener(type, function (e) {
           var t = e.target && e.target.closest ? e.target.closest('[data-dc-' + type + ']') : null;
@@ -172,7 +175,8 @@
         for (var i = 0; i < out.length; i++) box.appendChild(out[i]);
         if (first) { while (box.firstChild) root.appendChild(box.firstChild); first = false; }
         else morphKids(root, box);
-        if (inst.state.lang) { document.documentElement.lang = inst.state.lang; saveLang(inst.state.lang); }
+        // keep a saved choice (e.g. JA) until the visitor picks another language here
+        if (inst.state.lang) { document.documentElement.lang = inst.state.lang; if (inst.state.lang !== startLang || langs.indexOf(saved) >= 0 || !saved) saveLang(inst.state.lang); }
       };
       renderFn();
       inst.componentDidMount();
