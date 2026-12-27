@@ -183,16 +183,9 @@ html{scroll-behavior:smooth}
           </div>
         </sc-if>
       </div></sc-if>
-      <!-- language picker: TH / EN / JA -->
-      <div data-lang-menu style="position: relative" onKeyDown="{{langKey}}">
-        <button type="button" onClick="{{toggleLang}}" aria-expanded="{{langExpanded}}" aria-controls="lang-menu" aria-label="{{langAria}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 64px; min-height: 40px; padding: 0 12px; border: 1px solid #2EE6F0; background: {{langBtnBg}}; color: #2EE6F0; cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500">{{langCode}}<svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true" style="{{langCaret}}"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg></button>
-        <sc-if value="{{langOpen}}" hint-placeholder-val="{{ false }}">
-          <div id="lang-menu" style="position: absolute; top: calc(100% + 4px); right: 0; z-index: 30; min-width: 156px; display: flex; flex-direction: column; padding: 4px 0; background: #151225; border: 1px solid #2EE6F0; border-top: 3px solid #2EE6F0; box-shadow: 0 12px 32px rgba(0,0,0,0.6), 0 0 24px rgba(46,230,240,0.15)">
-            <sc-for list="{{langList}}" as="lg" hint-placeholder-count="3">
-              <button type="button" lang="{{lg.code}}" onClick="{{lg.pick}}" aria-pressed="{{lg.on}}" style="{{lg.style}}"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; min-width: 22px; color: {{lg.codeColor}}">{{lg.short}}</span>{{lg.label}}</button>
-            </sc-for>
-          </div>
-        </sc-if>
+      <div role="group" aria-label="Language" style="display: flex; border: 1px solid #2EE6F0">
+        <button type="button" onClick="{{setTh}}" aria-pressed="{{thPressed}}" style="{{thStyle}}">TH</button>
+        <button type="button" onClick="{{setEn}}" aria-pressed="{{enPressed}}" style="{{enStyle}}">EN</button>
       </div>
     </nav>
   </header>
@@ -717,9 +710,7 @@ html{scroll-behavior:smooth}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { lang: 'th', langs: ['th', 'en', 'ja'], langOpen: false, tab: 'origin', seen: {} };
-    // close the language picker on any click outside it
-    if (typeof document !== 'undefined') document.addEventListener('click', (e) => { if (this.state.langOpen && !(e.target.closest && e.target.closest('[data-lang-menu]'))) this.setState({ langOpen: false }); });
+    this.state = { lang: 'th', tab: 'origin', seen: {} };
   }
   componentDidMount() {
     // signed-in admins and invited readers see the Factions that are still CLASSIFIED for everyone else
@@ -776,23 +767,12 @@ class Component extends DCLogic {
       showLocked: !!lockedTab, lockedCode: lockedTab ? lockedTab.code : '', 
       rv: { lore: gl('lore'), howto: gl('howto'), rules: gl('rules'), store: gl('store'), credits: gl('credits') },
       showCredits: false,
-      // language picker (TH / EN / JA)
-      langOpen: !!this.state.langOpen,
-      langExpanded: this.state.langOpen ? 'true' : 'false',
-      langAria: L('เลือกภาษา', 'Choose language', '言語を選択'),
-      langCode: (this.state.lang || 'th').toUpperCase(),
-      langBtnBg: this.state.langOpen ? 'rgba(46,230,240,0.12)' : 'transparent',
-      langCaret: this.state.langOpen ? 'transform: rotate(180deg)' : '',
-      toggleLang: () => this.setState({ langOpen: !this.state.langOpen }),
-      langKey: (e) => { if (e && e.key === 'Escape') this.setState({ langOpen: false }); },
-      langList: [['th', 'TH', 'ไทย'], ['en', 'EN', 'English'], ['ja', 'JA', '日本語']].map((x) => {
-        const on = (this.state.lang || 'th') === x[0];
-        return {
-          code: x[0], short: x[1], label: x[2], on: on ? 'true' : 'false', codeColor: on ? '#0B0A12' : '#8C88A6',
-          pick: () => this.setState({ lang: x[0], langOpen: false }),
-          style: 'display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 14px; border: 0; cursor: pointer; text-align: left; font-family: Chakra Petch, IBM Plex Sans Thai, sans-serif; font-size: 14px; font-weight: 600; ' + (on ? 'background: #2EE6F0; color: #0B0A12' : 'background: transparent; color: #D8D6E8')
-        };
-      }),
+      setTh: () => this.setState({ lang: 'th' }),
+      setEn: () => this.setState({ lang: 'en' }),
+      thPressed: th ? 'true' : 'false',
+      enPressed: th ? 'false' : 'true',
+      thStyle: th ? on : off,
+      enStyle: th ? off : on,
       show: show,
       tabs: tabDefs.map((d) => Object.assign({}, d, {
         selected: cur === d.id ? 'true' : 'false',
