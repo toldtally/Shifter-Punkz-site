@@ -40,6 +40,8 @@
     th() { return this.state.lang !== 'en'; }
     // Faction, Division and stats lock only while the CM has the session running (not on joining, not while paused)
     inPlay(seat) { seat = seat === undefined ? this.state.seat : seat; return !!(seat && seat.sessions && seat.sessions.status === 'live'); }
+    // Over Limit marks clear once this character's session is between plays or ended (or it sits in no session)
+    overClearOk() { var seat = this.state.seat; if (!seat || !this.state.charId || seat.character_id !== this.state.charId || !seat.sessions) return true; var st = seat.sessions.status; return st === 'idle' || st === 'ended'; }
     factorLocked() { var seat = this.state.seat; return !!(seat && this.state.charId && seat.character_id === this.state.charId && this.inPlay(seat)); }
     /* the picture the CM has up for this sheet's session (sessions.scene, kept fresh by realtime) */
     sceneNow() {

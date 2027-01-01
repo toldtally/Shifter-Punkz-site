@@ -231,7 +231,7 @@
     injectCss();
     var th = o.th !== false, L = function (a, b) { return th ? a : b; };
     var acc = o.color || C.cyan;
-    var st = { extra: 0, se: 0, d8: o.free ? 2 : 0, d4: 0, cos: -1, ex: 0, tier: 0, overOk: false, secret: false, dice: null, base: null, used: 0, rolling: false };
+    var st = { extra: 0, se: 0, d8: o.free ? 2 : 0, d4: 0, cos: -1, ex: 0, tier: 0, overOk: false, gt: 1, gOk: false, secret: false, dice: null, base: null, used: 0, rolling: false };
     var prevFocus = document.activeElement;
     var back = el('div', { class: 'spd-back', role: 'presentation' });
     var card = el('div', { class: 'spd-card', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'spd-title', tabindex: '-1', style: '--acc:' + acc });
@@ -252,7 +252,9 @@
       if (o.enervated) return 1;
       return Math.max(0, (o.base || 0) + st.extra) + st.se;
     };
-    var cosN = function () { return !o.free && !o.enervated && st.cos >= 0 ? (o.cosmic[st.cos].n || 0) : 0; };
+    // o.gadget (Norms): a gadget rolls the Tier picked (1–3 D4) whatever is left in its battery (n); picking more than n is Over Limit
+    var cosN = function () { return !o.free && !o.enervated && st.cos >= 0 ? (o.gadget ? st.gt : (o.cosmic[st.cos].n || 0)) : 0; };
+    var gadgetOver = function () { return !!(o.gadget && st.cos >= 0 && cosN() && st.gt > (o.cosmic[st.cos].n || 0)); };
     var cosSwap = function () { return o.cosReplace ? Math.min(cosN(), count8()) : 0; };
     var exMax = function () { return Math.min(o.ex || 0, count8() - cosSwap()); };
     /* DC: subtracted from the result (it can reach 0) — the sheet's sources (o.dc, e.g. Hallucinated) plus every EX point left unspent this roll */
@@ -313,16 +315,28 @@
                 stepper(st.se, 0, o.seLock ? 0 : (o.se || 0), function (v) { st.se = v; render(); }),
                 el('span', { class: 'spd-note', text: o.seLock ? L('เทิร์นนี้ใช้ SE เพิ่มอย่างอื่นไปแล้ว', 'SE already boosts something else this turn') : L('ใช้ SE เพิ่ม D8 (มี ' + o.se + ') · แต้มแรกต่อเทิร์นฟรี แต้มถัดไป +1 EX', 'Spend SE for extra D8s (' + o.se + ' left) · first point each turn is free, each after adds 1 EX') })]));
             }
-            var cos = (o.cosmic || []).filter(function (c) { return c.n > 0; });
+            var usable = function (c) { return o.gadget ? !c.broken : c.n > 0; };
+            var cos = (o.cosmic || []).filter(usable);
             if (cos.length) {
               var row = el('div', { class: 'spd-row' }, [el('span', { class: 'spd-lbl', text: 'Cosmic' })]);
               (o.cosmic || []).forEach(function (c, i) {
-                if (!(c.n > 0)) return;
-                row.appendChild(el('button', { type: 'button', class: 'spd-chip', 'aria-pressed': st.cos === i ? 'true' : 'false', onclick: function () { st.cos = st.cos === i ? -1 : i; render(); } }, [(c.name || 'Cosmic') + (o.cosReplace ? ' · ' + L('แทน D8 ×', 'replaces D8 ×') + c.n : ' +' + c.n + 'D4')]));
+                if (!usable(c)) return;
+                row.appendChild(el('button', { type: 'button', class: 'spd-chip', 'aria-pressed': st.cos === i ? 'true' : 'false', onclick: function () { st.cos = st.cos === i ? -1 : i; st.gOk = false; render(); } }, [(c.name || 'Cosmic') + (o.gadget ? ' · ' + L('แบต ', 'battery ') + (c.n || 0) + '/3' : o.cosReplace ? ' · ' + L('แทน D8 ×', 'replaces D8 ×') + c.n : ' +' + c.n + 'D4')]));
               });
               if (o.cosReplace) row.appendChild(el('span', { class: 'spd-note', text: L('ไข้รังสี: Cosmic Dice แทนที่ D8', 'Cosmic Infected: Cosmic Dice replace D8s') }));
               b.appendChild(row);
             }
+          }
+          // Norms gadget: pick the Tier (1–3 D4, Tier 0 counts as 1); the battery drops by the Tier, and a Tier past the battery is Over Limit
+          if (o.gadget && st.cos >= 0 && cosN()) {
+            var gc = o.cosmic[st.cos], left = gc.n || 0, marks = gc.over || 0;
+            var overFx = [L('ได้ EX +1', '+1 EX'), L('เสีย 2 IP และได้ EX +1', '−2 IP and +1 EX'), L('Gadget พังถาวร ต้องสร้างใหม่', 'the gadget breaks for good; build a new one')][Math.min(2, marks)];
+            b.appendChild(el('div', { class: 'spd-row' }, [el('span', { class: 'spd-lbl', text: 'Tier' }),
+              stepper(st.gt, 1, 3, function (v) { st.gt = v; st.gOk = false; render(); }),
+              el('span', { class: 'spd-note', text: L('ทอย ' + st.gt + 'D4 · แบต ' + left + ' → ' + Math.max(0, left - st.gt), 'Rolls ' + st.gt + 'D4 · battery ' + left + ' → ' + Math.max(0, left - st.gt)) + (marks ? L(' · รอย Over Limit ' + marks + '/2', ' · Over Limit marks ' + marks + '/2') : '') })]));
+            if (gadgetOver()) b.appendChild(el('div', { class: 'spd-row' }, [el('span', { class: 'spd-lbl', text: '' }),
+              el('button', { type: 'button', class: 'spd-chip', 'aria-pressed': st.gOk ? 'true' : 'false', onclick: function () { st.gOk = !st.gOk; render(); } },
+                [L('ยืนยันใช้เกินแบต (Over Limit ครั้งที่ ' + (marks + 1) + ') → ', 'Use past the battery (Over Limit #' + (marks + 1) + ') → ') + overFx])]));
           }
           if (o.whelm && st.cos >= 0 && cosN()) {
             var add = o.whelm.add || 0, eff = Math.min(10, st.tier + add), info = (o.whelm.rows || [])[eff] || '';
@@ -357,7 +371,7 @@
         var f = el('div', { class: 'spd-f' }); card.appendChild(f);
         f.appendChild(el('button', { type: 'button', class: 'spd-btn', onclick: close }, [L('ยกเลิก', 'Cancel')]));
         if (st.err) b.appendChild(el('p', { class: 'spd-warn', role: 'alert', text: L('ทอยไม่สำเร็จ ลองอีกครั้ง', 'Roll failed, try again') + ' (' + st.err + ')' }));
-        f.appendChild(el('button', { type: 'button', class: 'spd-btn go', disabled: !pre.length || st.waiting || (whelmOver() && !st.overOk), onclick: roll }, [st.waiting ? L('กำลังทอย…', 'Rolling…') : '🎲 ' + L('ทอย', 'Roll')]));
+        f.appendChild(el('button', { type: 'button', class: 'spd-btn go', disabled: !pre.length || st.waiting || (whelmOver() && !st.overOk) || (gadgetOver() && !st.gOk), onclick: roll }, [st.waiting ? L('กำลังทอย…', 'Rolling…') : '🎲 ' + L('ทอย', 'Roll')]));
         if (st.waiting) Array.prototype.forEach.call(tr.children, function (n) { n.classList.add('is-rolling'); n.style.setProperty('--t', '900ms'); n.style.setProperty('--fx', '0px'); n.style.setProperty('--fy', '-20px'); n.style.setProperty('--r0', '180deg'); n.style.setProperty('--r1', '-90deg'); n.style.setProperty('--r2', '10deg'); });
         return;
       }
@@ -444,7 +458,7 @@
       st.rolling = true;
       var pl = payload('roll');
       if (o.onRoll) o.onRoll(pl, { ex: st.exUsed, se: SE_ON && pl.p8 ? 1 : 0, seUse: o.enervated ? 0 : st.se, secret: st.secret,
-        whelm: o.whelm && st.cosName ? Math.min(10, st.tier + (o.whelm.add || 0)) : null, whelmBase: o.whelm && st.cosName ? st.tier : null, over: whelmOver() && st.overOk, cosIdx: st.cosName ? st.cos : -1 });
+        whelm: o.whelm && st.cosName ? Math.min(10, st.tier + (o.whelm.add || 0)) : null, whelmBase: o.whelm && st.cosName ? st.tier : null, over: whelmOver() && st.overOk, cosIdx: st.cosName ? st.cos : -1, gTier: o.gadget && st.cosName ? st.gt : 0 });
       o.se = Math.max(0, (o.se || 0) - (o.enervated ? 0 : st.se)) + (SE_ON && pl.p8 ? 1 : 0); st.se = 0;
       render();
     }
